@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Forge · The Last Set · Uthandi</title>
+<meta name="description" content="Join the Body Mechanics relay in Uthandi, train with the crew or take the BMW out for a free drive.">
+<meta name="theme-color" content="#08141d">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23081319'/%3E%3Cpath d='M9 26V6h15M9 16h11' fill='none' stroke='%23bcf5dc' stroke-width='4' stroke-linecap='square'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=en3">
+<link rel="stylesheet" href="touch.css?v=en3">
+<link rel="stylesheet" href="gym.css?v=en3">
+<script type="importmap">
+{"imports":{"three":"./vendor/package/build/three.module.js","three/addons/":"./vendor/package/examples/jsm/"}}
+</script>
+</head>
+<body style="margin:0;background:#111315;color:white">
+<canvas id="world" style="width:100vw;height:100vh;display:block"></canvas>
+<div id="app"><div class="load"><strong>THE LAST SET</strong><b></b><span id="stage">OPENING UTHANDI</span></div></div>
+<section id="failure" hidden role="alert" style="position:fixed;inset:0;z-index:1000;background:#111315;padding:8vh 7vw;overflow:auto;user-select:text;font:17px/1.5 'Segoe UI',sans-serif">
+  <h2>Forge · Failed to start the game</h2>
+  <p>Open the link in Chrome or Safari with WebGL 2 and hardware acceleration support. Check your internet connection and refresh the page.</p>
+  <pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+</section>
+<script type="module">
+const host=null
+const qa=false
+const failure=document.getElementById('failure')
+const report=console.error.bind(console)
+function fail(error){
+  if(!failure.hidden)return
+  const detail=String(error?.stack||error?.message||error).slice(0,8192)
+  failure.querySelector('pre').textContent=detail
+  failure.hidden=false
+  report(error)
+  host?.postMessage('fatal:'+detail)
+}
+window.addEventListener('error',e=>fail(e.error||e.message+' '+e.filename+':'+e.lineno))
+window.addEventListener('unhandledrejection',e=>fail(e.reason))
+if(qa)console.error=(...args)=>fail('ERR '+args.join(' '))
+try{
+  const game=await import('./src/game.js?v=en6')
+  await game.start(qa)
+  if(!qa&&failure.hidden)host?.postMessage('ready')
+}catch(error){fail(error)}
+</script>
+</body>
+</html>

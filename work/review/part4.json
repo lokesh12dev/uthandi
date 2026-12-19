@@ -1,0 +1,375 @@
+[
+ [
+  "PAGEERROR",
+  "Cannot read properties of null (reading 'options')"
+ ],
+ [
+  "PAGEERROR",
+  "Cannot read properties of null (reading 'options')"
+ ],
+ [
+  "PAGEERROR",
+  "Cannot read properties of null (reading 'options')"
+ ],
+ [
+  "npc:trainerMira",
+  {
+   "info": [
+    "Mira · Trainer",
+    "walk",
+    "-",
+    45.26009000000005,
+    -280,
+    3.62
+   ],
+   "prompt": "E Talk to Mira",
+   "d1": {
+    "eyebrow": "PERSONAL TRAINER",
+    "title": "Mira · Trainer",
+    "body": "I am Mira. Hear that double click? That is our relay clock. You take the window lane.",
+    "opts": [
+     "Trainer tip",
+     "Spot me on the bench",
+     "How is the gym today?",
+     "Leave"
+    ],
+    "voice": null
+   },
+   "optResults": [
+    [
+     "Trainer tip",
+     "Click in the game window to capture the mouse",
+     null
+    ],
+    [
+     "Spot me on the bench",
+     "Click in the game window to capture the mouse",
+     null
+    ],
+    [
+     "How is the gym today?",
+     "Click in the game window to capture the mouse",
+     null
+    ]
+   ]
+  }
+ ],
+ [
+  "npc:trainerDev",
+  {
+   "info": [
+    "Dev · Trainer",
+    "idle",
+    "-",
+    41.5996885359761,
+    -279.1512211550936,
+    3.62
+   ],
+   "prompt": "E Bench Press · In use",
+   "d1": null,
+   "optResults": []
+  }
+ ],
+ [
+  "PAGEERROR",
+  "Cannot read properties of null (reading 'options')"
+ ],
+ [
+  "npc:memberRohan",
+  {
+   "info": [
+    "Rohan",
+    "exercise",
+    "tread1",
+    52.98,
+    -279.5,
+    3.8409227934538874
+   ],
+   "prompt": "E Use Treadmill 3",
+   "d1": {
+    "eyebrow": "BODY MECHANICS",
+    "title": "Treadmill 3",
+    "body": "Walk or jog facing the windows. Press E or Space to finish.",
+    "opts": [
+     "Start exercise",
+     "Leave"
+    ],
+    "voice": null
+   },
+   "optResults": [
+    [
+     "Start exercise",
+     "Click in the game window to capture the mouse",
+     null
+    ]
+   ]
+  }
+ ],
+ [
+  "npc:memberKabir",
+  {
+   "info": [
+    "Kabir",
+    "exercise",
+    "bench",
+    40.41,
+    -279,
+    4.22
+   ],
+   "prompt": "E Talk to Kabir",
+   "d1": {
+    "eyebrow": "MEMBER",
+    "title": "Kabir",
+    "body": "Dev still owes me two dosas from the last relay.",
+    "opts": [
+     "How's your workout?",
+     "Any tips for a beginner?",
+     "Leave"
+    ],
+    "voice": null
+   },
+   "optResults": [
+    [
+     "How's your workout?",
+     "Click in the game window to capture the mouse",
+     null
+    ],
+    [
+     "Any tips for a beginner?",
+     "Click in the game window to capture the mouse",
+     null
+    ]
+   ]
+  }
+ ],
+ [
+  "npc:memberSana",
+  {
+   "info": [
+    "Sana",
+    "exercise",
+    "row",
+    36.25,
+    -279.5,
+    3.0627925461530685
+   ],
+   "prompt": "E Stretching Mat · In use",
+   "d1": null,
+   "optResults": []
+  }
+ ],
+ [
+  "PAGEERROR",
+  "Cannot read properties of null (reading 'options')"
+ ],
+ [
+  "npc:memberVikram",
+  {
+   "info": [
+    "Vikram",
+    "walk",
+    "-",
+    48.25774382229407,
+    -284.7259274821095,
+    3.6199999999999997
+   ],
+   "prompt": "E Use Treadmill 1",
+   "d1": {
+    "eyebrow": "BODY MECHANICS",
+    "title": "Treadmill 1",
+    "body": "Walk or jog facing the windows. Press E or Space to finish.",
+    "opts": [
+     "Start exercise",
+     "Leave"
+    ],
+    "voice": null
+   },
+   "optResults": [
+    [
+     "Start exercise",
+     "Click in the game window to capture the mouse",
+     null
+    ]
+   ]
+  }
+ ],
+ [
+  "npc:memberArun",
+  {
+   "info": [
+    "Arun",
+    "exercise",
+    "bike",
+    52.519999999999996,
+    -273.6,
+    3.8652344936691225
+   ],
+   "prompt": null,
+   "d1": null,
+   "optResults": []
+  }
+ ],
+ [
+  "npc:memberNila",
+  {
+   "info": [
+    "Nila",
+    "exercise",
+    "matstretch",
+    37,
+    -273.6,
+    2.8921093681082133
+   ],
+   "prompt": "E Talk to Nila",
+   "d1": {
+    "eyebrow": "MEMBER",
+    "title": "Nila",
+    "body": "Mira started this relay with a kitchen timer. We still use the same bell.",
+    "opts": [
+     "How's your workout?",
+     "Any tips for a beginner?",
+     "Leave"
+    ],
+    "voice": null
+   },
+   "optResults": [
+    [
+     "How's your workout?",
+     "Click in the game window to capture the mouse",
+     null
+    ],
+    [
+     "Any tips for a beginner?",
+     "Click in the game window to capture the mouse",
+     null
+    ]
+   ]
+  }
+ ],
+ [
+  "npc:memberIsha",
+  {
+   "info": [
+    "Isha",
+    "exercise",
+    "dbrow",
+    45.88,
+    -275.32,
+    3.7600000000000002
+   ],
+   "prompt": "E Talk to Isha",
+   "d1": {
+    "eyebrow": "MEMBER",
+    "title": "Isha",
+    "body": "I wrote our team name on the board. Don’t let Dev change it to Team Dosa.",
+    "opts": [
+     "How's your workout?",
+     "Any tips for a beginner?",
+     "Leave"
+    ],
+    "voice": null
+   },
+   "optResults": [
+    [
+     "How's your workout?",
+     "Click in the game window to capture the mouse",
+     null
+    ],
+    [
+     "Any tips for a beginner?",
+     "Click in the game window to capture the mouse",
+     null
+    ]
+   ]
+  }
+ ],
+ [
+  "sana-second-talk",
+  {
+   "eyebrow": "MEMBER",
+   "title": "Sana",
+   "body": "One more pull and I get to pick the playlist.",
+   "opts": [
+    "How's your workout?",
+    "Any tips for a beginner?",
+    "Leave"
+   ],
+   "voice": null
+  }
+ ],
+ [
+  "voice-spy",
+  [
+   [
+    "Aisha",
+    "Rishi|en-IN",
+    "en-IN",
+    "pitch=1.0800000429153442",
+    "rate=0.91"
+   ],
+   [
+    "Mira",
+    "Rishi|en-IN",
+    "en-IN",
+    "pitch=1.159999966621399",
+    "rate=0.95"
+   ],
+   [
+    "Dev",
+    "Rishi|en-IN",
+    "en-IN",
+    "pitch=0.8199999928474426",
+    "rate=1.00"
+   ],
+   [
+    "Rohan",
+    "Rishi|en-IN",
+    "en-IN",
+    "pitch=0.9700000286102295",
+    "rate=1.04"
+   ],
+   [
+    "Kabir",
+    "Rishi|en-IN",
+    "en-IN",
+    "pitch=0.8899999856948853",
+    "rate=0.91"
+   ],
+   [
+    "Sana",
+    "Rishi|en-IN",
+    "en-IN",
+    "pitch=1.0499999523162842",
+    "rate=0.95"
+   ],
+   [
+    "Vikram",
+    "Rishi|en-IN",
+    "en-IN",
+    "pitch=0.9200000166893005",
+    "rate=1.00"
+   ],
+   [
+    "Arun",
+    "Rishi|en-IN",
+    "en-IN",
+    "pitch=0.8600000143051147",
+    "rate=1.04"
+   ],
+   [
+    "Nila",
+    "Rishi|en-IN",
+    "en-IN",
+    "pitch=1.1200000047683716",
+    "rate=0.91"
+   ],
+   [
+    "Isha",
+    "Rishi|en-IN",
+    "en-IN",
+    "pitch=1.0199999809265137",
+    "rate=0.95"
+   ]
+  ]
+ ]
+]

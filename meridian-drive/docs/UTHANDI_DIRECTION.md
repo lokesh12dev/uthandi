@@ -1,0 +1,7 @@
+# Idea prompt
+
+Design an original, contemporary coastal Chennai training district. Follow a local strength athlete from a morning session to the evening road circuit. Make the player immediately recognizable in silhouette with developed deltoids, a tapered torso, strong legs, fitted performance clothing and a personal accent colour. The player should look like someone who uses the equipment. Show grip, balance, a controlled eccentric phase and effort that increases across a set. Keep the camera close enough to read expression and far enough to see foot placement.
+
+Give each person a purpose. A receptionist welcomes members. Coaches demonstrate and spot. Regulars cycle through different stations and rest. People outside have distinct faces, gaits and destinations. Keep the street and gym visually continuous with textured clothing, human proportions, contact shadows and restrained daylight. Keep aisles, the lift and the entrance clear.
+
+Let street incidents interrupt the routine. Bystanders react, nearby witnesses move away and a recognizable local patrol responds. The driver should brake for corners, avoid queued traffic and pursue using visible routes. Make escape depend on breaking contact. Give returning players a clear way to resume training. Judge the result in ordinary play at walking speed and in the moving car. Prioritize responsiveness and coherent animation over a still image.

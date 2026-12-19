@@ -1,0 +1,58 @@
+[
+ [
+  "tour-0",
+  [
+   "intro",
+   "01   /   Uthandi",
+   "Aisha  ·  Early shift on East Coast Road. We’re one runner short.",
+   null
+  ]
+ ],
+ [
+  "tour-5200",
+  [
+   "intro",
+   "02   /   Reception",
+   "Aisha  ·  You made it! I saved you the last place on the relay.",
+   null
+  ]
+ ],
+ [
+  "tour-10400",
+  [
+   "intro",
+   "03   /   The climb",
+   "Vikram  ·  The lift’s on the right. Me? I count the stairs as my warm-up.",
+   null
+  ]
+ ],
+ [
+  "tour-exit",
+  [
+   "intro",
+   false
+  ]
+ ],
+ [
+  "profile-set",
+  [
+   "Reviewer",
+   2,
+   "{\"weather\":1,\"quality\":1,\"blur\":0,\"volume\":0.63,\"ev\":1,\"sensitivity\":1,\"showFps\":false,\"playerName\":\"Reviewer\",\"jersey\":2,\"speech\":true,\"guidance\":true}"
+  ]
+ ],
+ [
+  "jersey-colour",
+  [
+   2,
+   "f0b422"
+  ]
+ ],
+ [
+  "profile-after-reload",
+  [
+   "Reviewer",
+   2
+  ]
+ ]
+]

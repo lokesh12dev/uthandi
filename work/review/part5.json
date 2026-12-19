@@ -1,0 +1,181 @@
+[
+ [
+  "camera-FP",
+  false
+ ],
+ [
+  "camera-TP",
+  true
+ ],
+ [
+  "jump-peak-air",
+  "0.73"
+ ],
+ [
+  "sprint-2s-dx",
+  12.399280571230655
+ ],
+ [
+  "wheel-selected",
+  [
+   [
+    "1 Hands",
+    "true"
+   ],
+   [
+    "2 Pistol ∞",
+    "false"
+   ],
+   [
+    "3 Cricket bat",
+    "false"
+   ],
+   [
+    "4 Chappal",
+    "false"
+   ],
+   [
+    "5 Torch",
+    "false"
+   ],
+   [
+    "6 Reset cast",
+    "false"
+   ]
+  ]
+ ],
+ [
+  "armed-after-pistol",
+  true
+ ],
+ [
+  "punch-timing",
+  {
+   "immediate": [
+    100,
+    false,
+    "0.00",
+    "0.0",
+    "idle"
+   ],
+   "after450ms": [
+    65,
+    false,
+    "0.21",
+    "5.0",
+    "walk"
+   ]
+  }
+ ],
+ [
+  "kick-timing",
+  {
+   "immediate": [
+    100,
+    false,
+    "0.00",
+    "0.0",
+    "idle"
+   ],
+   "after700ms": [
+    50,
+    false,
+    "0.00",
+    "4.9",
+    "idle"
+   ]
+  }
+ ],
+ [
+  "bat-damage",
+  [
+   35,
+   false,
+   "0.00",
+   "5.0",
+   "walk"
+  ]
+ ],
+ [
+  "chappal-damage",
+  [
+   80,
+   false,
+   "0.00",
+   "4.9",
+   "walk"
+  ]
+ ],
+ [
+  "torch-lamp-check",
+  [
+   [
+    true,
+    38,
+    [
+     "28.3",
+     "1.5",
+     "-277.1"
+    ]
+   ]
+  ]
+ ],
+ [
+  "pistol-kill",
+  [
+   100,
+   false,
+   "0.0"
+  ]
+ ],
+ [
+  "pistol-kill-later",
+  [
+   false,
+   "idle",
+   "0.0",
+   "Death"
+  ]
+ ],
+ [
+  "aisha-killed",
+  [
+   true,
+   "Relay paused · Tools → Reset cast",
+   true
+  ]
+ ],
+ [
+  "after-reset",
+  [
+   true,
+   10,
+   [
+    "28.5",
+    "0.0",
+    "-273.6"
+   ],
+   "RELAY 01 / Check in with Aisha · right of entry Reception"
+  ]
+ ],
+ [
+  "PAGEERROR#1",
+  "Cannot read properties of null (reading 'options')"
+ ],
+ [
+  "doubleclick-option-errors",
+  {
+   "newErrors": 1,
+   "dialogOpen": false
+  }
+ ],
+ [
+  "enter-option-notes",
+  [
+   "Good — halfway through. Feeling strong today.",
+   "Click in the game window to capture the mouse",
+   "Warm up five minutes before heavy sets — treadmill or bike.",
+   "Click in the game window to capture the mouse"
+  ]
+ ]
+]

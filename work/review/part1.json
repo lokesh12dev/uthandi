@@ -1,0 +1,211 @@
+[
+ [
+  "root-menu",
+  [
+   "desktop:Gym · Mac / Desktop Enter",
+   "mobile:Gym · Mobile",
+   "watch:Watch gym loop",
+   "profile:My player",
+   "d1:Free drive",
+   "map:Map Uthandi",
+   "climate:Weather Clear",
+   "settings:Settings"
+  ]
+ ],
+ [
+  "voices",
+  {
+   "n": 180,
+   "enIN": [
+    "Rishi|en-IN|local=true"
+   ],
+   "en": [
+    "Rishi|en-IN",
+    "Albert|en-US",
+    "Bad News|en-US",
+    "Bahh|en-US",
+    "Bells|en-US",
+    "Boing|en-US",
+    "Bubbles|en-US",
+    "Cellos|en-US"
+   ],
+   "ta": [
+    "Vani|ta-IN"
+   ]
+  }
+ ],
+ [
+  "enter-state",
+  [
+   "play",
+   "7.00",
+   "-280.00",
+   false
+  ]
+ ],
+ [
+  "after-realkeys-sprint",
+  [
+   "27.91",
+   "-280.00",
+   "play"
+  ]
+ ],
+ [
+  "aisha-1",
+  {
+   "eyebrow": "RECEPTION",
+   "title": "Aisha",
+   "body": "Vanakkam! Our relay runner is stuck in ECR traffic. Can you take the last leg? Ten seconds on a treadmill, then three reps on a strength machine.",
+   "opts": [
+    "Check in · I’m in",
+    "Membership question",
+    "Ask for a trainer",
+    "Casual chat",
+    "Leave"
+   ],
+   "voiceBtn": "தமிழ்"
+  }
+ ],
+ [
+  "aisha-membership",
+  {
+   "eyebrow": "MEMBERSHIP",
+   "title": "Aisha",
+   "body": "Day pass, monthly, or annual — all give full gym floor access. Personal training is booked at the desk. Cardio and strength areas are open.",
+   "opts": [
+    "Ask for a trainer",
+    "Back"
+   ],
+   "voiceBtn": null
+  }
+ ],
+ [
+  "aisha-asktrainer-note",
+  "Click in the game window to capture the mouse"
+ ],
+ [
+  "mira-after-asktrainer",
+  [
+   "walk",
+   [
+    "48.0",
+    "3.6",
+    "-280.6"
+   ]
+  ]
+ ],
+ [
+  "mira-after-5s",
+  [
+   "walk",
+   [
+    "43.1",
+    "3.6",
+    "-282.6"
+   ],
+   true
+  ]
+ ],
+ [
+  "aisha-reopen",
+  {
+   "eyebrow": "RECEPTION",
+   "title": "Aisha",
+   "body": "Vanakkam! Our relay runner is stuck in ECR traffic. Can you take the last leg? Ten seconds on a treadmill, then three reps on a strength machine.",
+   "opts": [
+    "Check in · I’m in",
+    "Membership question",
+    "Ask for a trainer",
+    "Casual chat",
+    "Leave"
+   ],
+   "voiceBtn": "தமிழ்"
+  }
+ ],
+ [
+  "aisha-casual-note",
+  "Click in the game window to capture the mouse"
+ ],
+ [
+  "aisha-casual-dialog",
+  null
+ ],
+ [
+  "aisha-leave-dialog",
+  null
+ ],
+ [
+  "aisha-tamil",
+  {
+   "eyebrow": "RECEPTION",
+   "title": "Aisha",
+   "body": "வணக்கம்! நம்ம அணியில ஒருத்தர் டிராஃபிக்ல மாட்டிக்கிட்டார். கடைசி சுற்றை நீங்க முடிக்கிறீங்களா? டிரெட்மில்லில் பத்து விநாடி. அடுத்து ஒரு பயிற்சியை மூன்று முறை செய்யணும்.",
+   "opts": [
+    "Check in · I’m in",
+    "Membership question",
+    "Ask for a trainer",
+    "Casual chat",
+    "Leave"
+   ],
+   "voiceBtn": "English"
+  }
+ ],
+ [
+  "aisha-back-to-english",
+  {
+   "eyebrow": "RECEPTION",
+   "title": "Aisha",
+   "body": "Vanakkam! Our relay runner is stuck in ECR traffic. Can you take the last leg? Ten seconds on a treadmill, then three reps on a strength machine.",
+   "opts": [
+    "Check in · I’m in",
+    "Membership question",
+    "Ask for a trainer",
+    "Casual chat",
+    "Leave"
+   ],
+   "voiceBtn": "தமிழ்"
+  }
+ ],
+ [
+  "after-checkin-mission",
+  "RELAY 01 · 0:01.7 / Upstairs · 10 seconds on any treadmill ➤ Lift · 7 m"
+ ],
+ [
+  "after-checkin-note",
+  "Click in the game window to capture the mouse"
+ ],
+ [
+  "after-checkin-dialog",
+  null
+ ],
+ [
+  "stairs-real",
+  [
+   "35.25",
+   "-285.92",
+   1.4740872832525846
+  ]
+ ],
+ [
+  "lift-prompt",
+  "E Lift — call / enter"
+ ],
+ [
+  "lift-after-1stE",
+  [
+   0,
+   "idle",
+   false
+  ]
+ ],
+ [
+  "lift-after-ride",
+  [
+   1,
+   "idle",
+   false,
+   null
+  ]
+ ]
+]

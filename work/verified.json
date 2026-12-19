@@ -1,0 +1,45 @@
+{
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+  "viewport": [
+    820,
+    480
+  ],
+  "thirdPerson": true,
+  "quality": 1,
+  "samples": [
+    {
+      "mode": "walk",
+      "settleMs": 385.5,
+      "moved": 20.786847885176556,
+      "driving": false,
+      "frames": 336,
+      "ms": 10015.59999999404,
+      "fps": 33.54766564161907,
+      "p95": 43.79999998211861,
+      "crowd": 24,
+      "level": 2,
+      "position": [
+        27.78683826370593,
+        0.02,
+        -280
+      ]
+    },
+    {
+      "mode": "drive",
+      "settleMs": 556,
+      "moved": 219.58743235684614,
+      "driving": true,
+      "frames": 402,
+      "ms": 11661.90000000596,
+      "fps": 34.471226815509866,
+      "p95": 34.20000001788139,
+      "crowd": 5,
+      "level": 2,
+      "position": [
+        1.7,
+        0,
+        -505.58743235684614
+      ]
+    }
+  ]
+}

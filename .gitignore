@@ -1,0 +1,5 @@
+.DS_Store
+outputs/
+# Studio-only rig (OpenCode character work): broken walk cycle, no combat
+# clips, not referenced by the main cast. Re-add after a corrected export.
+meridian-drive/assets/people/woman.glb

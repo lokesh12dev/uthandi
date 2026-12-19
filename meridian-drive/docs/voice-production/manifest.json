@@ -1,0 +1,1723 @@
+{
+ "files": 4,
+ "turns": [
+  {
+   "speaker": "AISHA",
+   "text": "To a bus.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "To a bus. On a hill. With my bag hitting my leg the whole way.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 15
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "Vikram? He counts the stairs as a warm-up! That's not fair, he's basically a machine with shoes.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 17
+  },
+  {
+   "speaker": "AISHA",
+   "text": "He also said you'd complain about it.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "AISHA",
+   "text": "There really isn't, but I admire the effort.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "Okay, okay. Treadmill first, then I'll do the reps. Is Sana on the rower? She said the cable squeaks.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 19
+  },
+  {
+   "speaker": "AISHA",
+   "text": "She is. She has been on it for twenty minutes and has not once stopped to hear the squeak.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 19
+  },
+  {
+   "speaker": "AISHA",
+   "text": "பஸ்ஸோட உங்க வாழ்க்கையிலயா?",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "ta",
+   "words": 3
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "பஸ்ஸோட. மலைல. பேக் கால்ல அடிச்சிக்கிட்டே வந்தது வேற.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "ta",
+   "words": 7
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "விக்ரமா? படிக்கட்டை வார்ம்-அப் நு சொல்றாரே! அது நியாயம் இல்ல, அவரு ஷூ போட்ட மிஷின் மாதிரி.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "ta",
+   "words": 13
+  },
+  {
+   "speaker": "AISHA",
+   "text": "உன்னைப் பத்தி நீ புலம்புவேன்னும் அவரு சொன்னாரு.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "ta",
+   "words": 6
+  },
+  {
+   "speaker": "AISHA",
+   "text": "வித்தியாசம் இல்ல தான், ஆனா முயற்சி பிடிச்சிருக்கு.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "ta",
+   "words": 6
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "சரி சரி. முதலில் டிரெட்மில், அப்புறம் ரெப். சனா ரோயர்ல இருக்காங்களா? கேபிள் சத்தம் போடுதுன்னு சொன்னாங்க.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "ta",
+   "words": 13
+  },
+  {
+   "speaker": "AISHA",
+   "text": "இருக்காங்க. இருபது நிமிஷமா அதுல இருக்காங்க, ஒரு தடவை கூட சத்தத்தைக் கேட்க நிற்கல.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "ta",
+   "words": 11
+  },
+  {
+   "speaker": "MIRA",
+   "text": "You pull it. Sit down, feet flat, thighs under the pads. Good. Now grab the bar wide.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 17
+  },
+  {
+   "speaker": "ARUN",
+   "text": "Wide like this? It feels wrong. Like my shoulders are going to complain.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 13
+  },
+  {
+   "speaker": "MIRA",
+   "text": "That feeling means you're too wide. Bring your hands in until your shoulders relax. There. That's your width today.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 19
+  },
+  {
+   "speaker": "ARUN",
+   "text": "Today? It changes?",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Your body changes, so your grip changes. A number is not sacred. Now pull to your chest, not behind your neck. Squeeze here. Let it up slow.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 27
+  },
+  {
+   "speaker": "ARUN",
+   "text": "Before, I was just moving a bar up and down and hoping. Nobody told me it was supposed to hurt in a good way.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 24
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Pain at the muscle, yes. Pain at the joint, stop and find me. That's the rule. One more, then rest.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 20
+  },
+  {
+   "speaker": "ARUN",
+   "text": "How many reps am I supposed to do? I keep hearing different numbers from everyone.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 15
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Eight to twelve with good form. If you can do twenty, the weight is too light. If you can't do six, it's too heavy. Your body is the app, not the number.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 32
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Then we update it. Three sets today. Tomorrow you will feel it in places you forgot you had.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 18
+  },
+  {
+   "speaker": "ARUN",
+   "text": "Is that a promise or a threat?",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Yes.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 1
+  },
+  {
+   "speaker": "DEV",
+   "text": "You booked it emotionally. Is that what we're calling sitting on it for fifteen minutes?",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 15
+  },
+  {
+   "speaker": "KABIR",
+   "text": "I did two sets. The third set is a thought experiment.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 11
+  },
+  {
+   "speaker": "KABIR",
+   "text": "Your row is crooked because you row like you're racing a bus.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 12
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "I am racing a bus. He's outside. I can hear him.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 11
+  },
+  {
+   "speaker": "DEV",
+   "text": "You can't hear a bus.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "I can feel him. That counts.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "DEV",
+   "text": "Legs are honest and you avoid them.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "KABIR",
+   "text": "I'm avoiding the moment I have to stand up after them. Different thing.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 13
+  },
+  {
+   "speaker": "DEV",
+   "text": "In case of what? The weight is a dumbbell.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 9
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "In case of dignity. It can slip.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "DEV",
+   "text": "I'm not betting dosas against a man lying under a dumbbell. There's a rule about this somewhere.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 17
+  },
+  {
+   "speaker": "DEV",
+   "text": "Barely. Your elbow went sideways on the second one.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 9
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "That was style.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "KABIR",
+   "text": "It was a cry for help.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "I didn't agree to this!",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "KABIR",
+   "text": "You did. Emotionally.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "ISHA",
+   "text": "You've played the same song four times. Four. I counted.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 10
+  },
+  {
+   "speaker": "ISHA",
+   "text": "It's a good song once. Four times is a hostage situation.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 11
+  },
+  {
+   "speaker": "SANA",
+   "text": "You can change it after this set. I have two minutes left.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 12
+  },
+  {
+   "speaker": "ISHA",
+   "text": "You keep saying two minutes. It's been two minutes three times.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 11
+  },
+  {
+   "speaker": "ISHA",
+   "text": "That's not how time works.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "ISHA",
+   "text": "It's about a bus? I thought it was about a dog.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 11
+  },
+  {
+   "speaker": "SANA",
+   "text": "It's about a bus that leaves without you. It's very sad.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 11
+  },
+  {
+   "speaker": "ISHA",
+   "text": "I'm playing it immediately.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "ISHA",
+   "text": "Am I that obvious?",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "SANA",
+   "text": "You have exactly one face, Isha. It's a good face. But it's one face.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 14
+  },
+  {
+   "speaker": "SANA",
+   "text": "It's Tuesday.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 2
+  },
+  {
+   "speaker": "ISHA",
+   "text": "Exactly.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 1
+  },
+  {
+   "speaker": "VIKRAM",
+   "text": "Twenty-one. Twenty-two. You are in the way.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "VIKRAM",
+   "text": "The corner of my count. Twenty-three.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "NILA",
+   "text": "Why do you count?",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "VIKRAM",
+   "text": "Because the stairs don't get shorter if I stop counting. They just get less honest.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 15
+  },
+  {
+   "speaker": "VIKRAM",
+   "text": "It's cardio with a notebook. Same thing.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "NILA",
+   "text": "Stretch before you climb tomorrow. Your calves are going to file a complaint.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 13
+  },
+  {
+   "speaker": "VIKRAM",
+   "text": "My calves have been complaining since 2019. They know the process.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 11
+  },
+  {
+   "speaker": "NILA",
+   "text": "The process is not working.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "NILA",
+   "text": "Twelve?",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 1
+  },
+  {
+   "speaker": "VIKRAM",
+   "text": "Twenty-eight. I rounded.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "NILA",
+   "text": "You rounded down.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "VIKRAM",
+   "text": "Optimism.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 1
+  },
+  {
+   "speaker": "AISHA",
+   "text": "You're still here. The lights are on a timer, you know.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 11
+  },
+  {
+   "speaker": "MIRA",
+   "text": "I know. I'm waiting for the last member to leave before I lock the floor.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 15
+  },
+  {
+   "speaker": "AISHA",
+   "text": "Arun?",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 1
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Arun. He asked me three questions about the pulldown and then thanked me for not laughing.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 16
+  },
+  {
+   "speaker": "AISHA",
+   "text": "Did you laugh?",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Internally. Professionally, no.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Dev dropped a dumbbell on his own foot and then apologised to the dumbbell.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 14
+  },
+  {
+   "speaker": "AISHA",
+   "text": "I remember. He still says it was the dumbbell's fault.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 10
+  },
+  {
+   "speaker": "MIRA",
+   "text": "It was on the floor. Where it lives. He apologised to it.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 12
+  },
+  {
+   "speaker": "AISHA",
+   "text": "The relay was fast today. Rohan is going to be unbearable.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 11
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Rohan is already unbearable. Today he just has a time to prove it.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 13
+  },
+  {
+   "speaker": "AISHA",
+   "text": "Vikram took the stairs both ways. He told me. Twice.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 10
+  },
+  {
+   "speaker": "MIRA",
+   "text": "He told me three times. The third time he was counting them out loud.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 14
+  },
+  {
+   "speaker": "MIRA",
+   "text": "He'll count the sign.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "AISHA",
+   "text": "He will.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 2
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Do you ever think we should have made it easier? The relay. Less climbing.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 14
+  },
+  {
+   "speaker": "AISHA",
+   "text": "No.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 1
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Just no?",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 2
+  },
+  {
+   "speaker": "AISHA",
+   "text": "People come here to do a hard thing and feel something at the end. If it were easy they'd stay home and feel nothing. The stairs are part of it.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 30
+  },
+  {
+   "speaker": "AISHA",
+   "text": "I've been saving it.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Go home. I'll lock up.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "AISHA",
+   "text": "You'll be here another hour.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "MIRA",
+   "text": "I'll be here another hour.",
+   "file": "MEGA_CONVERSATION_LIBRARY.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "ISHA",
+   "text": "It has my towel on it!",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "KABIR",
+   "text": "The towel is on the floor. That's a surrender, not a claim.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 12
+  },
+  {
+   "speaker": "ISHA",
+   "text": "That is a drying towel. It's doing its job.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 9
+  },
+  {
+   "speaker": "ISHA",
+   "text": "You'll count wrong on purpose.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "KABIR",
+   "text": "I'll count honestly. That's worse.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "KABIR",
+   "text": "One. That one didn't move. One and a half.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 9
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "How do I look?",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "DEV",
+   "text": "Like a man who has done one set and is already posting.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 12
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "It's about confidence. The photo captures the confidence.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "...Why is the fan in it?",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "DEV",
+   "text": "Low angle. You asked for low angle.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "I meant low, heroic angle.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "DEV",
+   "text": "Same thing from down here. You're the one who said magazine.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 11
+  },
+  {
+   "speaker": "SANA",
+   "text": "The water bottle also doesn't grunt like that.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "KABIR",
+   "text": "The grunt is technique. It stabilises the core.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "SANA",
+   "text": "It stabilises my headache.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "ARUN",
+   "text": "You pay monthly? That seems expensive.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "KABIR",
+   "text": "It is expensive. I call it the \"having a back that works\" subscription.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 13
+  },
+  {
+   "speaker": "ARUN",
+   "text": "My back worked before. Then I sat in an office for four years.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 13
+  },
+  {
+   "speaker": "KABIR",
+   "text": "Then you're not paying for the gym. You're paying for the chair to lose.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 14
+  },
+  {
+   "speaker": "KABIR",
+   "text": "I'm very motivating when I'm sitting down.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "DEV",
+   "text": "இரண்டு தோசை தான் கடன். அதுக்கு மேல எதுவும் இல்ல.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "ta",
+   "words": 8
+  },
+  {
+   "speaker": "KABIR",
+   "text": "கடந்த மாசம் ஒரு ரிலே. இந்த மாசம் ஒரு பொங்கல். கணக்கு மாறுது.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "ta",
+   "words": 10
+  },
+  {
+   "speaker": "DEV",
+   "text": "பொங்கல் எப்போ வந்தது?",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "ta",
+   "words": 3
+  },
+  {
+   "speaker": "KABIR",
+   "text": "நீ பண்ணையில இருந்தப்போ. நான் தனியா சாப்பிட்டேன். உனக்காக ஒரு தட்டு வாங்கினேன். அது சாப்பிட்டார்கள்.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "ta",
+   "words": 12
+  },
+  {
+   "speaker": "DEV",
+   "text": "யாரு?",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "ta",
+   "words": 1
+  },
+  {
+   "speaker": "KABIR",
+   "text": "எல்லோரும். நல்லா இருந்தது.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "ta",
+   "words": 3
+  },
+  {
+   "speaker": "DEV",
+   "text": "யாரோ என் தோசையை சாப்பிட்டிருக்காங்க.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "ta",
+   "words": 4
+  },
+  {
+   "speaker": "KABIR",
+   "text": "அது தான் நட்பு.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "ta",
+   "words": 3
+  },
+  {
+   "speaker": "AISHA",
+   "text": "You're late.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 2
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "The bus was late.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "AISHA",
+   "text": "The bus was early. I saw it.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "Then I was late to the early bus. That's a different problem.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 12
+  },
+  {
+   "speaker": "AISHA",
+   "text": "I'm writing that on your file.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "I don't have a file!",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "That was a squat.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "MIRA",
+   "text": "That was a curtsy.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "It was deep!",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "MIRA",
+   "text": "It was sideways. Your knees have left the building.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 9
+  },
+  {
+   "speaker": "ROHAN",
+   "text": "They always look like that.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "MIRA",
+   "text": "They don't. Come here. Feet flat. Yes. Now pretend the floor owes you money and press it.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 17
+  },
+  {
+   "speaker": "ISHA",
+   "text": "Can you explain \"progressive overload\" in a way I understand?",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 10
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Do a little more than last time. More weight, more reps, or better form.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 14
+  },
+  {
+   "speaker": "ISHA",
+   "text": "So like my group chats. Each year, more drama.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 9
+  },
+  {
+   "speaker": "MIRA",
+   "text": "...Yes. But the drama has to be controlled.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "ISHA",
+   "text": "Mine is not.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "MIRA",
+   "text": "I know. I've heard it from reception.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "NILA",
+   "text": "You left your phone on the mat.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "VIKRAM",
+   "text": "That's not my phone.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "NILA",
+   "text": "It has your face on the lock screen.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "VIKRAM",
+   "text": "It's a picture of the stairs. Of course it's my phone.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 11
+  },
+  {
+   "speaker": "VIKRAM",
+   "text": "Motivational.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 1
+  },
+  {
+   "speaker": "NILA",
+   "text": "You're motivated by the thing you complain about?",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "VIKRAM",
+   "text": "That's the most reliable form.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "SANA",
+   "text": "நீ கண்ணாடி முன்னாடி நிற்கிறாயா இல்லை போஸ் கொடுக்கிறாயா?",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "ta",
+   "words": 7
+  },
+  {
+   "speaker": "ISHA",
+   "text": "இரண்டும். கண்ணாடி தான் என்னை பார்க்கும், நான் அதைப் பார்க்கேன். சமநிலை.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "ta",
+   "words": 9
+  },
+  {
+   "speaker": "SANA",
+   "text": "சமநிலை?",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "ta",
+   "words": 1
+  },
+  {
+   "speaker": "ISHA",
+   "text": "அவன் என் உடம்பை காட்டுறான், நான் அவன் கண்ணை காட்டுறேன். Deal.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "ta",
+   "words": 9
+  },
+  {
+   "speaker": "SANA",
+   "text": "அந்த அளவுக்கு யோசிக்கிறியா நீ?",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "ta",
+   "words": 4
+  },
+  {
+   "speaker": "ISHA",
+   "text": "நான் யோசிக்கவே இல்ல. அது தான் யோசனை.",
+   "file": "MEGA_FUNNY_DIALOGUES.md",
+   "lang": "ta",
+   "words": 6
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Hey, you're finally here! I thought you'd forgotten about this gym. Where have you been hiding?",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 16
+  },
+  {
+   "speaker": "YOU",
+   "text": "You make it sound like a diagnosis.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "MIRA",
+   "text": "It is. You look fine, though. Suspiciously fine.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "YOU",
+   "text": "I've been walking a lot.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Walking. That's cardio's shy cousin. Get on a treadmill and I'll believe it.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 13
+  },
+  {
+   "speaker": "MIRA",
+   "text": "What's happening is Rohan is ahead on the relay and Dev owes Kabir dosas. Again.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 15
+  },
+  {
+   "speaker": "YOU",
+   "text": "That's a normal Tuesday, right?",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "MIRA",
+   "text": "It's Wednesday. That's what makes it serious.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "YOU",
+   "text": "Should I check in with Aisha?",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "MIRA",
+   "text": "She's at the desk. She has a file on Rohan now. Do not make her open it.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 17
+  },
+  {
+   "speaker": "YOU",
+   "text": "I said a chance. Not that they succeeded.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "MIRA",
+   "text": "There it is. Okay, I'll allow it. Treadmill or rack?",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 10
+  },
+  {
+   "speaker": "YOU",
+   "text": "Rack. I want to be humble somewhere private.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "MIRA",
+   "text": "The rack is the least private place in this building. I'll spot you.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 13
+  },
+  {
+   "speaker": "MIRA",
+   "text": "Water first. Smart.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "YOU",
+   "text": "I've learned things.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "MIRA",
+   "text": "You have. Last time you drank water during the squat.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 10
+  },
+  {
+   "speaker": "YOU",
+   "text": "That was a mistake.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "MIRA",
+   "text": "It was a waterfall. Come find me when you're ready, I'll be by the cables.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 15
+  },
+  {
+   "speaker": "AISHA",
+   "text": "You look like the stairs won. Do you want to talk about it or do you want the towel?",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 19
+  },
+  {
+   "speaker": "YOU",
+   "text": "I know. He counted them at me once.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "AISHA",
+   "text": "He counts them at everyone. It's affection.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "YOU",
+   "text": "I sent the wrong file to the wrong person.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 9
+  },
+  {
+   "speaker": "AISHA",
+   "text": "Did anyone die?",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "YOU",
+   "text": "No.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 1
+  },
+  {
+   "speaker": "AISHA",
+   "text": "Then it's a Tuesday. It will feel smaller tomorrow. The gym helps. It's hard to stay angry in a squat.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 20
+  },
+  {
+   "speaker": "AISHA",
+   "text": "You're holding your shoulders like they're carrying a bag. That's how I know.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 13
+  },
+  {
+   "speaker": "YOU",
+   "text": "That's a very specific observation.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "AISHA",
+   "text": "I've worked a desk for years. I can see a bad day walking in.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 14
+  },
+  {
+   "speaker": "YOU",
+   "text": "I missed the relay again.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "AISHA",
+   "text": "It runs every day. It's not a bus.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "YOU",
+   "text": "I keep treating it like one.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "AISHA",
+   "text": "Then tomorrow, run. I'll keep the clock.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "KABIR",
+   "text": "You want to know the secret to the bench? I'll tell you. It's the bench.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 15
+  },
+  {
+   "speaker": "KABIR",
+   "text": "The bench is a stable surface and a stable mind. I said what I said.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 15
+  },
+  {
+   "speaker": "YOU",
+   "text": "You said nothing.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "KABIR",
+   "text": "I said it confidently. That's 80% of coaching.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "KABIR",
+   "text": "Elbows in. Feet flat. And stop thinking about the number on the plate, think about the shape of the press.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 20
+  },
+  {
+   "speaker": "YOU",
+   "text": "That's actually good advice.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "KABIR",
+   "text": "Don't sound so surprised. I'm here every day. I absorb things. Like the floor. But with opinions.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 17
+  },
+  {
+   "speaker": "KABIR",
+   "text": "Of course I'll spot you. I'll stand right there.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 9
+  },
+  {
+   "speaker": "YOU",
+   "text": "Are you going to hold the bar?",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "KABIR",
+   "text": "I'll hold the moment.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "YOU",
+   "text": "That's not what spotting is.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "KABIR",
+   "text": "That's what Kabir spotting is.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "YOU",
+   "text": "She corrects my elbow.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "KABIR",
+   "text": "I would also correct your elbow. Eventually. In my own way.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 11
+  },
+  {
+   "speaker": "YOU",
+   "text": "By telling me the bench is the bench?",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "KABIR",
+   "text": "Exactly. You're learning.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "SANA",
+   "text": "One song. Then you can complain.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "KABIR",
+   "text": "One song is how it starts. Then it's four. Then it's \"the whole set.\"",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 14
+  },
+  {
+   "speaker": "SANA",
+   "text": "The set has a rhythm. The music matches the rhythm.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 10
+  },
+  {
+   "speaker": "KABIR",
+   "text": "My rhythm is silence.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "SANA",
+   "text": "Your rhythm is complaining in silence.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "KABIR",
+   "text": "That's not taste. That's teamwork. She said one song.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 9
+  },
+  {
+   "speaker": "YOU",
+   "text": "I'm being efficient.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "SANA",
+   "text": "You're being kind. There's a difference. I'll take it.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 9
+  },
+  {
+   "speaker": "SANA",
+   "text": "One each is fair. You first, Kabir, and it better not be sad.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 13
+  },
+  {
+   "speaker": "KABIR",
+   "text": "I don't know any sad ones. I know slow ones.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 10
+  },
+  {
+   "speaker": "SANA",
+   "text": "Same thing.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 2
+  },
+  {
+   "speaker": "KABIR",
+   "text": "That's very rude and very true.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "SANA",
+   "text": "It's a gym.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 3
+  },
+  {
+   "speaker": "KABIR",
+   "text": "Exactly. I need to calm down.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "KABIR",
+   "text": "Deal.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 1
+  },
+  {
+   "speaker": "SANA",
+   "text": "You'll regret this. He's going to choose something five minutes long.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 11
+  },
+  {
+   "speaker": "KABIR",
+   "text": "Seven minutes.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 2
+  },
+  {
+   "speaker": "SANA",
+   "text": "No.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 1
+  },
+  {
+   "speaker": "KABIR",
+   "text": "Six?",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 1
+  },
+  {
+   "speaker": "SANA",
+   "text": "The rower is free. Kabir is not on it.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 9
+  },
+  {
+   "speaker": "KABIR",
+   "text": "I'm resting.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 2
+  },
+  {
+   "speaker": "YOU",
+   "text": "You've been resting since I walked in.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "SANA",
+   "text": "He rests like it's a profession.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "KABIR",
+   "text": "It's a hobby with ambition.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "DEV",
+   "text": "Someone changed my name on the board to \"Team Dosa.\"",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 10
+  },
+  {
+   "speaker": "DEV",
+   "text": "The handwriting is yours.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 4
+  },
+  {
+   "speaker": "ISHA",
+   "text": "The handwriting is happy. That could be anyone.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "DEV",
+   "text": "Thank you. Finally, a witness.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "YOU",
+   "text": "I said I saw her near it.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "ISHA",
+   "text": "Too late. You've picked a side.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "DEV",
+   "text": "The correct side. The side with handwriting analysis.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "YOU",
+   "text": "It rolls off the tongue.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "ISHA",
+   "text": "It does!",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 2
+  },
+  {
+   "speaker": "DEV",
+   "text": "It's a debt, not a brand.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "ISHA",
+   "text": "Every great brand starts as a debt.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 7
+  },
+  {
+   "speaker": "DEV",
+   "text": "Coward.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 1
+  },
+  {
+   "speaker": "ISHA",
+   "text": "Diplomat.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 1
+  },
+  {
+   "speaker": "DEV",
+   "text": "Same thing in this building.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 5
+  },
+  {
+   "speaker": "YOU",
+   "text": "I'll be at the treadmill. Where nobody argues.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "ISHA",
+   "text": "The treadmill argues. It just does it quietly.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "DEV",
+   "text": "That is between me and Kabir.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 6
+  },
+  {
+   "speaker": "ISHA",
+   "text": "It's between you, Kabir, and the board, apparently.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "DEV",
+   "text": "The board is not a party to this.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 8
+  },
+  {
+   "speaker": "YOU",
+   "text": "The board has your name on it. The board is involved.",
+   "file": "PLAYER_CHOICE_BRANCHES.md",
+   "lang": "en",
+   "words": 11
+  }
+ ],
+ "bySpeaker": {
+  "AISHA": 30,
+  "ROHAN": 21,
+  "MIRA": 36,
+  "ARUN": 7,
+  "DEV": 22,
+  "KABIR": 37,
+  "ISHA": 24,
+  "SANA": 20,
+  "VIKRAM": 11,
+  "NILA": 8,
+  "YOU": 26
+ },
+ "byLanguage": {
+  "en": 221,
+  "ta": 21
+ },
+ "words": {
+  "en": 1851,
+  "ta": 139
+ },
+ "avgWordsPerTurn": 8.2,
+ "duplicates": [],
+ "unknownSpeakers": []
+}

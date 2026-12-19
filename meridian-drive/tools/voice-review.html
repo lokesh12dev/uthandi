@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Forge • Voice review</title>
+<style>
+body{max-width:780px;margin:auto;background:#111b21;color:#f6f1e2;padding:6vw;font:16px/1.5 system-ui}
+h1{margin:0;font-size:clamp(34px,6vw,62px);letter-spacing:-.06em}strong,output{color:#ffd25a}button{background:#254147;color:white;font:inherit;text-align:left;border:1px solid transparent;padding:14px;border-radius:8px;cursor:pointer}button:hover,button[aria-current=true]{border-color:#ffd25a;background:#193238}button span{display:block;color:#a0e7da;font-size:13px;margin-bottom:5px}main{display:grid;gap:8px}header{position:sticky;top:0;background:#111b21;padding:16px 0}audio{width:100%;margin-top:12px}
+</style>
+<strong>FORGE &nbsp; / &nbsp; UTHANDI</strong><h1>Cast recordings</h1>
+<header><output>Checking local audio…</output><audio controls></audio></header><main></main>
+<script type="module">
+import {loadRecorded,recorded} from '../src/voices.js'
+const base='../assets/audio/voice/'
+const manifest=await (await fetch(base+'manifest.json')).json()
+await loadRecorded()
+const list=manifest.entries.filter(e=>e.provider==='Google AI Studio (Chrome)')
+const status=document.querySelector('output'),player=document.querySelector('audio')
+let passed=0
+await Promise.all(list.map(async e=>{
+ const name=manifest.characters[e.speaker].name
+ const b=document.createElement('button'),label=document.createElement('span')
+ label.textContent=[name,e.geminiVoice,e.lang.toUpperCase(),e.durationSec+' s'].join('   /   ')
+ b.append(label,e.text);document.querySelector('main').append(b)
+ const file=recorded[name+'|'+e.text]
+ b.onclick=()=>{
+  document.querySelector('[aria-current]')?.removeAttribute('aria-current')
+  b.setAttribute('aria-current','true')
+  player.src=base+file
+  player.play().catch(err=>status.textContent=err.message)
+ }
+ if(file!==e.file)return
+ const probe=new Audio()
+ await new Promise(resolve=>{probe.onloadedmetadata=probe.onerror=resolve;probe.preload='metadata';probe.src=base+file})
+ if(Math.abs(probe.duration-e.durationSec)<.04)passed++
+ else label.textContent+=' • CHECK FILE'
+}))
+status.textContent=passed+' of '+list.length+' recordings matched the game index and duration'
+</script></html>

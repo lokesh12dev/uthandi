@@ -1,0 +1,214 @@
+[
+ [
+  "mira-desk-watch-5s",
+  [
+   "walk",
+   [
+    "43.1",
+    "3.6",
+    "-285.6"
+   ],
+   [
+    "43.1",
+    "-286.2"
+   ]
+  ]
+ ],
+ [
+  "mira-desk-watch-10s",
+  [
+   "walk",
+   [
+    "35.6",
+    "1.6",
+    "-286.2"
+   ],
+   [
+    "29.6",
+    "-286.2"
+   ]
+  ]
+ ],
+ [
+  "mira-desk-watch-15s",
+  [
+   "walk",
+   [
+    "29.6",
+    "0.0",
+    "-285.4"
+   ],
+   [
+    "29.6",
+    "-283.5"
+   ]
+  ]
+ ],
+ [
+  "mira-desk-watch-20s",
+  [
+   "idle",
+   [
+    "29.6",
+    "0.0",
+    "-283.5"
+   ],
+   null
+  ]
+ ],
+ [
+  "mira-desk-watch-25s",
+  [
+   "walk",
+   [
+    "30.6",
+    "0.1",
+    "-286.2"
+   ],
+   [
+    "44.3",
+    "-286.2"
+   ]
+  ]
+ ],
+ [
+  "asktrainer-notes",
+  [
+   "Mira is on her way to reception",
+   "Click in the game window to capture the mouse"
+  ]
+ ],
+ [
+  "relay-checkin",
+  "RELAY 01 · 0:00.7 / Upstairs · 10 seconds on any treadmill ➤ Lift · 7 m"
+ ],
+ [
+  "free-treadmill",
+  [
+   "tread0",
+   50.699999999999996,
+   -282.5,
+   3.62
+  ]
+ ],
+ [
+  "tread-prompt",
+  "E Use Treadmill 1"
+ ],
+ [
+  "tread-dialog",
+  {
+   "title": "Treadmill 1",
+   "body": "Walk or jog facing the windows. Press E or Space to finish.",
+   "opts": [
+    "Start exercise",
+    "Leave"
+   ],
+   "voice": null
+  }
+ ],
+ [
+  "tread-after-12s",
+  [
+   "TREADMILL 1 0:12",
+   true
+  ]
+ ],
+ [
+  "tread-finished-mission",
+  "RELAY 01 · 0:16.0 / Complete 3 reps on a strength machine ➤ Squat Rack · 3 m"
+ ],
+ [
+  "free-strength",
+  [
+   "bench",
+   "Bench Press",
+   "benchPress",
+   41.9,
+   -279
+  ]
+ ],
+ [
+  "str-dialog",
+  {
+   "title": "Bench Press",
+   "body": "Barbell bench press in the guided frame. Press E or Space to finish.",
+   "opts": [
+    "Start exercise",
+    "Leave"
+   ],
+   "voice": null
+  }
+ ],
+ [
+  "str-status-0",
+  "BENCH PRESS 1 rep"
+ ],
+ [
+  "str-status-1",
+  "BENCH PRESS 2 reps"
+ ],
+ [
+  "str-status-2",
+  "BENCH PRESS 3 reps"
+ ],
+ [
+  "str-status-3",
+  "BENCH PRESS 4 reps"
+ ],
+ [
+  "str-status-4",
+  "BENCH PRESS 6 reps"
+ ],
+ [
+  "str-status-5",
+  "BENCH PRESS 7 reps"
+ ],
+ [
+  "str-status-6",
+  "BENCH PRESS 8 reps"
+ ],
+ [
+  "str-status-7",
+  "BENCH PRESS 9 reps"
+ ],
+ [
+  "str-finished-mission",
+  "RELAY 01 · 0:39.5 / Return to Aisha for the relay result ➤ Lift · 5 m"
+ ],
+ [
+  "result-dialog",
+  {
+   "title": "Aisha",
+   "body": "Personal best! Lime soda’s on me. Same team tomorrow?",
+   "opts": [
+    "Run another relay",
+    "Free roam"
+   ],
+   "voice": "தமிழ்"
+  }
+ ],
+ [
+  "result-mission",
+  "RELAY 01 · 0:40.3 / Finished · Talk to Aisha to replay➤Reception"
+ ],
+ [
+  "round2-mission",
+  "RELAY 02 / Check in with Aisha · right of entry Reception"
+ ],
+ [
+  "round2-aisha",
+  {
+   "title": "Aisha",
+   "body": "Vanakkam! Our relay runner is stuck in ECR traffic. Can you take the last leg? Ten seconds on a treadmill, then three reps on a strength machine.",
+   "opts": [
+    "Check in · I’m in",
+    "Membership question",
+    "Ask for a trainer",
+    "Casual chat",
+    "Leave"
+   ],
+   "voice": "தமிழ்"
+  }
+ ]
+]

@@ -1,0 +1,138 @@
+[
+ [
+  "prompt",
+  ""
+ ],
+ [
+  "sana-open",
+  null
+ ],
+ [
+  "sana-topic",
+  null
+ ],
+ [
+  "sana-back",
+  null
+ ],
+ [
+  "aisha-tamil",
+  {
+   "title": "Aisha",
+   "body": "வணக்கம்! நம்ம அணியில ஒருத்தர் டிராஃபிக்ல மாட்டிக்கிட்டார். கடைசி சுற்றை நீங்க முடிக்கிறீங்களா? டிரெட்மில்லில் பத்து விநாடி. அடுத்து ஒரு பயிற்சியை மூன்",
+   "opts": [
+    "Check in · I’m in",
+    "Membership question",
+    "Ask for a trainer",
+    "Casual chat",
+    "Leave"
+   ]
+  }
+ ],
+ [
+  "sana-tamil-open",
+  {
+   "title": "Kabir",
+   "body": "Dev still owes me two dosas from the last relay.",
+   "opts": [
+    "I said I would buy breakfast. I never said where.",
+    "If someone is mid-set, ask to work in. Half the gym has no manners about it.",
+    "The rack is honest: the weight does not care how you feel today.",
+    "Evening traffic on ECR is the real leg day.",
+    "Bronze, silver, gold — I just like that the clock stops.",
+    "சரி, போகிறேன்"
+   ]
+  }
+ ],
+ [
+  "sana-tamil-topic",
+  {
+   "title": "Kabir",
+   "body": "Dev still owes me two dosas from the last relay.",
+   "opts": [
+    "I said I would buy breakfast. I never said where.",
+    "If someone is mid-set, ask to work in. Half the gym has no manners about it.",
+    "The rack is honest: the weight does not care how you feel today.",
+    "Evening traffic on ECR is the real leg day.",
+    "Bronze, silver, gold — I just like that the clock stops.",
+    "சரி, போகிறேன்"
+   ]
+  }
+ ],
+ [
+  "voice-distinct",
+  [
+   [
+    "Aisha",
+    "Samantha",
+    1.06
+   ],
+   [
+    "Mira",
+    "Karen",
+    0.98
+   ],
+   [
+    "Dev",
+    "Daniel",
+    0.9
+   ],
+   [
+    "Rohan",
+    "Rishi",
+    0.97
+   ],
+   [
+    "Kabir",
+    "Fred",
+    0.88
+   ],
+   [
+    "Sana",
+    "Moira",
+    1.05
+   ],
+   [
+    "Vikram",
+    "Ralph",
+    0.92
+   ],
+   [
+    "Arun",
+    "Junior",
+    1.1
+   ],
+   [
+    "Nila",
+    "Tessa",
+    1.12
+   ],
+   [
+    "Isha",
+    "Kathy",
+    1.02
+   ]
+  ]
+ ],
+ [
+  "sfx",
+  {
+   "names": 20,
+   "gun": true,
+   "punch": true,
+   "ding": true,
+   "channels": {
+    "voice": 1,
+    "ambience": 0.2800000011920929,
+    "equipment": 0.6000000238418579,
+    "footsteps": 0.44999998807907104,
+    "combat": 0.8500000238418579,
+    "ui": 0.6000000238418579
+   }
+  }
+ ],
+ [
+  "errors",
+  0
+ ]
+]

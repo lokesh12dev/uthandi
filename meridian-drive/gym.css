@@ -1,0 +1,206 @@
+/* Body Mechanics gym overlay (dialogue, prompts, exercise HUD) */
+#gymUI{position:fixed;inset:0;z-index:80;pointer-events:none;font-family:inherit}
+#gymPrompt{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);pointer-events:auto;background:rgba(10,16,20,.82);border:1px solid rgba(247,209,23,.55);color:#f2f5f3;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer;backdrop-filter:blur(4px)}
+#gymPrompt[hidden]{display:none}
+#gymPrompt kbd{background:#f7d117;color:#111;border-radius:4px;padding:1px 7px;font-family:inherit;font-weight:800;margin-right:8px}
+#gymDialog{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,8,10,.55);pointer-events:auto}
+#gymDialog[hidden]{display:none}
+#gymCard{background:#0d151b;border:1px solid rgba(247,209,23,.5);border-radius:14px;max-width:min(480px,92vw);width:480px;padding:22px 24px;color:#eef3f1;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+#gymCard .gymEyebrow{font-size:11px;letter-spacing:.18em;color:#f7d117;font-weight:700}
+#gymCard h3{margin:4px 0 8px;font-size:24px}
+#gymCard p{margin:0 0 14px;line-height:1.5;color:#c8d4d2;font-size:15px}
+#gymOptions{display:flex;flex-direction:column;gap:8px}
+#gymOptions button{text-align:left;background:#16222b;border:1px solid #2b3d49;color:#eef3f1;border-radius:9px;padding:11px 14px;font-size:15px;cursor:pointer}
+#gymOptions button:hover,#gymOptions button:focus-visible{border-color:#f7d117;background:#1b2c3a;outline:none}
+#gymOptions button.primary{background:#f7d117;color:#141414;font-weight:700;border-color:#f7d117}
+#gymStatus{position:absolute;left:50%;bottom:7.5%;transform:translateX(-50%);text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+#gymStatus[hidden]{display:none}
+#gymStatus .gymName{font-size:13px;letter-spacing:.16em;color:#f7d117;font-weight:700}
+#gymStatus .gymReps{font-size:34px;font-weight:800;line-height:1.1}
+#gymStatus .gymHow{font-size:13px;color:#cfd8d5}
+#gymStatus .gymHow kbd{background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:0 6px;font-family:inherit}
+#mission,#kit,#reticle{position:fixed;z-index:79;pointer-events:none;color:white;font:600 13px/1.35 system-ui,sans-serif}
+#mission{top:70px;left:24px;padding:9px 13px;border-left:3px solid #ffcc39;background:#081219ce;max-width:42vw}
+#reticle{top:50%;left:50%;width:9px;height:9px;border:2px solid white;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 3px black}
+#kit{z-index:105;pointer-events:auto;left:50%;top:50%;width:min(91vmin,440px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#142332 0 26%,#f6c732 26.4% 27%,#081821ef 27.4% 68%,#ffffff88 68% 69%,transparent 69.4%);box-shadow:0 0 0 100vmax #06131c99}
+#kit button,#kit strong{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:white;font:bold clamp(11px,3.3vmin,15px) system-ui;text-align:center}
+#kit button{width:31%;height:18%;background:none;border:0;cursor:pointer;border-radius:40px}
+#kit button:hover,#kit button:focus{background:#f6c732;color:#10202e}
+#gymCard{max-height:88dvh;overflow:auto}
+.touch-play #mission{top:58px;left:12px;font-size:11px;max-width:58vw}
+#touchPad:not(.driving) .tc-turn,#touchPad:not(.driving) .tc-pedals,#touchPad.driving #steps,#touchPad.driving #stick,#touchPad.steering .tc-turn,#touchPad.driving.steering #stick{display:none}
+#touchPad.driving:not(.steering) #stick{display:none}
+#touchPad.driving.steering #stick,#touchPad #stick{display:grid;place-items:center;position:absolute;pointer-events:auto;left:6vw;bottom:6vh;width:clamp(108px,30vmin,162px);aspect-ratio:1;border-radius:100%;background:#10223366;border:2px solid #fffa;touch-action:none}
+#stick i{background:#fffc;border-radius:50%;width:38%;aspect-ratio:1;box-shadow:0 2px 12px #0006}
+#touchPad #steps{position:absolute;bottom:var(--tb);right:var(--tr);display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+#touchPad #steps button,#touchPad #steer{width:clamp(58px,16vmin,85px);height:clamp(44px,12vmin,62px);font:bold 13px system-ui;border-radius:30px}
+#touchPad:not(.driving) #steer{display:none}
+#touchPad #steps button:first-child{background:#ffce44;color:#14202c}
+.touch-play #gymPrompt{max-width:37vw;font-size:12px;padding:9px;bottom:16%}
+@media(max-width:580px){.touch-play #gymPrompt{bottom:34%;max-width:82vw}.touch-play #area{display:none}#panel{max-height:82dvh;overflow:auto}}
+html.touch-play #touchPad{position:fixed;inset:0}
+html.touch-play #steps{bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right))}
+#touchPad #steps button,#touchPad #steer{pointer-events:auto;touch-action:none}
+#touchPad #stick{pointer-events:auto}
+#touchPad.driving:not(.steering) #stick{display:none}
+#touchPad.driving #steps{display:none}
+#gymStatus .gymHow{display:none}
+#gymStatus{bottom:4%;background:#081219cb;border-radius:8px;padding:7px 18px}
+#gymStatus .gymReps{font-size:24px}
+#gymUI:has(#gymStatus:not([hidden])) #gymPrompt{bottom:calc(4% + 72px)}
+#mission{top:auto;bottom:14%;font-size:12px}
+body:has(#gymStatus:not([hidden])) #mission{top:12%;bottom:auto}
+.touch-play #mission{bottom:auto}
+html.touch-play #hint,html.touch-play #action,html.touch-play #area{display:none!important}
+html.touch-play #readout{left:50%;bottom:var(--tb);right:auto;transform:translateX(-50%);font-size:12px;padding:6px 9px}
+html.touch-play #readout b{font-size:20px}
+html.touch-play #note{top:16%;max-width:48vw}
+html.touch-play #touchPad.driving .tc-seat{bottom:88px}
+html.touch-play #gymPrompt kbd{display:none}
+html.touch-play:has(#gymStatus:not([hidden])) #steps,html.touch-play:has(#gymStatus:not([hidden])) #stick{display:none}
+html.touch-play #gymPrompt{z-index:2}
+#voiceChoice{font:bold 12px system-ui;color:#ffe06d;padding:6px 9px;border:1px solid #ffffff55;border-radius:6px;background:#1b3037;float:right}
+:root{--tt:10px;--tb:12px;--tl:12px;--tr:12px}
+@media(max-height:520px){#panel{max-height:88dvh;overflow:auto}#brand,#edition{display:none}}
+:root{--mint:#ffda52}
+#panel h1{font-size:5.75rem;white-space:nowrap;letter-spacing:-.03em}
+#panel h1 em{color:var(--mint)}
+#menu:not(.wide){background:linear-gradient(90deg,#071619fa,#071619ce 24%,#07161920 61%,transparent 80%),linear-gradient(0deg,#0812149c,transparent 30%)}
+#tour{position:fixed;inset:0;box-shadow:inset 0 0 120px #00121870;background:linear-gradient(0deg,#020e16ad,transparent 20%);pointer-events:auto}
+#tourLocation,#tour button{position:absolute;top:5%;font:bold 14px system-ui;background:#0a2027df;padding:.8em 1em;border-radius:.4em}
+#tourLocation{left:4%;color:#ffda52;text-transform:uppercase;letter-spacing:.1em}
+#tour button{right:4%}
+#tourLine{position:absolute;bottom:6%;width:90%;left:5%;text-align:center;text-shadow:0 1px 6px #000,0 1px 3px #000;font:600 clamp(15px,1.55vw,26px) system-ui}
+@media(max-width:580px){#panel:not(.wide){max-width:87vw;width:26rem}#panel h1{font-size:4.7rem}#panel .row{height:4.2rem;font-size:1.35rem}#menu:not(.wide){background:#04151bc2}}
+#kit button svg{display:block;margin:0 auto 4px;width:clamp(19px,7vmin,32px);height:clamp(19px,7vmin,32px)}
+#kit button{width:34%;font-size:clamp(10px,2.9vmin,14px);height:22%}
+#kit strong{max-width:30%}
+#panel .row.primary{background:#ffda52;color:#151d21}
+#panel .row.primary:hover{background:#ffea9c}
+.locker{font-size:1.12rem;margin-bottom:1.2rem}
+.locker input{display:block;background:#05141ea6;border:1px solid #fff5;border-radius:4px;color:#fff;font:inherit;padding:.7rem;margin:.55rem 0 1.6rem;user-select:text;cursor:text;width:100%}
+.locker p{margin:.5rem 0}
+#panel:not(:has(h1)){overflow-y:auto}
+#panel:has(h1){max-height:78vh;overflow-y:auto;scrollbar-width:thin;width:29rem}
+#panel:has(h1) .row{max-width:22rem}
+@media(max-height:540px){#panel:has(h1){max-height:90dvh}#panel h1{font-size:4rem}}
+.cleanFrame #mission,.cleanFrame #gymPrompt,.cleanFrame #reticle,.cleanFrame #gymStatus{display:none!important}
+#route{color:#ffdb58;display:flex;align-items:center;gap:7px;font-weight:750;margin-top:4px}
+#bearing{display:inline-block;line-height:16px;width:16px;font-size:16px;text-align:center;rotate:-90deg}
+#destination{letter-spacing:.02em}
+#touchPad[hidden]{display:none!important}
+html.touch-play #mission{max-width:46vw}
+@media(max-width:540px){html.touch-play #mission{max-width:85vw}}
+#kit button[aria-pressed=true]:not(:hover){color:#ffda62;background:#ffda6219}
+#reticle.hit{border:0;box-shadow:none;width:23px;height:23px;background:linear-gradient(45deg,transparent 45%,white 46% 54%,transparent 55%),linear-gradient(-45deg,transparent 45%,white 46% 54%,transparent 55%);mask:radial-gradient(circle,transparent 25%,black 28%);filter:drop-shadow(0 1px 2px #171516)}
+@media(max-height:500px){
+ html.touch-play #mission{top:9px;left:50%;transform:translateX(-50%);max-width:44vw;font-size:10px;padding:5px 9px}
+ html.touch-play #route{margin-top:2px}
+}
+/* Short/landscape phones: the dialogue card must scroll, never clip options. */
+#gymDialog{overflow:auto;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));box-sizing:border-box}
+#gymCard{max-height:min(88dvh,calc(100% - 20px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media(max-height:480px){
+ #gymCard{max-height:94dvh;width:min(480px,96vw);padding:14px 16px}
+ #gymCard h3{font-size:19px;margin:2px 0 5px}
+ #gymCard p{font-size:13px;margin-bottom:9px;line-height:1.4}
+ #gymOptions button{padding:8px 11px;font-size:13px}
+}
+/* Player vitals and damage feedback */
+#gymVitals{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);width:min(260px,42vw);pointer-events:none;color:#fff;font:700 12px system-ui;text-align:center;text-shadow:0 1px 6px #000;z-index:5}
+#gymVitals[hidden]{display:none}
+#gymVitals .hp{height:8px;border-radius:5px;background:#0009;border:1px solid #ffffff55;overflow:hidden}
+#gymVitals .hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e33825,#ffd34d);transition:width .18s}
+#gymVitals.blocking .hp i{background:linear-gradient(90deg,#2f8cff,#9fd0ff)}
+#gymHurt{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:0;box-shadow:inset 0 0 140px 40px #b3150ea6;transition:opacity .12s}
+#kit{width:min(95vmin,525px);background:radial-gradient(circle,#142332 0 26%,#efb535 26.2% 26.7%,#081821f5 27% 69%,#ffffff66 69.4% 70%,transparent 70.3%)}
+#kit button{width:23%;height:16%;padding:0;line-height:1.08;font-size:clamp(9px,2.4vmin,13px);border-radius:15px}
+#kit button svg{height:clamp(20px,6vmin,32px);width:auto;margin-bottom:2px}
+#heldItem{position:fixed;right:3vw;top:13%;z-index:74;color:#ffdb68;font:700 13px system-ui;background:#09191fd9;border-radius:5px;padding:7px 11px;pointer-events:none}
+html.touch-play #heldItem{top:16%;font-size:10px}
+.cleanFrame #heldItem{display:none}
+#kit #challenge{top:57%;height:9%;width:24%;background:#ffcf53;color:#101922;font-weight:800}
+#kit #kitTitle{top:46%}
+#openPhone{position:fixed;top:7.5rem;right:1.2rem;background:#071516db;color:#b7f7dd;padding:9px 14px;border:1px solid #b7f7dd60;border-radius:22px;z-index:79;font:700 13px system-ui}
+#forge{margin:auto;box-sizing:border-box;width:min(320px,94vw);max-height:93dvh;padding:20px;border:5px solid #344449;border-radius:34px;color:#f2faf5;background:#091614;box-shadow:0 20px 80px #0008;font:600 14px system-ui}
+#forge::backdrop{background:#02121288;backdrop-filter:blur(5px)}
+#forge header,#forge label,.transport{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#forge header{letter-spacing:3px;color:#aefad0}
+#forge button,#forge select,#forge .files{background:#1c302d;color:white;border-radius:16px;padding:10px;border:0;font:inherit;cursor:pointer}
+#forge button:hover,#forge #listen{background:#bcf6cc;color:#123}
+#forge select,#forge>input,#forge #resolution{width:100%;margin:9px 0;accent-color:#baffbf}
+#forge label{margin-top:12px}
+#forge .files{position:relative;justify-content:center}
+#forge .files input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+#forge .cover{margin-top:14px;padding:16px;background:repeating-radial-gradient(circle at 80% 50%,transparent 0 7px,#09262b44 8px 10px),linear-gradient(120deg,#076760,#fb8f42);font:italic min(10vh,64px)/.9 Barlow,sans-serif;border-radius:16px}
+.cleanFrame #openPhone{display:none}
+#steps #guard{position:absolute;right:calc(100% + 6px);bottom:0}
+@media(max-height:500px){#forge .cover{display:none}#forge{padding:10px 18px}#openPhone{top:46px;right:8px}}
+#forge details{margin:12px 0;background:#102822;border-radius:14px;padding:10px}
+#forge summary{cursor:pointer;font-size:16px}
+#forge summary span{float:right;color:#aefad0;font-size:13px}
+#forge details p{color:#96bfb2;font-size:10px;margin:8px 0}
+#forge details[open]{max-height:clamp(154px,32dvh,285px);overflow:auto}
+#forge details button{display:flex;width:100%;align-items:center;gap:7px;padding:11px 3px;text-align:left;background:transparent;border-radius:0;border-top:1px solid #ffffff18;font-size:12px}
+#forge details button:hover,#forge details button:focus-visible{color:#acf5cd;background:#235347}
+#forge details small{margin-left:auto;font-size:10px;opacity:.8}
+#forge details button span{font-size:10px;color:#8ad4ac}
+#forge details button[aria-current="true"]{background:#18483e;color:#cbffe5;box-shadow:inset 3px 0 #8ad4ac}
+
+/* ============================================================================
+   GTA-VI Rotating Circular Radar Minimap (Top-Left HUD)
+   ============================================================================ */
+#gtaRadar{position:fixed;top:18px;left:18px;z-index:82;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;font-family:Barlow,system-ui,sans-serif}
+#gtaRadar[hidden]{display:none!important}
+.cleanFrame #gtaRadar{display:none!important}
+#gtaRadar .radarRing{position:relative;width:152px;height:152px;border-radius:50%;background:radial-gradient(circle,#0a151c 0%,#050b10 100%);box-shadow:0 12px 34px rgba(0,0,0,.62),0 0 0 2px rgba(255,255,255,.16);overflow:hidden;transition:box-shadow .2s}
+#gtaRadar.alert .radarRing{box-shadow:0 12px 34px rgba(0,0,0,.65),0 0 0 3px #ff3344,0 0 24px rgba(255,40,56,.65)}
+#gtaRadar canvas{width:100%;height:100%;display:block}
+#gtaRadar .radarN{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:#081217;border:1.5px solid #ffdf68;color:#ffdf68;font:900 10px/15px system-ui;text-align:center;box-shadow:0 2px 6px #000}
+#gtaRadar .radarPlace{display:flex;align-items:center;gap:6px;background:rgba(7,16,22,.84);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 11px;font:800 10px/1.2 Barlow,system-ui;letter-spacing:.12em;color:#e8f4f8;backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#gtaRadar .radarPlace .dot{width:6px;height:6px;border-radius:50%;background:#1ee6ff;box-shadow:0 0 8px #1ee6ff}
+/* Push mission banner cleanly clear of top-left GTA-VI radar */
+#mission{top:208px!important;left:18px!important;bottom:auto!important;max-width:290px!important;border-radius:8px;border-left:3px solid #ffcc39!important;backdrop-filter:blur(8px)}
+#area{display:none!important}
+@media(max-width:580px){
+  #gtaRadar{top:10px;left:10px}
+  #gtaRadar .radarRing{width:104px;height:104px}
+  #mission{top:144px!important;left:10px!important;font-size:10px!important;max-width:200px!important}
+}
+
+/* ============================================================================
+   Pro Designer / NBA-Broadcast Shop Storefront Modal (Café & Fit Mart)
+   ============================================================================ */
+#gymCard.shopCard{width:min(760px,94vw)!important;max-width:760px!important;padding:24px 26px 20px!important;border-radius:18px!important;backdrop-filter:blur(18px);overflow:hidden}
+#gymCard.shop-cafe{background:linear-gradient(155deg,rgba(32,19,12,.96),rgba(16,10,7,.97))!important;border:1.5px solid rgba(255,193,78,.65)!important;box-shadow:0 30px 90px rgba(0,0,0,.75),0 0 40px rgba(255,166,60,.18)!important}
+#gymCard.shop-cafe .gymEyebrow{color:#ffcb66!important}
+#gymCard.shop-cafe h3{font:italic 900 32px/1 Barlow,system-ui!important;letter-spacing:.02em;text-transform:uppercase;color:#fff6e2!important;margin:4px 0 6px!important}
+#gymCard.shop-mart{background:linear-gradient(155deg,rgba(8,18,28,.96),rgba(4,9,16,.98))!important;border:1.5px solid rgba(30,230,255,.72)!important;box-shadow:0 30px 90px rgba(0,0,0,.82),0 0 44px rgba(30,230,255,.22)!important}
+#gymCard.shop-mart .gymEyebrow{color:#2bf0ff!important}
+#gymCard.shop-mart h3{font:italic 900 34px/1 Barlow,system-ui!important;letter-spacing:.03em;text-transform:uppercase;color:#f2fbff!important;margin:4px 0 6px!important;text-shadow:0 0 18px rgba(30,230,255,.45)}
+#gymOptions.shopGrid{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:13px!important;margin-top:8px}
+@media(max-width:680px){#gymOptions.shopGrid{grid-template-columns:repeat(2,1fr)!important}}
+#gymOptions.shopGrid .prodCard{position:relative;display:flex;flex-direction:column;padding:0!important;border-radius:13px!important;overflow:hidden;border:1px solid rgba(255,255,255,.14)!important;background:rgba(255,255,255,.04)!important;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;text-align:left}
+#gymOptions.shopGrid .prodCard:hover,#gymOptions.shopGrid .prodCard:focus-visible{transform:translateY(-4px);outline:none}
+.shop-cafe #gymOptions.shopGrid .prodCard:hover{border-color:#ffbe55!important;box-shadow:0 12px 28px rgba(255,168,64,.28)!important}
+.shop-mart #gymOptions.shopGrid .prodCard:hover{border-color:#1ee6ff!important;box-shadow:0 12px 28px rgba(30,230,255,.32)!important}
+#gymOptions.shopGrid .prodCard img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+#gymOptions.shopGrid .prodTag{position:absolute;top:8px;left:8px;z-index:2;padding:3px 7px;border-radius:999px;font:900 9px/1 Barlow,system-ui;letter-spacing:.09em;text-transform:uppercase}
+.shop-cafe .prodTag{background:rgba(36,18,8,.88);color:#ffcf6e;border:1px solid rgba(255,193,78,.6)}
+.shop-mart .prodTag{background:rgba(4,16,26,.9);color:#2af0ff;border:1px solid rgba(30,230,255,.7)}
+#gymOptions.shopGrid .prodMeta{padding:10px 10px 11px;display:flex;flex-direction:column;gap:5px}
+#gymOptions.shopGrid .prodMeta strong{font:800 15px/1.15 Barlow,system-ui;color:#fff}
+#gymOptions.shopGrid .prodRow{display:flex;justify-content:space-between;align-items:center;font:700 10px/1 system-ui;letter-spacing:.04em}
+.shop-cafe .prodStat{color:#d8bda0}
+.shop-mart .prodStat{color:#7ee6f5}
+#gymOptions.shopGrid .prodHp{color:#4ef59e;font-weight:900}
+#gymOptions.shopGrid .prodBar{height:4px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.shop-cafe .prodBar i{display:block;height:100%;background:linear-gradient(90deg,#f59d31,#ffe08a)}
+.shop-mart .prodBar i{display:block;height:100%;background:linear-gradient(90deg,#08a2ff,#2bf6ff)}
+#gymOptions.shopGrid .prodBuy{display:flex;align-items:center;justify-content:space-between;margin-top:4px;padding-top:6px;border-top:1px solid rgba(255,255,255,.10)}
+#gymOptions.shopGrid .prodBuy span{font:italic 900 17px/1 Barlow,system-ui;color:#fff}
+#gymOptions.shopGrid .prodBuy b{padding:4px 9px;border-radius:6px;font:900 10px/1 Barlow,system-ui;letter-spacing:.08em;color:#0a1418}
+.shop-cafe .prodBuy b{background:#ffbe55}
+.shop-mart .prodBuy b{background:#1ee6ff}
+#gymOptions.shopGrid .shopClose{grid-column:1 / -1;text-align:center!important;padding:10px!important;margin-top:2px;font:700 12px/1 Barlow,system-ui!important;letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:9px!important;color:#cdd8dc!important}
+#gymOptions.shopGrid .shopClose:hover{background:rgba(255,255,255,.14)!important;color:#fff!important}

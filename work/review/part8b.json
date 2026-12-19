@@ -1,0 +1,106 @@
+[
+ [
+  "mobile-menu",
+  [
+   "intro",
+   [
+    "desktop",
+    "mobile",
+    "watch",
+    "profile",
+    "d1",
+    "map",
+    "climate",
+    "settings"
+   ]
+  ]
+ ],
+ [
+  "mobile-play-ui",
+  {
+   "mode": "play",
+   "touchPlay": true,
+   "padHidden": false,
+   "padBtns": [
+    "[Pause]",
+    "[Change camera]",
+    "[Find car]",
+    "[Lights]",
+    "Stick[steer]",
+    "[Left]",
+    "[Right]",
+    "Run[Run]",
+    "Handbrake[Handbrake]",
+    "Back[Back]",
+    "Forward[Forward]",
+    "Get in[Get in]",
+    "Attack[]",
+    "Kick[]",
+    "Jump[]",
+    "Walk[]",
+    "Tools[]",
+    "View[]"
+   ],
+   "mission": "RELAY 01 / Check in with Aisha · right of entry ➤ Entrance · 20 m"
+  }
+ ],
+ [
+  "stick-box",
+  {
+   "x": 23.3984375,
+   "y": 676.3671875,
+   "width": 117,
+   "height": 117
+  }
+ ],
+ [
+  "stick-drag-moved",
+  [
+   [
+    7,
+    -280
+   ],
+   "13.1",
+   "-280.0"
+  ]
+ ],
+ [
+  "mobile-perf",
+  {
+   "rafFps": 38,
+   "uiFps": "37 FPS",
+   "pr": 0.78,
+   "errs": 0
+  }
+ ],
+ [
+  "mobile-prompt",
+  [
+   false,
+   "Talk to Aisha at reception"
+  ]
+ ],
+ [
+  "mobile-dialogue",
+  [
+   "Aisha",
+   [
+    "Check in · I’m in",
+    "Membership question",
+    "Ask for a trainer",
+    "Casual chat",
+    "Leave"
+   ]
+  ]
+ ],
+ [
+  "mobile-landscape-mission",
+  [
+   0,
+   0,
+   0,
+   0,
+   "RELAY 01 / Check in with Aisha · right of entry➤Reception"
+  ]
+ ]
+]

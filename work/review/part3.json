@@ -1,0 +1,465 @@
+[
+ [
+  "stations-initial",
+  [
+   [
+    "bench",
+    "Bench Press",
+    "benchPress",
+    "Kabir"
+   ],
+   [
+    "squat",
+    "Squat Rack",
+    "squat",
+    "-"
+   ],
+   [
+    "crossover",
+    "Cable Crossover",
+    "crossover",
+    "-"
+   ],
+   [
+    "lat",
+    "Lat Pulldown",
+    "latPulldown",
+    "-"
+   ],
+   [
+    "row",
+    "Seated Cable Row",
+    "seatedRow",
+    "-"
+   ],
+   [
+    "legpress",
+    "Leg Press",
+    "legPress",
+    "-"
+   ],
+   [
+    "dbpress",
+    "Dumbbell Shoulder Press",
+    "dumbbellPress",
+    "-"
+   ],
+   [
+    "dbrow",
+    "Dumbbell Row",
+    "dumbbellRow",
+    "-"
+   ],
+   [
+    "tread0",
+    "Treadmill 1",
+    "treadmill",
+    "-"
+   ],
+   [
+    "tread1",
+    "Treadmill 2",
+    "treadmill",
+    "Rohan"
+   ],
+   [
+    "tread2",
+    "Treadmill 3",
+    "treadmill",
+    "-"
+   ],
+   [
+    "bike",
+    "Exercise Bike",
+    "bike",
+    "-"
+   ],
+   [
+    "elliptical",
+    "Elliptical",
+    "elliptical",
+    "-"
+   ],
+   [
+    "matcore",
+    "Mat Core Work",
+    "matCore",
+    "-"
+   ],
+   [
+    "matstretch",
+    "Stretching Mat",
+    "matStretch",
+    "-"
+   ]
+  ]
+ ],
+ [
+  "station:bench",
+  {
+   "atApproachOccupiedBy": "Kabir",
+   "name": "Bench Press",
+   "prompt": "E Bench Press · In use",
+   "dialog": null,
+   "notes": [
+    "Bench Press is in use right now"
+   ],
+   "started": null,
+   "afterFinish": null
+  }
+ ],
+ [
+  "station:squat",
+  {
+   "atApproachOccupiedBy": "-",
+   "name": "Squat Rack",
+   "prompt": "E Use Squat Rack",
+   "dialog": "Squat Rack | Start exercise,Leave",
+   "notes": [
+    "Bench Press is in use right now"
+   ],
+   "started": [
+    true,
+    "SQUAT RACK 0 reps"
+   ],
+   "afterFinish": [
+    false,
+    "-",
+    "0.00",
+    "3.62"
+   ]
+  }
+ ],
+ [
+  "station:crossover",
+  {
+   "atApproachOccupiedBy": "-",
+   "name": "Cable Crossover",
+   "prompt": "E Use Cable Crossover",
+   "dialog": "Cable Crossover | Start exercise,Leave",
+   "notes": [
+    "Click in the game window to capture the mouse",
+    "Set complete · 0 reps"
+   ],
+   "started": [
+    true,
+    "CABLE CROSSOVER 0 reps"
+   ],
+   "afterFinish": [
+    false,
+    "-",
+    "2.67",
+    "3.62"
+   ]
+  }
+ ],
+ [
+  "station:lat",
+  {
+   "atApproachOccupiedBy": "-",
+   "name": "Lat Pulldown",
+   "prompt": "E Use Lat Pulldown",
+   "dialog": "Lat Pulldown | Start exercise,Leave",
+   "notes": [
+    "Click in the game window to capture the mouse",
+    "Set complete · 0 reps"
+   ],
+   "started": [
+    true,
+    "LAT PULLDOWN 0 reps"
+   ],
+   "afterFinish": [
+    false,
+    "-",
+    "1.28",
+    "3.62"
+   ]
+  }
+ ],
+ [
+  "station:row",
+  {
+   "atApproachOccupiedBy": "Sana",
+   "name": "Seated Cable Row",
+   "prompt": "E Seated Cable Row · In use",
+   "dialog": null,
+   "notes": [
+    "Set complete · 1 reps",
+    "Seated Cable Row is in use right now"
+   ],
+   "started": null,
+   "afterFinish": null
+  }
+ ],
+ [
+  "station:legpress",
+  {
+   "atApproachOccupiedBy": "-",
+   "name": "Leg Press",
+   "prompt": "E Use Leg Press",
+   "dialog": "Leg Press | Start exercise,Leave",
+   "notes": [
+    "Set complete · 1 reps",
+    "Seated Cable Row is in use right now"
+   ],
+   "started": [
+    true,
+    "LEG PRESS 0 reps"
+   ],
+   "afterFinish": [
+    false,
+    "Vikram",
+    "2.09",
+    "3.62"
+   ]
+  }
+ ],
+ [
+  "station:dbpress",
+  {
+   "atApproachOccupiedBy": "-",
+   "name": "Dumbbell Shoulder Press",
+   "prompt": "E Use Dumbbell Shoulder Press",
+   "dialog": null,
+   "notes": [
+    "Set complete · 1 reps",
+    "Dumbbell Shoulder Press is in use right now"
+   ],
+   "started": null,
+   "afterFinish": null
+  }
+ ],
+ [
+  "station:dbrow",
+  {
+   "atApproachOccupiedBy": "-",
+   "name": "Dumbbell Row",
+   "prompt": "E Use Dumbbell Row",
+   "dialog": "Dumbbell Row | Start exercise,Leave",
+   "notes": [
+    "Set complete · 1 reps",
+    "Dumbbell Shoulder Press is in use right now"
+   ],
+   "started": [
+    true,
+    "DUMBBELL ROW 0 reps"
+   ],
+   "afterFinish": [
+    false,
+    "-",
+    "1.62",
+    "3.62"
+   ]
+  }
+ ],
+ [
+  "station:tread0",
+  {
+   "atApproachOccupiedBy": "-",
+   "name": "Treadmill 1",
+   "prompt": "E Use Treadmill 1",
+   "dialog": "Treadmill 1 | Start exercise,Leave",
+   "notes": [
+    "Click in the game window to capture the mouse",
+    "Set complete · 1 reps"
+   ],
+   "started": [
+    true,
+    "TREADMILL 1 0:01"
+   ],
+   "afterFinish": [
+    false,
+    "-",
+    "1.44",
+    "3.62"
+   ]
+  }
+ ],
+ [
+  "station:tread1",
+  {
+   "atApproachOccupiedBy": "Rohan",
+   "name": "Treadmill 2",
+   "prompt": "E Treadmill 2 · In use",
+   "dialog": null,
+   "notes": [
+    "Workout done · 0:01 on the treadmill",
+    "Treadmill 2 is in use right now"
+   ],
+   "started": null,
+   "afterFinish": null
+  }
+ ],
+ [
+  "station:tread2",
+  {
+   "atApproachOccupiedBy": "-",
+   "name": "Treadmill 3",
+   "prompt": "E Use Treadmill 3",
+   "dialog": "Treadmill 3 | Start exercise,Leave",
+   "notes": [
+    "Workout done · 0:01 on the treadmill",
+    "Treadmill 2 is in use right now"
+   ],
+   "started": [
+    true,
+    "TREADMILL 3 0:01"
+   ],
+   "afterFinish": [
+    false,
+    "-",
+    "1.22",
+    "3.62"
+   ]
+  }
+ ],
+ [
+  "station:bike",
+  {
+   "atApproachOccupiedBy": "Arun",
+   "name": "Exercise Bike",
+   "prompt": "E Exercise Bike · In use",
+   "dialog": null,
+   "notes": [
+    "Workout done · 0:01 on the treadmill",
+    "Exercise Bike is in use right now"
+   ],
+   "started": null,
+   "afterFinish": null
+  }
+ ],
+ [
+  "station:elliptical",
+  {
+   "atApproachOccupiedBy": "-",
+   "name": "Elliptical",
+   "prompt": "E Use Elliptical",
+   "dialog": "Elliptical | Start exercise,Leave",
+   "notes": [
+    "Workout done · 0:01 on the treadmill",
+    "Exercise Bike is in use right now"
+   ],
+   "started": [
+    true,
+    "ELLIPTICAL 1 rep"
+   ],
+   "afterFinish": [
+    false,
+    "-",
+    "1.39",
+    "3.62"
+   ]
+  }
+ ],
+ [
+  "station:matcore",
+  {
+   "atApproachOccupiedBy": "-",
+   "name": "Mat Core Work",
+   "prompt": "E Use Mat Core Work",
+   "dialog": "Mat Core Work | Start exercise,Leave",
+   "notes": [
+    "Click in the game window to capture the mouse",
+    "Set complete · 1 reps"
+   ],
+   "started": [
+    true,
+    "MAT CORE WORK 1 rep"
+   ],
+   "afterFinish": [
+    false,
+    "-",
+    "1.52",
+    "3.62"
+   ]
+  }
+ ],
+ [
+  "station:matstretch",
+  {
+   "atApproachOccupiedBy": "-",
+   "name": "Stretching Mat",
+   "prompt": "E Use Stretching Mat",
+   "dialog": "Stretching Mat | Start exercise,Leave",
+   "notes": [
+    "Click in the game window to capture the mouse",
+    "Set complete · 1 reps"
+   ],
+   "started": [
+    true,
+    "STRETCHING MAT 0 reps"
+   ],
+   "afterFinish": [
+    false,
+    "-",
+    "1.61",
+    "3.62"
+   ]
+  }
+ ],
+ [
+  "stations-final",
+  [
+   [
+    "bench",
+    "Kabir"
+   ],
+   [
+    "squat",
+    "-"
+   ],
+   [
+    "crossover",
+    "-"
+   ],
+   [
+    "lat",
+    "-"
+   ],
+   [
+    "row",
+    "-"
+   ],
+   [
+    "legpress",
+    "-"
+   ],
+   [
+    "dbpress",
+    "-"
+   ],
+   [
+    "dbrow",
+    "-"
+   ],
+   [
+    "tread0",
+    "-"
+   ],
+   [
+    "tread1",
+    "-"
+   ],
+   [
+    "tread2",
+    "-"
+   ],
+   [
+    "bike",
+    "-"
+   ],
+   [
+    "elliptical",
+    "-"
+   ],
+   [
+    "matcore",
+    "-"
+   ],
+   [
+    "matstretch",
+    "-"
+   ]
+  ]
+ ]
+]

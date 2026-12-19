@@ -1,0 +1,217 @@
+[
+ [
+  "intro-mode",
+  [
+   "intro",
+   8
+  ]
+ ],
+ [
+  "tread-before",
+  [
+   "memberRohan",
+   "hp=100",
+   "dead=false",
+   "clip=Run",
+   "min-floor=0.22",
+   "pos=53.0,3.84,-282.5"
+  ]
+ ],
+ [
+  "tread-after-bat1",
+  [
+   "memberRohan",
+   "hp=100",
+   "dead=false",
+   "clip=Run",
+   "min-floor=0.21",
+   "pos=53.0,3.83,-282.5"
+  ]
+ ],
+ [
+  "tread-after-bat2",
+  [
+   "memberRohan",
+   "hp=100",
+   "dead=false",
+   "clip=Run",
+   "min-floor=0.22",
+   "pos=53.0,3.84,-282.5"
+  ]
+ ],
+ [
+  "tread-corpse-later",
+  [
+   "memberRohan",
+   "hp=100",
+   "dead=false",
+   "clip=Run",
+   "min-floor=0.22",
+   "pos=53.0,3.84,-282.5"
+  ]
+ ],
+ [
+  "pause-menu",
+  [
+   "pause",
+   [
+    "play",
+    "layout",
+    "map",
+    "climate",
+    "settings"
+   ]
+  ]
+ ],
+ [
+  "settings-before",
+  {
+   "q": 1,
+   "speech": true,
+   "guidance": true,
+   "fps": true,
+   "vol": 0.63,
+   "pr": 1
+  }
+ ],
+ [
+  "settings-after",
+  {
+   "q": 0,
+   "speech": false,
+   "guidance": false,
+   "pr": 0.78,
+   "routeHidden": true
+  }
+ ],
+ [
+  "controls-list",
+  [
+   "W A S D Move",
+   "Mouse Look around",
+   "Shift Run or use nitro",
+   "X Sprint",
+   "Q Tools · select with 1–6",
+   "J / K Use tool / kick",
+   "B Toggle voices",
+   "F Get in or out of the BMW",
+   "C Change camera",
+   "Wheel Change camera distance",
+   "Space Jump or handbrake",
+   "L Lights",
+   "M Map and fast travel",
+   "P Weather",
+   "R Distance to the BMW",
+   "H Hide HUD",
+   "Esc Pause",
+   "V Third-person camera",
+   "E Interact and exercise"
+  ]
+ ],
+ [
+  "after-settings-back",
+  "pause"
+ ],
+ [
+  "resumed",
+  "play"
+ ],
+ [
+  "weather-options",
+  [
+   "After Rain",
+   "Clear",
+   "Sunset",
+   "Downpour",
+   "Fog",
+   "Blue Hour"
+  ]
+ ],
+ [
+  "weather-set",
+  2
+ ],
+ [
+  "map-page",
+  [
+   "Map",
+   [
+    "Aoyama Farm",
+    "Kasumi Valley",
+    "North Road",
+    "East Line",
+    "Kitano Center",
+    "Shinmachi",
+    "Asahi Pass",
+    "Body Mechanics"
+   ]
+  ]
+ ],
+ [
+  "car-enter",
+  [
+   true,
+   "8.5"
+  ]
+ ],
+ [
+  "car-drove",
+  [
+   [
+    10,
+    -286
+   ],
+   "10.0",
+   "-293.7",
+   true
+  ]
+ ],
+ [
+  "car-exit",
+  false
+ ],
+ [
+  "perf-exterior-road",
+  {
+   "rafFps": 42,
+   "uiFps": "24 FPS",
+   "calls": 1,
+   "tris": 2,
+   "geos": 1035,
+   "tex": 122
+  }
+ ],
+ [
+  "perf-lobby",
+  {
+   "rafFps": 34,
+   "uiFps": "28 FPS",
+   "calls": 1,
+   "tris": 2,
+   "geos": 1162,
+   "tex": 122
+  }
+ ],
+ [
+  "perf-upper-hall",
+  {
+   "rafFps": 29,
+   "uiFps": "28 FPS",
+   "calls": 1,
+   "tris": 2,
+   "geos": 1162,
+   "tex": 122
+  }
+ ],
+ [
+  "perf-cardio",
+  {
+   "rafFps": 35,
+   "uiFps": "33 FPS",
+   "calls": 1,
+   "tris": 2,
+   "geos": 1162,
+   "tex": 122
+  }
+ ]
+]
