@@ -70,7 +70,13 @@ export function hud(api){
   }else if(p==='settings'){
    const phone=matchMedia('(pointer:coarse)').matches
    const bar=(k,title,lo,hi)=>'<label><span>'+title+'</span><output>'+Math.round(s[k]*100)+'%</output><input aria-label="'+title+'" type="range" data-id="'+k+'" min="'+lo+'" max="'+hi+'" value="'+Math.round(s[k]*100)+'"></label>'
-   panel.innerHTML=heading('FORGE','Settings')+'<div class="quality">'+(phone?['Smooth','Balanced','Sharp']:['Low','High','Ultra']).map((t,i)=>'<button class="'+(s.quality===i?'active':'')+'" data-act="q'+i+'">'+t+'</button>').join('')+'</div>'+
+   const qualityNotes=[
+     'Performance mode: direct render, lightest GPU load for older devices.',
+     'Balanced HDR: crisp shadows, cinematic color grading and smooth 60 FPS.',
+     'High Fidelity: MSAA, contact SSAO, volumetric haze and live reflections.',
+     'ULTRA MAX: full Retina 2.0× resolution, 2K soft shadows, CAS sharpening, HDR bloom, 14-tap SSAO, volumetric sky & wet-road reflections.'
+   ]
+   panel.innerHTML=heading('FORGE','Settings')+'<div class="quality" role="group" aria-label="Graphics quality">'+['Low','Medium','High','Ultra'].map((t,i)=>'<button class="'+(s.quality===i?'active':'')+'" data-act="q'+i+'" aria-pressed="'+(s.quality===i)+'">'+t+(i===3?'<small>MAX</small>':'')+'</button>').join('')+'</div><p class="qualityNote">'+qualityNotes[s.quality]+'</p>'+
     bar('ev','Brightness',60,165)+bar('sensitivity','Mouse sensitivity',15,190)+(phone?'':bar('blur','Blur',0,100))+bar('volume','Volume',0,100)+
     row('speech','Spoken dialogue','sliders',s.speech?'On':'Off')+row('guidance','Direction arrow','pin',s.guidance?'On':'Off')+row('stats','Show FPS','sliders',s.showFps?'Yes':'No')+row('screen','Fullscreen','play',key('F11'))+row('customHud','Edit touch layout','sliders')+(document.documentElement.classList.contains('touch-play')&&matchMedia('(any-pointer:fine)').matches?row('layout','Switch to desktop','foot'):'')+row('keys','Controls','auto')+row('credits','Credits','pin','M. Lokesh')
    for(const o of panel.querySelectorAll('input'))o.oninput=()=>{
@@ -159,7 +165,7 @@ export function hud(api){
   if(['profile','climate','map','settings','keys','credits'].includes(id))open(id)
   if(/^w\d$/.test(id)){s.weather=+id[1];save();open('climate');api.refresh()}
   if(/^d\d$/.test(id)){if(g.jump(+id[1])!==false)resume()}
-  if(/^q\d$/.test(id)){s.quality=+id[1];save();resize();open('settings');api.refresh()}
+  if(/^q\d$/.test(id)){s.quality=+id[1];save();resize();open('settings');api.refresh();const names=['LOW · Performance','MEDIUM · Balanced HDR','HIGH · Full Reflections','ULTRA MAX · 2K Shadows · HDR Bloom · CAS Sharpening'];notice(names[s.quality]||'Graphics updated')}
   if(id==='screen'){
     if(isHost)window.chrome.webview.postMessage('fullscreen-toggle')
     else if(document.fullscreenEnabled){

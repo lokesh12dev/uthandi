@@ -13,7 +13,8 @@ export function finish(renderer){
  const u={
    frameImage:{value:target.texture},depthImage:{value:depth},lens:{value:new T.Vector4()},
    screenSize:{value:size},velocity:{value:0},cabin:{value:0},nitrous:{value:0},
-   viewToCar:{value:new T.Matrix4()},focusUV:{value:new T.Vector2()},taps:{value:10},aoTaps:{value:14}
+   viewToCar:{value:new T.Matrix4()},focusUV:{value:new T.Vector2()},taps:{value:10},aoTaps:{value:14},
+   ultraGrade:{value:1},sharpness:{value:.55},bloomAmt:{value:.145}
  }
  const atmosphere=aerial(renderer,u)
  const mat=new T.ShaderMaterial({
@@ -29,7 +30,7 @@ export function finish(renderer){
       uniform sampler2D frameImage,depthImage,mist,glow;
       uniform vec4 lens;
       uniform vec2 screenSize;
-      uniform float velocity,cabin,nitrous;
+      uniform float velocity,cabin,nitrous,ultraGrade,sharpness,bloomAmt;
       uniform int taps,aoTaps;
       uniform vec2 focusUV;
       uniform mat4 viewToCar;
@@ -92,29 +93,43 @@ export function finish(renderer){
           }
           col=mix(col,acc/weights,smoothstep(.0,.21,amount));
         }
-        col*=shade*(1.034-.48*dot(edge,edge));
+        // Contrast-adaptive micro-sharpening in High & Ultra for crisp GTA 6 / COD texture clarity
+        if(sharpness>.01){
+          vec2 px=1./max(screenSize,vec2(1.));
+          vec3 n1=texture2D(frameImage,uv+vec2(px.x,0.)).rgb;
+          vec3 n2=texture2D(frameImage,uv-vec2(px.x,0.)).rgb;
+          vec3 n3=texture2D(frameImage,uv+vec2(0.,px.y)).rgb;
+          vec3 n4=texture2D(frameImage,uv-vec2(0.,px.y)).rgb;
+          vec3 avg=(n1+n2+n3+n4)*.25;
+          col=max(vec3(0.),col+(col-avg)*sharpness);
+        }
+        col*=shade*(1.045-.42*dot(edge,edge));
         vec4 air=texture2D(mist,uv)*smoothstep(4.,18.,-p.z);
-        col=col*(1.-air.a)+air.rgb+texture2D(glow,uv).rgb*.069;
+        col=col*(1.-air.a)+air.rgb+texture2D(glow,uv).rgb*bloomAmt;
         gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         vec3 rgb=gl_FragColor.rgb;
         float grey=dot(rgb,vec3(.2126,.7152,.0722));
-        rgb=mix(vec3(grey),rgb,1.02);
-        rgb+=.065*(smoothstep(.05,.95,rgb)-rgb);
-        rgb+=vec3(.008,.003,-.004)*smoothstep(.4,.94,grey);
-        gl_FragColor.rgb=clamp(rgb*1.013-.006,0.,1.);
+        float sat=mix(1.03,1.15,ultraGrade);
+        rgb=mix(vec3(grey),rgb,sat);
+        float sCurve=mix(.065,.125,ultraGrade);
+        rgb+=sCurve*(smoothstep(.04,.96,rgb)-rgb);
+        // Cinematic sunset-gold highlights & crisp deep shadows in Ultra
+        rgb+=vec3(.014,.006,-.006)*smoothstep(.42,.95,grey)*(.6+.5*ultraGrade);
+        rgb+=vec3(-.004,.003,.010)*(1.-smoothstep(.0,.36,grey))*ultraGrade;
+        gl_FragColor.rgb=clamp(rgb*(1.015+.015*ultraGrade)-.008,0.,1.);
       }`
  })
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),mat)
  quad.frustumCulled=false;scene.add(quad)
  return (world,eye,game,quality,sky,time,vehicle,blur=1)=>{
-   if(quality===0||!msaa){
+   if(quality===0){
      renderer.render(world,eye)
      return
    }
    renderer.getDrawingBufferSize(size)
-   const samples=quality===2?msaa:Math.min(msaa,2)
+   const samples=quality>=3?msaa:quality===2?Math.min(msaa,2):0
    if(target.samples!==samples){target.dispose();target.samples=samples}
    target.setSize(size.x,size.y)
    const proj=eye.projectionMatrix.elements
@@ -123,8 +138,11 @@ export function finish(renderer){
    const velocity=T.MathUtils.smoothstep(Math.abs(state.speed)*3.6,150,225)
    u.velocity.value=game.driving?blur*Math.min(1.25,velocity+.76*boost):0
    u.nitrous.value=boost
-   u.taps.value=quality===2?10:6
-   u.aoTaps.value=quality===2?14:8
+   u.taps.value=quality>=3?10:quality===2?8:5
+   u.aoTaps.value=quality>=3?14:quality===2?10:6
+   u.ultraGrade.value=quality>=3?1:quality===2?.58:.2
+   u.sharpness.value=quality>=3?.52:quality===2?.28:0
+   u.bloomAmt.value=quality>=3?.165:quality===2?.115:.082
    u.cabin.value=game.inside?1:0
    renderer.setRenderTarget(target)
    renderer.render(world,eye)

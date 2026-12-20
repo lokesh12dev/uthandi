@@ -531,7 +531,7 @@ html.touch-play #mission{background:#06111ce6!important}
 .launchMark{display:flex;gap:12px;align-items:center;font:800 12px/1 Barlow,system-ui;letter-spacing:.26em;color:#ceffe9}
 .launchMark i{height:2px;width:24px;background:#8bf1d1}
 @media(pointer:coarse),(hover:none) and (any-pointer:coarse){
- #launch{background:linear-gradient(180deg,#03101742,#04101763 32%,#06101bf0 93%),url('assets/stream/cover.webp') 54% 50%/cover;gap:clamp(12px,3.4vmin,21px)}
+ #launch{background:linear-gradient(180deg,#08051240,#0a081760 32%,#050912f2 93%),url('assets/stream/gta6-intro.webp') 52% 45%/cover;gap:clamp(12px,3.4vmin,21px)}
  #launch strong{font-size:min(15vmax,16vmin);text-shadow:0 4px 20px #0009}
  #launch b{width:min(60vmin,265px)}
  #launch #quickPlay:not([hidden]){font:italic 800 21px Barlow,system-ui;min-width:190px;min-height:52px;letter-spacing:.06em;text-transform:uppercase;transform:skew(-6deg);background:#aaf9da;color:#051f23}
@@ -706,3 +706,52 @@ html.touch-play #fps{top:auto;bottom:var(--tb);left:50%;right:auto;transform:tra
 #installSheet .installNote{font-size:12px;color:#8fa8a1;margin:0}
 #installClose{position:absolute;right:10px;top:8px;width:36px;height:36px;border:0;border-radius:50%;background:#ffffff10;color:#dff;font:400 24px/1 system-ui;cursor:pointer}
 #installClose:active{background:#ffffff22}
+
+/* Cinematic launch: one full-bleed frame, a staged loading line and a single
+   way in. Everything is plain DOM so it costs the phone almost nothing. */
+#launch.load{position:fixed;inset:0;z-index:980;display:flex;flex-direction:column;justify-content:space-between;gap:0;padding:clamp(13px,3.4vmin,32px) clamp(15px,3.8vmin,42px) max(clamp(13px,3.4vmin,32px),env(safe-area-inset-bottom));background:#07050f;overflow:hidden;font-family:system-ui,sans-serif;color:#f6f1eb;touch-action:manipulation;transition:opacity .42s cubic-bezier(.16,1,.3,1),transform .42s cubic-bezier(.16,1,.3,1)}
+#launch.done{opacity:0;transform:scale(1.03);pointer-events:none}
+#launch .launchShade{position:absolute;inset:-3%;background:url('assets/stream/gta6-intro.webp') 52% 44%/cover no-repeat;filter:saturate(1.12) contrast(1.06) brightness(.88);animation:launchDrift 24s ease-in-out infinite alternate;will-change:transform}
+#launch::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#02080b59,#02080b1f 34%,#02080b8c 62%,#02080bf5 94%),radial-gradient(120% 90% at 50% 20%,transparent 40%,#02080b66)}
+#launch .launchGrain{position:absolute;inset:0;pointer-events:none;opacity:.14;background:repeating-linear-gradient(0deg,#0006 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+#launch .launchTop,#launch .launchCenter,#launch .launchFoot{position:relative;z-index:2}
+#launch .launchTop{display:flex;justify-content:space-between;align-items:center;gap:12px;font:800 9px/1 system-ui;letter-spacing:.26em;text-transform:uppercase;color:#cfe9e1}
+#launch .launchMark{display:flex;align-items:center;gap:10px;font:800 11px/1 system-ui;letter-spacing:.3em;color:#e6fff7;white-space:nowrap}
+#launch .launchMark i{display:block;width:22px;height:2px;background:#aaf9da;box-shadow:0 0 10px #aaf9da88}
+#launch .launchUltra{padding:4px 10px;border-radius:3px;background:linear-gradient(90deg,#ff5e7e28,#f5cf5b28);border:1px solid #f5cf5b77;color:#ffe08a;font:800 9px/1 system-ui;letter-spacing:.22em;text-transform:uppercase;box-shadow:0 0 18px #ff5e7e33}
+#launch .launchTag{font-weight:700;letter-spacing:.2em;color:#d6c8dc;text-align:right}
+#launch .launchCenter{margin:auto 0;padding:clamp(8px,2vh,26px) 0}
+#launch .launchKicker{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 clamp(9px,1.6vh,18px);font:800 clamp(8px,1.5vmin,11px)/1 system-ui;letter-spacing:.3em;text-transform:uppercase;color:#f5cf5b}
+#launch .launchKicker span{display:block;animation:kickerIn 1.2s cubic-bezier(.16,1,.3,1) both}
+#launch .launchKicker span+span{animation-delay:.18s;color:#d9ece6}
+#launch .launchTitle{display:flex;flex-direction:column;margin:0;font:900 clamp(46px,14.6vmin,138px)/.82 "Arial Black",Barlow,system-ui;letter-spacing:-.035em;text-transform:uppercase;text-shadow:0 12px 46px #000a}
+#launch .launchTitle span{display:block;animation:titleIn 1.15s cubic-bezier(.16,1,.3,1) both}
+#launch .launchTitle span:nth-child(2){background:linear-gradient(95deg,#ffd97d 0%,#ff6b8b 52%,#7cf7e4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;animation-delay:.1s}
+#launch .launchTitle span:nth-child(3){animation-delay:.2s}
+#launch .launchPlace{margin:clamp(10px,2vh,20px) 0 0;font:700 clamp(8px,1.5vmin,11px)/1.4 system-ui;letter-spacing:.24em;text-transform:uppercase;color:#c6dcd5;animation:kickerIn 1.4s .35s cubic-bezier(.16,1,.3,1) both}
+#launch .launchPlace b{color:#f5cf5b;margin:0 4px}
+#launch .launchFoot{display:flex;flex-direction:column;gap:9px;width:100%;max-width:560px}
+#launch .launchBar{position:relative;height:3px;background:#ffffff24;border-radius:2px;overflow:hidden}
+#launch .launchBar i{display:block;height:100%;width:calc(var(--ready,0)*100%);background:linear-gradient(90deg,#ff5e7e,#ffd166,#7cf7e4);box-shadow:0 0 18px #ff6b8baa;transition:width .35s cubic-bezier(.2,.8,.2,1);animation:barGlow 2.4s ease-in-out infinite}
+#launch .launchRow{display:flex;justify-content:space-between;gap:12px;font:800 clamp(8px,1.5vmin,10px)/1.3 system-ui;letter-spacing:.18em;text-transform:uppercase;color:#d6e9e3}
+#launch #stage{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#launch #ready{color:#aaf9da;font-variant-numeric:tabular-nums;white-space:nowrap}
+#launch .launchTip{margin:0;min-height:1.3em;font:700 clamp(8px,1.4vmin,10px)/1.4 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#8fa8a1;transition:opacity .36s ease}
+#launch .launchTip.out{opacity:0}
+#launch .launchActions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:2px}
+#launch .launchActions #quickPlay:not([hidden]){display:block;pointer-events:auto;min-width:min(250px,64vw);min-height:52px;padding:0 28px;border:0;border-radius:4px;background:linear-gradient(95deg,#ffd166,#ff6b8b);color:#140914;font:900 clamp(12px,2.1vmin,15px)/1 system-ui;letter-spacing:.16em;text-transform:uppercase;clip-path:polygon(0 0,100% 0,96% 100%,0 100%);box-shadow:0 10px 36px #ff6b8b55;cursor:pointer;transition:transform .14s ease,filter .14s ease}
+#launch .launchActions #quickPlay:active{transform:scale(.975);filter:brightness(1.06)}
+#launch .launchActions #installApp{min-height:38px;font-size:9px}
+@keyframes launchDrift{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.09) translate3d(-1.4%,-1%,0)}}
+@keyframes titleIn{from{opacity:0;transform:translateY(.45em) skewY(2.4deg);filter:blur(9px)}to{opacity:1;transform:none;filter:none}}
+@keyframes kickerIn{from{opacity:0;letter-spacing:.6em}to{opacity:1;letter-spacing:.3em}}
+@keyframes barGlow{50%{box-shadow:0 0 22px #aaf9daaa}}
+@media (max-height:420px){
+ #launch .launchTitle{font-size:clamp(38px,15vmin,72px)}
+ #launch .launchCenter{padding:4px 0}
+ #launch .launchFoot{gap:6px}
+ #launch .launchActions #quickPlay:not([hidden]){min-height:42px}
+}
+@media (prefers-reduced-motion:reduce){
+ #launch .launchShade,#launch .launchKicker span,#launch .launchTitle span,#launch .launchPlace,#launch .launchBar i{animation:none}
+}

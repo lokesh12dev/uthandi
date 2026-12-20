@@ -48,6 +48,8 @@ h2{font-size:2.27rem;font-weight:600;letter-spacing:-.037em;margin:.3rem 0 1.5re
 .quality{border:1px solid var(--line)}
 .quality button{flex:1;height:2.27rem;font-size:.82rem}
 .quality .active{color:#102120;background:var(--mint)}
+.quality button small{margin-left:.32em;font-size:.58em;letter-spacing:.08em;opacity:.72}
+.qualityNote{margin:-.15rem 0 .95rem;font-size:.76rem;line-height:1.45;color:#9fb3ae}
 label{display:block;margin:1.12rem 0;font-size:.86rem}
 label output{float:right;color:var(--mint);font-variant-numeric:tabular-nums}
 input{display:block;width:100%;margin:.48rem 0;height:.62rem}

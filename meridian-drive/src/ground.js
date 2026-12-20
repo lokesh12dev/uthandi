@@ -223,7 +223,7 @@ export async function createGround(scene,W){
    }
    reflectionTime=time;reflectionQuality=quality;reflectionAspect=eye.aspect
    reflectionPosition.copy(eye.position);reflectionRotation.copy(eye.quaternion)
-   const w=quality===2?1152:640
+   const w=quality>=3?1280:quality===2?1024:640
    pool.setSize(w,Math.max(144,Math.round(w/eye.aspect)))
    mirrored.position.copy(eye.position);mirrored.position.y*=-1
    mirrored.up.set(0,1,0).applyQuaternion(eye.quaternion);mirrored.up.y*=-1

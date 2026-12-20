@@ -32,7 +32,26 @@
 </head>
 <body style="margin:0;background:#111315;color:white">
 <canvas id="world" style="width:100vw;height:100vh;display:block"></canvas>
-<div id="app"></div><div id="launch" class="load"><div class="launchMark">FORGE <i></i> UTHANDI</div><strong>THE LAST SET</strong><b></b><span id="stage" role="status">OPENING UTHANDI</span><button id="quickPlay">Play now &nbsp; ▸</button><button id="installApp" hidden>Install app</button></div>
+<div id="app"></div><div id="launch" class="load">
+ <div class="launchShade" aria-hidden="true"></div>
+ <div class="launchGrain" aria-hidden="true"></div>
+ <header class="launchTop">
+  <span class="launchMark">FORGE <i></i> UTHANDI</span>
+  <span class="launchUltra">ULTRA ENGINE · HDR</span>
+  <span class="launchTag">EAST COAST ROAD · CHENNAI</span>
+ </header>
+ <div class="launchCenter">
+  <p class="launchKicker"><span>OPEN WORLD ACTION</span><span>NEXT-GEN ULTRA</span></p>
+  <h1 class="launchTitle" aria-label="The Last Set"><span>THE</span><span>LAST</span><span>SET</span></h1>
+  <p class="launchPlace">BODY MECHANICS <b>·</b> FIT MART <b>·</b> COASTAL CAFÉ <b>·</b> SUPERPOWERS</p>
+ </div>
+ <footer class="launchFoot">
+  <div class="launchBar" aria-hidden="true"><i></i></div>
+  <div class="launchRow"><span id="stage" role="status">OPENING UTHANDI</span><span id="ready">0%</span></div>
+  <p class="launchTip" id="tip">WALK THE STRIP. TRAIN THE FLOOR. TAKE THE WHEEL.</p>
+  <div class="launchActions"><button id="quickPlay">ENTER UTHANDI ▸</button><button id="installApp" hidden>Install app</button></div>
+ </footer>
+</div>
 <div id="installSheet" hidden role="dialog" aria-modal="true" aria-labelledby="installTitle">
  <div class="installCard">
   <button id="installClose" aria-label="Close">×</button>
@@ -129,7 +148,21 @@ try{
  document.getElementById('installClose').onclick=()=>{sheet.hidden=true}
  sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true})
  show()
- if('serviceWorker' in navigator&&!new URLSearchParams(location.search).has('sw0'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))
+ if('serviceWorker' in navigator&&location.hostname!=='game.local'&&!new URLSearchParams(location.search).has('sw0'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))
+ // Cinematic launch: live percentage and rotating lines under the title.
+ const launch=document.getElementById('launch'),ready=document.getElementById('ready'),tip=document.getElementById('tip')
+ if(launch&&ready){
+  const sync=()=>{const value=parseFloat(launch.style.getPropertyValue('--ready'))||0;ready.textContent=Math.round(value*100)+'%'}
+  new MutationObserver(sync).observe(launch,{attributes:true,attributeFilter:['style']})
+  sync()
+  const lines=['WALK THE STRIP. TRAIN THE FLOOR. TAKE THE WHEEL.','FIFTEEN STATIONS. EIGHT HUNDRED RESIDENTS. ONE COAST ROAD.','RAIN, DUSK OR MIDDAY. THE CITY KEEPS MOVING.','TWELVE POWERS ON THE WHEEL. HOLD THE CENTER TO CANCEL.']
+  let line=0
+  setInterval(()=>{
+   if(!tip||launch.hidden)return
+   tip.classList.add('out')
+   setTimeout(()=>{line=(line+1)%lines.length;tip.textContent=lines[line];tip.classList.remove('out')},380)
+  },4600)
+ }
 })()
 </script>
 </body>

@@ -85,7 +85,15 @@ export async function climate(scene,renderer,initial=0){
  }
  select(initial)
  const right=new T.Vector3(),up=new T.Vector3(),focus=new T.Vector3()
- return {select,sun,get index(){return current},update(pos,t,ev,camera){
+ function setQuality(q,isMob){
+  const sz=q>=3?(isMob?1536:2048):q===2?(isMob?1024:2048):q===1?(isMob?768:1024):512
+  if(sun.shadow.mapSize.x!==sz){
+    sun.shadow.mapSize.setScalar(sz)
+    if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+    sun.shadow.needsUpdate=true
+  }
+ }
+ return {select,sun,setQuality,get index(){return current},update(pos,t,ev,camera){
   dome.update(t)
   // Stabilise the shadow map in light space. Subpixel camera motion
   // should not drag shadow edges across the asphalt or canopy.
@@ -117,7 +125,7 @@ export function makeProbe(renderer,scene,bmw,arch,ground){
  function sample(full,time,quality){
    const pt=bmw.root.position
    const change=(pt.x-lastX)**2+(pt.z-lastZ)**2
-   if(!full&&!remaining&&time-last<(change<.0001?(quality===2?.14:.65):quality===2?.065:.26))return
+   if(!full&&!remaining&&time-last<(change<.0001?(quality>=3?.09:quality===2?.14:.65):quality>=3?.045:quality===2?.065:.26))return
    last=time;lastX=pt.x;lastZ=pt.z
    probe.position.copy(pt);probe.position.y+=1.05
    probe.updateMatrixWorld(true)
@@ -130,7 +138,7 @@ export function makeProbe(renderer,scene,bmw,arch,ground){
        hidden.push(o);o.visible=false
      }
    }
-   const n=full?6:quality===2?2:1
+   const n=full?6:quality>=2?2:1
    for(let i=0;i<n;i++){
      target.texture.generateMipmaps=(i===n-1)
      renderer.setRenderTarget(target,face)

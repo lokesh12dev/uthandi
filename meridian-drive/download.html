@@ -77,9 +77,9 @@
   <section class="hero">
    <p class="eyebrow">Free · Full 3D · Android &amp; iPhone</p>
    <h1>The Last Set<span>Uthandi · East Coast Road</span></h1>
-   <p class="lede">Train at Body Mechanics, drive the BMW down ECR and take flight over the coast. One tap installs the game on your home screen; after that it opens full screen with no browser bars.</p>
+   <p class="lede">Train at Body Mechanics, drive the BMW down ECR and take flight over the coast. The Android APK is the complete game in one file - world, characters, textures and sound - and it runs without a connection.</p>
    <div class="actions">
-    <button class="btn primary" id="getApp">Download &amp; play ▸</button>
+    <button class="btn primary" id="getApp">Download APK ▸</button>
     <a class="btn ghost" href="./" id="playNow">Play in browser</a>
    </div>
    <div class="chips" id="chips">
@@ -92,16 +92,16 @@
   <section class="grid" id="get">
    <article class="card">
     <span class="tag mint">Android</span>
-    <h2>Download on Android</h2>
-    <p class="sub">A real APK file, or install straight from Chrome.</p>
-    <a class="btn primary" id="downloadApk" href="forge.apk" download="Forge-Uthandi.apk">Download APK ▸</a>
-    <button class="btn ghost" id="getAndroid">Install from browser</button>
+    <h2>Download the complete game</h2>
+    <p class="sub">One APK, about 206 MB. Everything is inside it.</p>
+    <a class="btn primary" id="downloadApk" href="https://github.com/lokesh12dev/uthandi/releases/download/forge-v2/Forge-Uthandi-full.apk" download="Forge-Uthandi-full.apk">Download APK · 206 MB</a>
+    <button class="btn ghost" id="getAndroid">Install from browser instead</button>
     <ol>
-     <li>Tap <b>Download APK</b>.</li>
-     <li>Open the file and allow installs from this source once.</li>
-     <li>Tap <b>Install</b>. Forge opens full screen.</li>
+     <li>Tap <b>Download APK</b>. The file comes from the GitHub release.</li>
+     <li>Open the downloaded file. Allow installs from this source once if Android asks.</li>
+     <li>Tap <b>Install</b>, then open <b>Forge</b>. It runs offline.</li>
     </ol>
-    <p class="small">The APK is one small file and loads the same live game. The browser install adds it to your home screen without any file.</p>
+    <p class="small">The browser install adds a lighter home-screen app that streams the world. Both play the same game.</p>
    </article>
 
    <article class="card">
@@ -181,7 +181,7 @@
   if(iosSafari){openIos();return true}
   openMenu();return true
  }
- getApp.onclick=()=>{if(android)apk.click();else install()}
+ getApp.onclick=()=>{if(ios)install();else apk.click()}
  getAndroid.onclick=install
  getIos.onclick=openIos
  document.getElementById('sheetClose').onclick=()=>{sheet.hidden=true}

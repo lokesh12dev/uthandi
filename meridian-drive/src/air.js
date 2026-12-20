@@ -69,6 +69,8 @@ const densities=[.00108,.0012,.00204,.00173,.00412,.00081]
 export function aerial(renderer,shared){
  const makeRT=()=>new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false})
  const air=makeRT(),horizontal=makeRT(),glow=makeRT()
+ const farDepth=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1,T.RGBAFormat)
+ farDepth.needsUpdate=true
  const u={depthImage:shared.depthImage,lens:shared.lens,lightProjection:{value:null},
     eyeWorld:{value:null},sunDepth:{value:null},sunDir:{value:new T.Vector3()},
     haze:{value:null},lamp:{value:new T.Color()},density:{value:0},seconds:{value:0},steps:{value:24}}
@@ -79,16 +81,17 @@ export function aerial(renderer,shared){
  screen.frustumCulled=false;scene.add(screen)
  shared.mist={value:air.texture};shared.glow={value:glow.texture}
  return (cam,world,eye,sky,seconds,quality)=>{
-   const w=Math.ceil(shared.screenSize.value.x/(quality===2?4:6)),h=Math.ceil(shared.screenSize.value.y/(quality===2?4:6))
+   const div=quality>=3?3:quality===2?4:6
+   const w=Math.max(1,Math.ceil(shared.screenSize.value.x/div)),h=Math.max(1,Math.ceil(shared.screenSize.value.y/div))
    const sun=sky.sun
    u.eyeWorld.value=eye.matrixWorld
    u.lightProjection.value=sun.shadow.matrix
-   u.sunDepth.value=sun.shadow.map.texture
+   u.sunDepth.value=sun.shadow.map?sun.shadow.map.texture:farDepth
    u.sunDir.value.subVectors(sun.position,sun.target.position).normalize()
    u.density.value=densities[sky.index]
    u.haze.value=world.fog.color
    u.lamp.value.copy(sun.color).multiplyScalar(sun.intensity*.245)
-   u.seconds.value=seconds;u.steps.value=quality===2?24:8
+   u.seconds.value=seconds;u.steps.value=quality>=3?24:quality===2?16:8
    for(const target of [air,horizontal,glow])target.setSize(w,h)
    screen.material=rayPass
    renderer.setRenderTarget(air);renderer.render(scene,cam)
