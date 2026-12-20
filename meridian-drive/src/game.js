@@ -4,7 +4,8 @@ import {ATHLETES} from './relay-cast.js'
 import {direct} from './tour.js'
 import * as T from 'three'
 import {installTouch} from './touch.js?v=forge5'
-const mobile=matchMedia('(pointer:coarse), (hover:none) and (any-pointer:coarse)').matches
+const controls=new URLSearchParams(location.search).get('controls')
+const mobile=controls==='mobile'||matchMedia('(pointer:coarse), (hover:none) and (any-pointer:coarse)').matches
 import {makeWorld,clamp} from './atlas.js'
 import {createArchitecture} from './architecture.js?v=forge5'
 import {createGround} from './ground.js?v=forge5'
@@ -29,7 +30,7 @@ export async function start(qa){
    .replace(/\/assets\/(pbr|club|gym_signs|flora|cafe|fitmart)\/(.+\.(?:png|webp|jpg))(\?.*)?$/i,'/assets/stream/$1/$2$3')
    .replace(/\/assets\/(models\/(?:custom|ph_opt)|weapons)\/(.+\.glb)(\?.*)?$/i,'/assets/stream/$1/$2$3')
    .replace('/assets/env/concrete.jpg','/assets/stream/concrete.jpg.webp'))
- const settings={weather:1,quality:mobile?0:1,blur:0,volume:.63,ev:1,sensitivity:1,showFps:false,playerName:'',jersey:0,speech:true,guidance:true}
+ const settings={weather:1,quality:mobile?0:controls==='desktop'?3:1,blur:0,volume:.63,ev:1,sensitivity:1,showFps:false,playerName:'',jersey:0,speech:true,guidance:true}
  if(!qa){try{const v=JSON.parse(localStorage.getItem('lastSet2'));for(let k in settings)if(v&&typeof v[k]===typeof settings[k])settings[k]=v[k]}catch{}}
  for(const [key,lo,hi] of [['blur',0,1],['ev',.6,1.65],['volume',0,1],['sensitivity',.15,1.9],['quality',0,3],['weather',0,skies.length-1]]){
     const n=clamp(settings[key],lo,hi)
@@ -246,9 +247,9 @@ export async function start(qa){
  if(location.hostname==='game.local'&&location.hash==='#frames'){
    document.getElementById('quickPlay').click()
    import('./frame-test.js').then(m=>m.run(api)).catch(e=>console.error('FrameTest '+e.message))
- }else if(window.quickStart)ui.command('mobile')
- else if(!mobile){stage('UTHANDI READY',8);const l=document.getElementById('launch');if(l){l.classList.add('done');setTimeout(()=>l.remove(),420)}}
- else stage('Uthandi  ·  East Coast Road',8)
+ }else if(window.quickStart)ui.command(controls==='desktop'?'desktop':'mobile')
+ else if(!mobile&&controls!=='desktop'){stage('UTHANDI READY',8);const l=document.getElementById('launch');if(l){l.classList.add('done');setTimeout(()=>l.remove(),420)}}
+ else stage(controls==='desktop'?'KEYBOARD + MOUSE  ·  READY':'Uthandi  ·  East Coast Road',8)
  if(qa)probe.sample(true,0,settings.quality)
  draw(.016,true)
  // Compile the lightning, trail and spark programs before the first throw.

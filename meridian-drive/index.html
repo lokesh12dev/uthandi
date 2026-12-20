@@ -55,7 +55,11 @@ window.enterLandscape=async function(){
  }catch{}
  try{await screen.orientation?.lock?.('landscape')}catch{}
 }
-document.getElementById('quickPlay').onclick=function(){
+const launchControls=new URLSearchParams(location.search).get('controls')
+const quickPlay=document.getElementById('quickPlay')
+if(launchControls==='desktop')quickPlay.textContent='PLAY ON DESKTOP  ▸'
+if(launchControls==='mobile')quickPlay.textContent='PLAY ON MOBILE  ▸'
+quickPlay.onclick=function(){
  window.quickStart=true
  // A tap can arrive before the audio modules finish downloading.
  if(!window.meridianApi){
@@ -67,10 +71,12 @@ document.getElementById('quickPlay').onclick=function(){
  }
  this.hidden=true
  document.querySelector("#launch")?.classList.add("starting")
- document.documentElement.classList.add('touch-play')
- window.enterLandscape()
+ if(launchControls!=='desktop'){
+   document.documentElement.classList.add('touch-play')
+   window.enterLandscape()
+ }
  window.meridianApi?.resize()
- window.meridianApi?.ui?.command("mobile")
+ window.meridianApi?.ui?.command(launchControls==='desktop'?'desktop':'mobile')
 }
 </script>
 <div id="graphicsRecovery" hidden role="alert">Graphics interrupted. Waiting for the browser to recover.<button onclick="location.reload()">Restart game</button></div>

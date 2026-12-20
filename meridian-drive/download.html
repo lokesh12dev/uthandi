@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101217">
-<title>Forge Uthandi — The Last Set | Android download</title>
+<title>Forge Uthandi — The Last Set | Play online or download for Android</title>
 <meta name="description" content="Download the complete offline Android game. Train at Body Mechanics, take the wheel or fly over Chennai’s East Coast Road.">
 <link rel="icon" href="/icons/favicon-32.png">
 <link rel="preload" as="image" href="/assets/stream/coast.webp">
@@ -66,6 +66,22 @@ details p{font-size:14px;margin:12px 0 0}details a{text-decoration:underline}
  section{padding:18px 0 12px}h1{font-size:19vmin;margin:10px 0 16px 4px}section>p,footer{display:none}
  .download{padding:12px 18px;font-size:16px}.meta{font-size:10px}details{margin-top:12px}
 }
+.platforms{display:flex;gap:10px;margin-top:16px;max-width:440px}
+.platforms a{flex:1;display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid #ffffff57;border-radius:6px;background:#10151edb;font-weight:720;line-height:1.25}
+.platforms a:hover,.platforms a:focus-visible{background:#252733;border-color:#ffbe84}
+.platforms svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.platforms small{display:block;font-size:10px;color:#ffbe84;text-transform:uppercase;letter-spacing:.12em;margin-bottom:3px}
+@media(max-width:540px),(max-height:420px){
+ .platforms{gap:7px;margin-top:10px}
+ .platforms a{padding:9px 8px;font-size:14px;gap:7px}
+ .platforms svg{width:19px}
+ .platforms small{font-size:9px}
+}
+@media(max-height:420px) and (orientation:landscape){
+ section{padding:6px 0}h1{font-size:15vmin;margin:6px 0 10px}
+ main{padding-block:9px;justify-content:center}
+ .download{padding-block:9px}details{margin-top:6px}
+}
 @media(prefers-reduced-motion:reduce){main:before{animation:none}.download{transition:none}}
 </style>
 </head>
@@ -73,7 +89,7 @@ details p{font-size:14px;margin:12px 0 0}details a{text-decoration:underline}
 <main>
  <header>
   <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 32" fill="currentColor"><path d="M9 1h31l-4 7H6zm-4 11h23l-4 7H2zm-3 11h11l-4 8H0z"/></svg>FORGE</div>
-  <nav class="links"><a href="/play.html">Play online</a><a href="https://github.com/lokesh12dev/uthandi/releases/latest">Release notes ↗</a></nav>
+  <nav class="links"><a href="#play">Play online</a><a href="https://github.com/lokesh12dev/uthandi/releases/latest">Release notes ↗</a></nav>
  </header>
  <section>
   <div class="stamp">Uthandi &nbsp; / &nbsp; Chennai</div>
@@ -84,12 +100,22 @@ details p{font-size:14px;margin:12px 0 0}details a{text-decoration:underline}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>
     Download APK
    </a>
-   <div class="meta">Version 2.1.2 · 218 MiB &nbsp; <br> Android 8.0+</div>
+   <div class="meta">Version 2.1.3 · 218 MiB &nbsp; <br> Android 8.0+</div>
+  </div>
+  <div class="platforms" id="play" role="group" aria-label="Play in browser">
+   <a id="playMobile" href="/play.html?controls=mobile">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.4"/><path d="M11 18.5h2"/></svg>
+    <span><small>Play online</small>Mobile</span>
+   </a>
+   <a id="playDesktop" href="/play.html?controls=desktop">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3.5" width="20" height="14" rx="2"/><path d="M12 18v3M7 21h10"/></svg>
+    <span><small>Play online</small>Mac &amp; desktop</span>
+   </a>
   </div>
   <details><summary>Installation and compatibility</summary>
    <p>Open <strong>Forge-Uthandi.apk</strong> from Downloads and review the Android install prompt. To update, install over your existing copy. Keep enough free space for the installer and game.</p>
    <p>Requires a recent Android System WebView and WebGL 2. Start with Smooth in Settings. Ultra adds shadows and atmospheric lighting on faster devices.</p>
-   <p>On iPhone, iPad or desktop, choose <a href="/play.html">Play online</a>. You can also <a href="https://github.com/lokesh12dev/uthandi/releases/latest/download/Forge-Uthandi.apk.sha256">download the SHA-256 checksum</a>.</p>
+   <p>Choose Mobile for touch controls or Mac &amp; desktop for keyboard and mouse. You can also <a href="https://github.com/lokesh12dev/uthandi/releases/latest/download/Forge-Uthandi.apk.sha256">download the SHA-256 checksum</a>.</p>
   </details>
  </section>
  <footer><span>Offline edition</span><a href="/credits.html">Game credits ↗</a></footer>

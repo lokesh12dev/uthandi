@@ -51,11 +51,11 @@ function surface(material,kind,probe){
         reflectedLight.indirectSpecular*mix(.32,.51,skyward);
       pigment*=vec3(.9,.96,.97)*mix(.82,1.05,skyward);
       pigment+=broad*vec3(.023,.111,.222)*mix(.77,1.12,skyward);
-      float fresnel=.042+.76*pow(grazing,4.65);
+      float fresnel=.04+.58*pow(grazing,4.65);
       outgoingLight=ground*(mix(pigment,sky,fresnel)+clearcoatSpecularDirect);
     `,
     glass:`
-      float tint=.143+.735*pow(grazing,3.42);
+      float tint=.115+.56*pow(grazing,3.42);
       outgoingLight=mix(outgoingLight*.24,sky*vec3(.84,.948,.97),tint);
       diffuseColor.a=mix(.59,.976,tint);
     `,
@@ -102,7 +102,7 @@ function surface(material,kind,probe){
         float radius=side*${radius.toFixed(3)}/256.;
         float mip=.5*log2(max(1.,radius*radius+min(footprint,150.)));
         vec3 sky=textureLod(roadEnv,opticalRay,mip).rgb;
-        sky/=1.+dot(sky,vec3(.213,.715,.072))*${kind==='trim'||kind==='metal'?'.53':kind==='mirror'?'.09':'.22'};
+        sky/=1.+dot(sky,vec3(.213,.715,.072))*${kind==='trim'||kind==='metal'?'.53':kind==='mirror'?'.09':'.36'};
         ${layer}
       }
       #include <opaque_fragment>

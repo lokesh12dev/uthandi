@@ -142,7 +142,9 @@ export function makeProbe(renderer,scene,bmw,arch,ground){
  // Exclude the BMW body from its reflection without removing the headlight.
  // A changing light count otherwise builds a second family of scene shaders.
  const body=[]
- bmw.root.traverse(o=>{if(o.isMesh||o.isSprite||o.isLine)body.push(o)})
+ // Auto-updating wheel LODs can re-enable individual meshes mid-pass,
+ // creating a sampler feedback loop. Hide the parent LOD as well.
+ bmw.root.traverse(o=>{if(o.isLOD||o.isMesh||o.isSprite||o.isLine)body.push(o)})
  let remaining=6,face=0,last=-99,lastX=0,lastZ=0
  const hidden=[]
  function sample(full,time,quality){

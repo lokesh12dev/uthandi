@@ -94,8 +94,9 @@ export function finish(renderer){
           }
           col=mix(col,acc/weights,smoothstep(.0,.21,amount));
         }
-        // Contrast-adaptive micro-sharpening in High & Ultra for crisp GTA 6 / COD texture clarity
-        if(sharpness>.01){
+        // Preserve the original paint and carbon trim through the city grade.
+        bool carPixel=body(p);
+        if(sharpness>.01&&!carPixel){
           vec2 px=1./max(screenSize,vec2(1.));
           vec3 n1=texture2D(frameImage,uv+vec2(px.x,0.)).rgb;
           vec3 n2=texture2D(frameImage,uv-vec2(px.x,0.)).rgb;
@@ -106,10 +107,11 @@ export function finish(renderer){
         }
         col*=shade*(1.045-.42*dot(edge,edge));
         vec4 air=texture2D(mist,uv)*smoothstep(4.,18.,-p.z);
-        col=col*(1.-air.a)+air.rgb+texture2D(glow,uv).rgb*bloomAmt;
+        col=col*(1.-air.a)+air.rgb+texture2D(glow,uv).rgb*bloomAmt*(carPixel?.22:1.);
         gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        if(carPixel)return;
         vec3 rgb=gl_FragColor.rgb;
         float grey=dot(rgb,vec3(.2126,.7152,.0722));
         float sat=mix(1.03,1.15,ultraGrade);
