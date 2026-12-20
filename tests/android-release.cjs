@@ -25,7 +25,7 @@ const game=process.env.APP||'http://127.0.0.1:18768/'
   }
   console.log('Direct Android link visible in five layouts')
   await p.setViewportSize({width:804,height:360})
-  await p.goto(game,{waitUntil:'commit'})
+  await p.goto(game,{waitUntil:'domcontentloaded',timeout:95000})
   const wait=fn=>p.waitForFunction(fn,null,{timeout:95000})
   await wait(()=>window.meridianApi?.gym.people.player.loaded||!document.getElementById('failure').hidden)
   assert.equal(await p.locator('#failure pre').textContent(),'')
