@@ -3,6 +3,11 @@
 const sectors=['storm','fly','cloak','shield','mend','laser','timeslow','portal']
 const side=['flash','slam','thunder','off']
 const names={storm:'Hammer',mend:'Heal',timeslow:'Slow time',off:'Off',slam:'Slam'}
+const actions={
+ storm:'Throw · Parry',fly:'Lift · Boost',cloak:'Toggle cloak',shield:'Throw · Guard',
+ mend:'Heal +45 HP',laser:'Hold beam',timeslow:'Toggle slow',portal:'Blink 24 m',
+ flash:'Run · Dash',slam:'Strike ground',thunder:'Call lightning',off:'Clear powers'
+}
 const badge=`<svg viewBox="0 0 100 80" aria-hidden="true">
  <defs><linearGradient id="ion" x2=".28" y2="1"><stop stop-color="#e6f8ff"/><stop offset=".46" stop-color="#bc92ff"/><stop offset="1" stop-color="#7744ff"/></linearGradient></defs>
  <path fill="url(#ion)" d="M5 13L43 21 36 32 16 27ZM18 35L33 39 30 46 25 45ZM95 13L67 20 58 32 83 27ZM80 34L68 38 61 51 74 44ZM52 7H72L51 35 65 33 36 76 43 46 31 48Z"/>
@@ -43,7 +48,8 @@ export function powerDial(wheel,list,art,choose,close){
   ring.style.setProperty('--focus',item?.color||'#af84ff')
   icon.innerHTML=item?art(item):badge
   title.textContent=item?.name||'Superpowers'
-  hint.textContent=item?.hint||'Select a power'
+  const touch=document.documentElement.classList.contains('touch-play')
+  hint.textContent=touch?(item?actions[item.id]:'Tap or slide'):(item?.hint||'Select a power')
   hub.classList.toggle('portrait',!!item)
   for(const [id,b] of buttons)b.classList.toggle('preview',id===item?.id)
  }
@@ -71,7 +77,10 @@ export function powerDial(wheel,list,art,choose,close){
  // Native click for a tap. Once the finger travels, preview the item under
  // it and commit only on release. Sliding into the hub cancels.
  ring.onpointerdown=e=>{
-  if(e.pointerType==='touch'&&e.isPrimary&&!drag)drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+  if(e.pointerType!=='touch'||!e.isPrimary||drag)return
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+  const id=e.target.closest('[data-power]')?.dataset.power
+  if(id)show(list.find(p=>p.id===id))
  }
  ring.onpointermove=e=>{
   if(e.pointerId!==drag?.id)return
@@ -90,18 +99,19 @@ export function powerDial(wheel,list,art,choose,close){
    // Dropping back in the center dismisses without changing the loadout.
    const end=document.elementFromPoint(e.clientX,e.clientY)
    if(end&&hub.contains(end))close()
-   else if(last.item)choose(last.item.id)
+   else if(end&&ring.contains(end)&&end.closest('[data-power]'))choose(end.closest('[data-power]').dataset.power)
    else restore()
   }
  }
  wheel.onpointermove=e=>{if(e.pointerType==='mouse'&&e.target===wheel)restore()}
  wheel.onclick=e=>{if(!wheel.hidden&&!drag&&(e.target===wheel||hub.contains(e.target)))close()}
  wheel.onkeydown=e=>{
-  if(e.key!=='Tab')return
+  if(!['Tab','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return
   e.preventDefault()
   const choices=[...buttons.values()]
   const i=choices.indexOf(document.activeElement)
-  choices[(i<0?(e.shiftKey?choices.length-1:0):i+(e.shiftKey?-1:1)+choices.length)%choices.length].focus()
+  const back=e.shiftKey||e.key==='ArrowLeft'||e.key==='ArrowUp'
+  choices[(i<0?(back?choices.length-1:0):i+(back?-1:1)+choices.length)%choices.length].focus({preventScroll:true})
  }
  wheel.tabIndex=-1
  wheel.setAttribute('role','dialog');wheel.setAttribute('aria-label','Select a power')

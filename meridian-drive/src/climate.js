@@ -110,7 +110,11 @@ export async function climate(scene,renderer,initial=0){
  const right=new T.Vector3(),up=new T.Vector3(),focus=new T.Vector3()
  function setQuality(q,isMob){
   ultra=q===3;refreshSky()
-  const sz=q>=3?(isMob?1536:2048):q===2?(isMob?1024:2048):q===1?(isMob?768:1024):512
+  // Focus the phone shadow budget on the visible street immediately ahead.
+  const radius=isMob?33:51
+  Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius})
+  sun.shadow.camera.updateProjectionMatrix()
+  const sz=q>=3?(isMob?1024:2048):q===2?(isMob?1024:2048):q===1?(isMob?768:1024):512
   if(sun.shadow.mapSize.x!==sz){
     sun.shadow.mapSize.setScalar(sz)
     if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
@@ -121,7 +125,7 @@ export async function climate(scene,renderer,initial=0){
   dome.update(t)
   // Stabilise the shadow map in light space. Subpixel camera motion
   // should not drag shadow edges across the asphalt or canopy.
-  const unit=102/sun.shadow.mapSize.x
+  const unit=2*sun.shadow.camera.right/sun.shadow.mapSize.x
   camera.getWorldDirection(focus)
   focus.y=0;focus.multiplyScalar(14).add(pos)
   right.set(vector.z,0,-vector.x).normalize()

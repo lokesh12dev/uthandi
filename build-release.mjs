@@ -1,5 +1,6 @@
 // Build the browser and APK independently so neither can inherit stale downloads.
 import {cpSync, mkdirSync, existsSync, rmSync, readFileSync, writeFileSync} from 'node:fs'
+import {offlineAssets} from './tools/offline-assets.mjs'
 const mac=process.argv.includes('--mac')
 const app=mac||process.argv.includes('--android')
 const out=mac?'outputs/macos/game':app?'outputs/android-content':'public'
@@ -12,6 +13,7 @@ for(const file of ['style.css','gym.css','touch.css','credits.html','LICENSE-thr
   cpSync('meridian-drive/'+file,out+'/'+file,{recursive:true,filter:include})
 }
 cpSync('meridian-drive/index.html',out+(app?'/index.html':'/play.html'))
+if(app)offlineAssets(out,mac)
 if(!app){
   for(const file of ['icons','sw.js'])cpSync('meridian-drive/'+file,out+'/'+file,{recursive:true})
   const html=readFileSync('meridian-drive/download.html','utf8')

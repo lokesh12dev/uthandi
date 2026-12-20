@@ -2,7 +2,7 @@
 from pathlib import Path
 from zipfile import ZipFile
 from hashlib import sha256
-import gzip
+import struct
 root=Path(__file__).resolve().parents[1]/'outputs'
 content=root/'android-content'
 apk=root/'Forge-Uthandi.apk'
@@ -16,7 +16,7 @@ with ZipFile(apk) as z:
     for f in game:
         data=z.read('assets/game/'+f)
         assert data==(content/f).read_bytes(), f
-        if f.startswith('assets/stream/metro/') and f.endswith('.glb.bin'):
-            assert gzip.decompress(data)[:4]==b'glTF',f
+        if (f.startswith('assets/stream/metro/') and f.endswith('.glb.bin')) or f=='assets/stream/m8-v2.bin':
+            assert data[:4]==b'glTF' and struct.unpack_from('<I',data,8)[0]==len(data),f
     print(len(game),'packaged game files verified')
     print(apk.stat().st_size,'bytes',sha256(apk.read_bytes()).hexdigest())

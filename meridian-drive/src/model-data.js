@@ -3,7 +3,8 @@
 const waiting=[]
 let active=0
 const limit=matchMedia('(pointer:coarse)').matches?2:4
-const bundled=location.hostname==='game.local'
+export const offline=document.documentElement.dataset.offline==='full'
+const bundled=offline||location.hostname==='game.local'
 // Retry idempotent asset loads only. Loaders may fail before returning a
 // response (offline) or during a body read (connection reset).
 export async function recoverAsset(load){
@@ -18,7 +19,7 @@ export async function recoverAsset(load){
  }
 }
 export async function modelData(url,{gzip=false,background=false}={}){
- const queued=background&&!bundled
+ const queued=background
  if(queued){
    if(active<limit)active++
    else await new Promise(resolve=>waiting.push(resolve))

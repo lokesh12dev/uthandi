@@ -91,7 +91,9 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
  function renderWeaponCard(i){
    loadoutLabel.innerHTML='<div class="w-sil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg></div><div class="w-row"><span class="w-name">'+items[i]+'</span><b class="w-ammo">'+itemMeta[i]+'</b></div>'
  }
+ let lastGun=1
  function equip(i){
+   if(ranged(i))lastGun=i
    if(tool!==i){pending=null;w.action=null;actionTime=flashTime=0}
    held=released=false
    if(i!==tool&&ranged(i))sfx('draw')
@@ -136,7 +138,7 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
  function close(i=tool){
    if(ctx.combat.bout&&!ctx.combat.bout.result&&i!==5)i=0
    if(i===5){reset();ctx.resetCombat();i=0}
-   if(i||(arguments.length&&ctx.powers?.mode==='storm'))ctx.powers?.weaponMode()
+   if(arguments.length)ctx.powers?.weaponMode()
    equip(i);wheel.hidden=true;document.getElementById('menu').style.visibility=''
    ctx.ui().command('play')
  }
@@ -516,9 +518,14 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    if(e.button===2&&ranged(tool)&&ctx.uiMode()==='play'&&!game.driving&&!game.frozen)w.ads=true
    if(document.pointerLockElement&&e.button===0)key('KeyJ')
  })
- function release(){held=false;w.ads=false;ctx.powers?.releaseAttack()}
- window.addEventListener('keyup',e=>{if(e.code==='KeyJ')release()})
- for(const event of ['mouseup','blur'])window.addEventListener(event,release)
+ function releaseTrigger(){held=false;ctx.powers?.releaseAttack()}
+ function release(){releaseTrigger();w.ads=false}
+ window.addEventListener('keyup',e=>{if(e.code==='KeyJ')releaseTrigger()})
+ window.addEventListener('mouseup',e=>{
+   if(e.button===0)releaseTrigger()
+   if(e.button===2)w.ads=false
+ })
+ window.addEventListener('blur',release)
  document.addEventListener('pointerlockchange',release)
  const syncRestore=installRestore(ctx,W,npcs,home,()=>{
    for(const stain of stains)stain.visible=false
@@ -618,7 +625,12 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    kit.syncLight()
    lamp.position.copy(equipment.position);lamp.target.position.set(0,0,-6).applyQuaternion(cam.quaternion).add(cam.position)
  }
- return {tick,key,release,disarm,
+ return {tick,key,release,releaseTrigger,disarm,
+   quickGun(){
+     if(game.frozen||game.driving||ctx.combat.down||ctx.uiMode()!=='play'||(ctx.combat.bout&&!ctx.combat.bout.result))return
+     ctx.powers?.weaponMode()
+     equip(lastGun)
+   },
    holster(){const slot=tool;release();equip(0);return slot},
    restore(slot){if(!tool&&!ctx.combat.down&&!game.driving&&!game.frozen)equip(slot)},
    hit:resolveHit,speak,reception,finish,language,stopSpeech(){stopRecorded();window.speechSynthesis?.cancel()},

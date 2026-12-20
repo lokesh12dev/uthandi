@@ -1,3 +1,4 @@
+import {offline} from './model-data.js'
 import {viewport} from './screen.js'
 import {warmCast} from './people.js?v=forge5'
 import {ATHLETES} from './relay-cast.js'
@@ -25,12 +26,7 @@ import {hud} from './ui.js?v=forge5'
 import {createGym,registerSite} from './gym.js?v=forge5'
 
 export async function start(qa){
- // Select smaller texture sets before requests start, including imported club surfaces.
- T.DefaultLoadingManager.setURLModifier(url=>url
-   .replace(/\/assets\/(pbr|club|gym_signs|flora|cafe|fitmart)\/(.+\.(?:png|webp|jpg))(\?.*)?$/i,'/assets/stream/$1/$2$3')
-   .replace(/\/assets\/(models\/(?:custom|ph_opt)|weapons)\/(.+\.glb)(\?.*)?$/i,'/assets/stream/$1/$2$3')
-   .replace('/assets/env/concrete.jpg','/assets/stream/concrete.jpg.webp'))
- const settings={weather:1,quality:mobile?0:controls==='desktop'?3:1,blur:0,volume:.63,ev:1,sensitivity:1,showFps:false,playerName:'',jersey:0,speech:true,guidance:true}
+ const settings={weather:1,quality:mobile?(offline?1:0):controls==='desktop'?3:1,blur:0,volume:.63,ev:1,sensitivity:1,showFps:false,playerName:'',jersey:0,speech:true,guidance:true}
  if(!qa){try{const v=JSON.parse(localStorage.getItem('lastSet2'));for(let k in settings)if(v&&typeof v[k]===typeof settings[k])settings[k]=v[k]}catch{}}
  for(const [key,lo,hi] of [['blur',0,1],['ev',.6,1.65],['volume',0,1],['sensitivity',.15,1.9],['quality',0,3],['weather',0,skies.length-1]]){
     const n=clamp(settings[key],lo,hi)
@@ -44,6 +40,15 @@ export async function start(qa){
    }catch{}
    settings.mobileGraphics=2
  }
+ // Keep storefront lettering, posters and wayfinding at source resolution
+ // offline. Large surface sets retain the lighter normal and roughness maps.
+ T.DefaultLoadingManager.setURLModifier(url=>{
+   if(offline&&(/\/assets\/(gym_signs|cafe|fitmart|club)\/.+\.(jpg|png|webp)(\?.*)?$/i.test(url)||
+       ((!mobile||settings.quality>=2)&&/\/assets\/pbr\/[^/]+\/diff\.jpg/.test(url))))return url
+   return url.replace(/\/assets\/(pbr|club|gym_signs|flora|cafe|fitmart)\/(.+\.(?:png|webp|jpg))(\?.*)?$/i,'/assets/stream/$1/$2$3')
+    .replace(/\/assets\/(models\/(?:custom|ph_opt)|weapons)\/(.+\.glb)(\?.*)?$/i,'/assets/stream/$1/$2$3')
+    .replace('/assets/env/concrete.jpg','/assets/stream/concrete.jpg.webp')
+ })
  const canvas=document.getElementById('world')
  canvas.addEventListener('webglcontextlost',event=>{
    event.preventDefault()
@@ -83,16 +88,16 @@ export async function start(qa){
  }
  // Older Android GPUs may expose WebGL 2 without half-float render targets.
  const canGrade=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float')
- const audio=new Soundscape(),compose=finish(renderer)
- let scale=1,slow=0,fast=0,skyRef=null,previousQuality=-1
+ const audio=new Soundscape(),compose=mobile?null:finish(renderer)
+ let scale=1,slow=0,fast=0,skyRef=null,previousQuality=-1,pressure=0
  const resize=()=>{
    const q=settings.quality
-   if(q!==previousQuality){scale=1;slow=fast=0;previousQuality=q}
+   if(q!==previousQuality){scale=1;slow=fast=pressure=0;previousQuality=q}
    renderer.shadowMap.enabled=!mobile||q===3
    if(skyRef&&skyRef.setQuality)skyRef.setQuality(q,mobile)
    const {w,h}=viewport()
-   const dprCap=mobile?[1.0,1.32,1.5,2.0][q]:[.88,1.05,1.45,2.0][q]
-   const pxBudget=mobile?[.32e6,.65e6,.95e6,1.65e6][q]:[1.1e6,2.1e6,3.8e6,5.2e6][q]
+   const dprCap=mobile?[1.1,1.38,1.6,2.0][q]:[.88,1.05,1.45,2.0][q]
+   const pxBudget=mobile?[.4e6,.68e6,1.0e6,1.45e6][q]:[1.1e6,2.1e6,3.8e6,5.2e6][q]
    const ratio=Math.min(window.devicePixelRatio,dprCap,Math.sqrt(pxBudget/Math.max(1,innerWidth*innerHeight)))
    renderer.setDrawingBufferSize(w,h,ratio*scale)
    camera.aspect=w/h;camera.updateProjectionMatrix()
@@ -137,7 +142,7 @@ export async function start(qa){
      if(m?.transparent&&m.side===T.DoubleSide&&!m.transmission)m.forceSinglePass=true
    })
  }
- // On the smooth preset skip complete rigs outside the camera frustum.
+ // On phones skip complete rigs outside the camera frustum.
  // Restore gameplay visibility immediately after the render (including attacks).
  // Three normally traverses invisible subtrees to propagate transforms.
  // Recompute on re-entry instead for parked equipment and indoor fixtures.
@@ -198,22 +203,32 @@ export async function start(qa){
    // Stagger cube passes and sun shadow updates. Keep distant scenery
    // out of the most expensive frames at road speed.
    const wantProbe=reflections()
+   const shadowStride=pressure>=2?24:pressure?16:8
+   const shadowFrame=full||force||frame%shadowStride===0
+   const nearCar=game.driving||pos.distanceToSquared(car.root.position)<22*22
    if(full)probe.enable(wantProbe)
    // A single cube face between shadow passes on Ultra phones. Avoid
    // rendering the district again for a car across town or during combat.
    const probeDue=mobile
-     ?(game.driving||game.distance()<24)&&frame%8!==0&&(probe.warming||frame%(game.driving?4:90)===1)
+     ?nearCar&&!shadowFrame&&(probe.warming||frame%(game.driving?(pressure?16:8):120)===1)
      :game.driving?frame%4!==0:probe.warming||frame%180===1
    if(wantProbe&&!inside&&near&&probeDue&&(game.driving||gym.powers.mode!=='storm'&&!traffic.patrol.level))probe.sample(false,t,settings.quality)
    car.root.visible=near
-   car.parkedView(mobile&&settings.quality===0&&!game.driving&&pos.distanceToSquared(car.root.position)>16)
+   car.parkedView(mobile&&!game.driving&&pos.distanceToSquared(car.root.position)>([16,30,49,81][settings.quality]))
    const roadReflection=game.driving||Math.hypot(camera.position.x-32,camera.position.z+280)>50
    const refQ=mobile||!canGrade?0:settings.quality
    ground.reflect(renderer,camera,car,refQ,t,game.driving,roadReflection,force||full)
-   renderer.shadowMap.needsUpdate=force||full||frame%(inside?32:settings.quality>=3?(mobile?8:1):settings.quality===2?2:game.driving?4:game.walk.speed>4?3:6)===0
-   const directRender=!canGrade||settings.quality===0||(mobile&&settings.quality<3)||(!mobile&&settings.quality===1&&!settings.blur)
-   if(mobile&&settings.quality===0)cullActors()
-   compose(scene,camera,game,directRender?0:settings.quality,sky,t,car,settings.blur)
+   if(mobile){
+     // A single forward pass keeps ACES lighting, fog, material maps, shadows
+     // and reflections. Avoid desktop HDR, scattering, blur and blend buffers.
+     renderer.shadowMap.needsUpdate=renderer.shadowMap.enabled&&shadowFrame
+     if(!renderer.shadowMap.needsUpdate)cullActors()
+     renderer.render(scene,camera)
+   }else{
+     renderer.shadowMap.needsUpdate=force||full||frame%(inside?32:settings.quality>=3?1:settings.quality===2?2:game.driving?4:game.walk.speed>4?3:6)===0
+     const directRender=!canGrade||settings.quality===0||(settings.quality===1&&!settings.blur)
+     compose(scene,camera,game,directRender?0:settings.quality,sky,t,car,settings.blur)
+   }
    for(const root of culled)root.visible=true
    culled.length=0
    full=false
@@ -255,7 +270,7 @@ export async function start(qa){
  // Compile the lightning, trail and spark programs before the first throw.
  // The first turn from the gym looks straight at the parked car. Build its
  // programs during startup so the first view need only submit the meshes.
- if(mobile&&car.parked&&settings.quality===0){
+ if(mobile&&car.parked){
    renderer.compileAsync(car.parked,camera,scene).catch(e=>console.warn('Parked car warmup',e))
  }
  gym.powers.warmEffects().catch(e=>console.warn('Effect warmup',e))
@@ -280,13 +295,19 @@ export async function start(qa){
      last=now
      if(now-mark>750){
        fps=Math.round(ticks*1000/(now-mark));ticks=0;mark=now
-       if(samples&&settings.showFps)api.p95=Math.round(gaps.subarray(0,samples).sort()[Math.ceil(samples*.95)-1])
+       if(samples&&(mobile||settings.showFps))api.p95=Math.round(gaps.subarray(0,samples).sort()[Math.ceil(samples*.95)-1])
        samples=0
        // Hysteresis keeps transitions and shader warmup from resizing every frame.
        if(mode==='play'&&innerWidth*innerHeight>150000){
-         slow=fps<(settings.quality>=3?48:mobile?56:52)?slow+1:0;fast=fps>=(mobile?59:56)?fast+1:0
-         const floor=mobile?[.78,.70,.64,.60][settings.quality]:[.82,.82,.82,.84][settings.quality]
-         const nextScale=slow>=(mobile?1:2)?Math.max(floor,scale-.12):fast>=10?Math.min(1,scale+.08):scale
+         const struggling=mobile?(fps<53||api.p95>29):fps<(settings.quality>=3?48:52)
+         slow=struggling?slow+1:0
+         fast=fps>=(mobile?58:56)&&(!mobile||api.p95<23)?fast+1:0
+         if(mobile){
+           if(struggling)pressure=Math.min(3,pressure+1)
+           else if(fast>=3)pressure=Math.max(0,pressure-1)
+         }
+         const floor=mobile?[.78,.72,.69,.65][settings.quality]:[.82,.82,.82,.84][settings.quality]
+         const nextScale=slow>=(mobile&&fps<40?1:2)?Math.max(floor,scale-.10):fast>=(mobile?5:10)?Math.min(1,scale+.08):scale
          if(nextScale!==scale){scale=nextScale;slow=fast=0;resize()}
        }else{
          slow=fast=0

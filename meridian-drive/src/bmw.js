@@ -1,4 +1,4 @@
-import {modelData} from './model-data.js'
+import {modelData,offline} from './model-data.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
@@ -489,7 +489,7 @@ function configure(model,probe){
 }
 
 export async function createBMW(scene){
-  const data=await modelData(new URL('../assets/stream/m8-v2.bin',import.meta.url),{gzip:true})
+  const data=await modelData(new URL('../assets/stream/m8-v2.bin',import.meta.url),{gzip:!offline})
   if(data.byteLength<20||new DataView(data).getUint32(8,true)!==data.byteLength)throw Error('BMW M8 · incomplete download')
   const gltf=await new GLTFLoader().parseAsync(data,'')
   const root=at(scene,new T.Group())

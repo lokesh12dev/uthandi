@@ -169,7 +169,7 @@ export function installTouch(api){
     aim=null
     primary.classList.remove('pressed')
     if(primaryHeld==='laser')api.powers?.setBeam(false)
-    else if(primaryHeld==='attack')api.gym.story.release()
+    else if(primaryHeld==='attack')api.gym.story.releaseTrigger()
     primaryHeld=null
   }
 
@@ -213,10 +213,8 @@ export function installTouch(api){
     }else if(ctxMode==='fly'){
       arc2Held='boost'
       g.key('ShiftLeft',true)
-    }else if(ctxMode==='storm'){
-      arc2Held='tap';api.powers?.toggleStorm()
-    }else if(ctxMode==='shield'||ctxMode==='laser'||ctxMode==='power'){
-      arc2Held='tap';api.powers?.weaponMode()
+    }else if(['storm','shield','laser','power'].includes(ctxMode)){
+      arc2Held='tap';api.gym.story.quickGun()
     }else{
       arc2Held='tap';api.gym.story.key('KeyK')
     }

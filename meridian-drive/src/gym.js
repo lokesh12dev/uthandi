@@ -2004,8 +2004,8 @@ window.addEventListener('keydown',e=>{
    const above=eye.y>7.7&&eye.x>26&&eye.x<54&&Math.abs(eye.z+280)<8
    if(phone){
      for(const {m,sphere} of smallParts){
-       const far=6+11*sphere.radius
-       m.visible=ctx.settings.quality!==0||sphere.center.distanceToSquared(eye)<far*far
+       const far=6+ctx.settings.quality*3+11*sphere.radius
+       m.visible=sphere.center.distanceToSquared(eye)<far*far
      }
      if(eye.y<11&&!ctx.game.driving&&view.x>18)approachRooms(view.x,view.z)
      const lobby=eye.y<8&&eye.x>20&&eye.x<54&&Math.abs(eye.z+280)<13

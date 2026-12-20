@@ -662,6 +662,15 @@ body #pwWheel{background:radial-gradient(ellipse,#08091a38,#050716b0);backdrop-f
  background:conic-gradient(from -35deg,#b797ed,#edfaff,#7e94bc,#68c4fd,#637897,#c794fe,#8c8da6,#b797ed);
  box-shadow:0 8px 36px #010310aa,0 0 0 3px #090a18ad,0 0 26px #7f68db70}
 html.touch-play #pwWheel .pw-ring{width:min(92dvmin,66dvmax,660px)}
+html.touch-play #pwWheel #pwHint{display:block;position:absolute;inset:73% 0 auto;font:700 clamp(8px,2.85cqw,15px)/1 Barlow,system-ui;letter-spacing:.05em;color:#dcf5ff;text-transform:uppercase}
+html.touch-play #pwWheel .pw-center::after{top:85%;left:39%;width:22%}
+html.touch-play #pwWheel #pwTitle{top:55%}
+#pwWheel .pw-ring button.preview .powerArt{scale:1.06;transform-origin:0 0}
+#pwWheel .pw-ring button.pw-side.preview{border-color:var(--pw-c);box-shadow:0 0 3cqw color-mix(in srgb,var(--pw-c) 55%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ #pwWheel .pw-ring button .powerArt{transition:scale .13s ease-out}
+ #pwWheel .pw-ring button::before{transition:opacity .11s ease-out}
+}
 #pwWheel .pw-ring button{position:absolute;padding:0;border:0;background:radial-gradient(ellipse at var(--cx) var(--cy),#263449,#0b0f21 68%,#07091a);color:white;cursor:pointer;isolation:isolate;overflow:hidden;touch-action:none;outline:none}
 #pwWheel .pw-ring button>*{pointer-events:none}
 #pwWheel .pw-ring button::before{content:'';position:absolute;inset:0;background:linear-gradient(var(--angle),transparent 38%,var(--pw-c));opacity:.16}

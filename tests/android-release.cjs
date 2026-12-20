@@ -32,7 +32,7 @@ const game=process.env.APP||'http://127.0.0.1:18768/'
   await p.screenshot({path:'work/launch4-game.jpg',quality:92,scale:'css'})
   await p.locator('#quickPlay').tap()
   await wait(()=>meridianApi.gym.people.loaded&&meridianApi.ui.mode==='play')
-  assert.equal(await p.evaluate(()=>meridianApi.settings.quality),0)
+  assert.equal(await p.evaluate(()=>meridianApi.settings.quality),await p.evaluate(()=>document.documentElement.dataset.offline==='full'?1:0))
   for(const n of [1,2,3,0]){
    await p.locator('.tc-pause').tap()
    await p.locator('[data-act=settings]').tap()

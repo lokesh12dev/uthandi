@@ -74,7 +74,7 @@ export function hud(api){
      'Adaptive resolution. Recommended for smoother movement.',
      'A sharper image with automatic resolution scaling.',
      'Higher resolution for phones with extra graphics capacity.',
-     '2K skies, live car reflections, shadows and HDR bloom. Uses more battery.'
+     '2K skies, live car reflections and focused shadows. Uses more battery.'
    ]:[
      'Direct rendering for lower graphics load.',
      'Balanced resolution and reflections.',

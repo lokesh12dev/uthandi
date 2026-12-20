@@ -128,13 +128,13 @@ export function createPowers(scene,W,ctx,people){
  const sparkBatch=new T.InstancedMesh(sparkGeo,sparkMaterial,64)
  sparkBatch.count=0;sparkBatch.visible=false;sparkBatch.frustumCulled=false
  sparkBatch.instanceMatrix.setUsage(T.DynamicDrawUsage)
- const sparkGold=new T.Color(0xffd27a),sparkCyan=new T.Color(0x86f4ff)
+ const sparkGold=new T.Color(0xffd27a),sparkColors=new Map()
  sparkBatch.setColorAt(0,sparkGold)
  scene.add(sparkBatch)
  const sparks=Array.from({length:64},()=>{const m=new T.Object3D();m.visible=false;m.life=0;m.v=V3();return m})
  let sparkNext=0
  const rings=Array.from({length:8},()=>{
-  const m=new T.Mesh(new T.TorusGeometry(1,.03,8,44),new T.MeshBasicMaterial({color:0xffdf8a,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}))
+  const m=new T.Mesh(new T.TorusGeometry(1,.016,5,64),new T.MeshBasicMaterial({color:0xffdf8a,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}))
   m.rotation.x=-PI/2;m.visible=false;m.life=0;scene.add(m);return m
  })
  let ringNext=0
@@ -147,7 +147,8 @@ export function createPowers(scene,W,ctx,people){
  scene.add(hitLight)
 
  function burst(pos,count,color=0xffd27a,spread=5){
-  const mat=(color&0xff)>(color>>16)?sparkCyan:sparkGold
+  let mat=sparkColors.get(color)
+  if(!mat){mat=new T.Color(color);sparkColors.set(color,mat)}
   for(let i=0;i<count;i++){
    const s=sparks[sparkNext++%sparks.length]
    s.tint=mat
@@ -161,9 +162,17 @@ export function createPowers(scene,W,ctx,people){
  function ring(pos,radius,color=0xffdf8a,dur=.45){
   const m=rings[ringNext++%rings.length]
   m.visible=true;m.life=dur;m.max=dur;m.radius=radius
+  m.rotation.set(-PI/2,0,0)
   m.position.copy(pos);m.position.y+=.05
   m.material.color.setHex(color)
   m.scale.setScalar(.2)
+  return m
+ }
+ function portalGate(point){
+  const rim=ring(point,1.35,0x53fff0,.44)
+  rim.rotation.set(0,walk.yaw,0)
+  rim.position.y+=1
+  burst(rim.position,14,0x53fff0,3.6)
  }
  const _decLook=V3()
  function decal(point,normal,hot=true){
@@ -189,6 +198,7 @@ export function createPowers(scene,W,ctx,people){
    Object.assign(walk,{flying:true,air:Math.max((walk.roof||0)+.08,walk.air||0),vy:0,flightX:0,flightZ:0,flightY:0,takeoff:.42})
    state.flying=true;state.flash=false;walk.flash=false
    state.launch=.3
+   ring(playerPos(),3.6,0x9de8ff,.38)
    sfx('lift')
   }else{
    state.flying=false;walk.flying=false
@@ -335,6 +345,18 @@ export function createPowers(scene,W,ctx,people){
      const y=high?(gesture==='laser'?.27:sign>0?.59:-.17):close?.08:spread?.14:sign*.19
      _fHand.copy(_fChest).addScaledVector(_pRight,sign*(close?.095:spread?.51:.24))
        .addScaledVector(_pFwd,high?.13:spread?.32:sign>0?.47:.24).addScaledVector(_up,y)
+     // Sweep the throwing wrist across the chest, follow through, then
+     // draw the returning disc back. The opposite arm counterbalances.
+     const phase=1-gestureT/.52
+     if(gesture==='toss'||gesture==='catch'){
+       const reach=gesture==='toss'?Math.min(1,phase*3):1-phase
+       _fHand.copy(_fChest).addScaledVector(_pRight,sign<0?.2-.69*reach:.26)
+         .addScaledVector(_pFwd,sign<0?.25+.32*reach:.35-.48*reach)
+         .addScaledVector(_up,sign<0?.17-.13*reach:-.12)
+     }else if(gesture==='dash'){
+       _fHand.copy(_fChest).addScaledVector(_pRight,.21*sign)
+         .addScaledVector(_pFwd,.57*sign).addScaledVector(_up,.19*sign)
+     }
      _fPole.copy(_down).addScaledVector(_pRight,sign*.65)
      p.aimTwoBone('UpperArm.'+side,'LowerArm.'+side,'Wrist.'+side,p.boneWorld('Wrist.'+side,_fWrist).lerp(_fHand,weight),_fPole)
    }
@@ -577,7 +599,7 @@ export function createPowers(scene,W,ctx,people){
  }
  function throwShield(){
   if(state.shieldOut||state.mode!=='shield')return
-  state.shieldOut=true;guards.clear();state.shield=false
+  cue('toss');state.shieldOut=true;guards.clear();state.shield=false
   const hits=new Set(),units=new Set()
   const first=pickNextShieldTarget(shield.position,hits)
   Object.assign(throwState,{t:0,phase:'out',hits,units,dir:_throwDir.copy(shieldForward()),next:first,orbit:0})
@@ -596,7 +618,7 @@ export function createPowers(scene,W,ctx,people){
     if(t.phase==='back'){
       const dist=q.distanceTo(wrist)
       if(dist<.42||t.t>5.2){
-        state.shieldOut=false;t.phase='idle';sfx('clank')
+        state.shieldOut=false;t.phase='idle';cue('catch');sfx('clank')
         ring(playerPos(),2.2,0xffd27a,.32);burst(wrist,10,0xffd27a,4.2)
         if(t.hits.size)ctx.notice('🛡️ Shield · '+t.hits.size+' down · back in hand')
         break
@@ -706,14 +728,14 @@ export function createPowers(scene,W,ctx,people){
   ring(p,radius*.65,0x4cb8ff,.58);ring(p,radius*.35,0xffffff,.42)
   burst(V3(p.x,p.y+1.2,p.z),22,0x86f4ff,8);sfx('thunder')
   let count=0
-  for(const priority of [true,false])for(const n of npcs.values()){
+  strikes: for(const priority of [true,false])for(const n of npcs.values()){
    if(n.dead||!n.person.group.visible||!!(n.isPolice||n.fight)!==priority)continue
    const q=n.person.group.position
    if(Math.hypot(q.x-p.x,q.z-p.z)>radius)continue
    storm.skyStrike(V3(q.x,q.y+1.0,q.z),1.65)
    burst(q,10,0x86f4ff,5.5);ring(q,3.2,0x4cb8ff,.4)
    ctx.hitNpc?.(n,true,false,6,{damage:240,silent:count>0,electric:true})
-   if(++count>=16)break
+   if(++count>=16)break strikes
   }
   for(const u of ctx.traffic?.patrol?.units||[]){
    if(u.hp<=0||Math.hypot(u.x-p.x,u.z-p.z)>radius)continue
@@ -740,7 +762,7 @@ export function createPowers(scene,W,ctx,people){
  }
  function startFlashBlink(){
   if(state.dashT>0)return
-  state.dashT=.18
+  state.dashT=.18;cue('dash')
   dashHits.clear()
   const fwd=fwdVec(V3())
   state.dashDir=fwd.clone()
@@ -831,14 +853,24 @@ export function createPowers(scene,W,ctx,people){
  // explicit equipment changes invalidate it before any later keyup.
  let quick=null,stormPrevSlot=0
  function beginQuick(id){
+   if(quick&&quick.id!==id)endQuick(quick.id)
    if(walk.armed&&ctx.story)quick={id,slot:ctx.story.holster()}
+   else if(state.mode!==id&&['laser','portal','mend','cloak','flash','timeslow','thunder','slam','shield','storm'].includes(state.mode)){
+     quick={id,mode:state.mode,hidden}
+   }
    if(state.mode!==id)select(id,true)
  }
  function endQuick(id){
    if(!quick||quick.id!==id)return
-   const slot=quick.slot
+   const previous=quick
    weaponMode()
-   ctx.story.restore(slot)
+   if(previous.slot)ctx.story.restore(previous.slot)
+   else if(previous.mode){
+     // Restore a selection without replaying one-shot powers on key-up.
+     state.mode=previous.mode
+     if(previous.mode==='cloak'&&previous.hidden)cloak(true)
+     if(previous.mode==='flash')setFlash(true)
+   }
  }
  function toggleStorm(){
    if(state.mode==='storm'){
@@ -879,13 +911,13 @@ export function createPowers(scene,W,ctx,people){
    if(!air)walk.roof=walk.air
    walk.speed=walk.vy=walk.flightX=walk.flightZ=0
    state.energy-=20;blinkDelay=.42;cue('portal')
-   for(const point of [start,end]){ring(point,2.4,0x64ffed,.38);burst(point,12,0x64ffed,4)}
+   for(const point of [start,end]){ring(point,2.4,0x64ffed,.38);portalGate(point)}
    sfx('phase')
  }
  function recover(){
    if(ctx.combat.hp>=100||state.energy<40){ctx.notice(ctx.combat.hp>=100?'Full health':'Recovery needs 40 energy');return}
    ctx.combat.hp=Math.min(100,ctx.combat.hp+45)
-   state.energy-=40;cue('mend');ring(playerPos(),3,0x71ffad,.5);sfx('mend')
+   state.energy-=40;cue('mend');ring(playerPos(),3,0x71ffad,.5);burst(playerPos(),21,0x71ffad,1.75);sfx('mend')
  }
  function weaponMode(){
    cloak(false);gestureT=groundHit=state.dashT=0
@@ -899,6 +931,7 @@ export function createPowers(scene,W,ctx,people){
    if(open===!wheel.hidden)return
    if(open){
      if(!canAct()||ctx.combat.down>0||!player.loaded)return
+     if(quick)endQuick(quick.id)
      releaseAll();ctx.story?.release();game.keys.clear()
      ctx.ui().pause('root')
      document.getElementById('menu').style.visibility='hidden'
@@ -946,7 +979,7 @@ export function createPowers(scene,W,ctx,people){
    if(state.mode==='portal'){teleport();return true}
    if(state.mode==='mend'){recover();return true}
    if(state.mode==='storm'){storm.cast();return true}
-   if(state.mode==='laser'){laserHeld=true;return true}
+   if(state.mode==='laser'){if(!laserHeld)cue('laser');laserHeld=true;return true}
    if(state.mode==='shield'){throwShield();return true}
    if(state.mode==='flash'){startFlashBlink();return true}
    if(state.mode==='slam'){startSlam();return true}
@@ -957,7 +990,7 @@ export function createPowers(scene,W,ctx,people){
  window.addEventListener('keydown',e=>{
    if(e.metaKey||e.altKey||/^(INPUT|TEXTAREA)$/.test(e.target?.tagName||''))return
    if(!wheel.hidden){
-     if(e.code==='Tab'||e.code==='Enter'||e.code==='Space'&&wheel.contains(e.target))return
+     if(wheel.contains(e.target)&&(e.code.startsWith('Arrow')||['Tab','Enter','Space'].includes(e.code)))return
      e.stopImmediatePropagation();e.preventDefault()
      if(e.repeat)return
      if(/^(Digit|Numpad)[0-9]$/.test(e.code))select(POWER_LIST[(Number(e.code.at(-1))+9)%10].id)
@@ -1152,7 +1185,7 @@ export function createPowers(scene,W,ctx,people){
    }else guardInput('touch',false)
   },
   setBeam(on){
-   if(on){if(!canAct())return;if(state.mode!=='laser')beginQuick('laser');laserHeld=true}
+   if(on){if(!canAct())return;if(state.mode!=='laser')beginQuick('laser');if(!laserHeld)cue('laser');laserHeld=true}
    else{releaseAttack();endQuick('laser')}
   },
   activePowerInfo(){
@@ -1181,7 +1214,7 @@ export function createPowers(scene,W,ctx,people){
   get timeSlow(){return state.timeSlow},
   get timeScale(){return state.timeScale},
   get shieldRaised(){return state.shield},
-  get quickShield(){return !!(quick&&quick.id==='shield')},
+  get quickShield(){return !!(quick&&quick.slot&&quick.id==='shield')},
   get energy(){return state.energy},
   get laser(){return state.laser},
   get storm(){return storm},
