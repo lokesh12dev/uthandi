@@ -8,6 +8,7 @@ const assert=require('node:assert/strict')
   for(const [width,height] of [[320,568],[390,844],[735,272],[812,360],[1366,768]]){
    await page.setViewportSize({width,height})
    await page.evaluate(()=>document.fonts.ready)
+   await page.waitForTimeout(250)
    for(const [id,file] of [['downloadMac','Forge-Uthandi-Mac.zip'],['downloadApk','Forge-Uthandi.apk']]){
     const link=page.locator('#'+id)
     assert.equal(await link.getAttribute('href'),'https://github.com/lokesh12dev/uthandi/releases/latest/download/'+file)
