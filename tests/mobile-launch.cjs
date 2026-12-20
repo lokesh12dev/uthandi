@@ -3,7 +3,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  const browser=await chromium.launch({channel:'chrome',headless:false})
  try{
  const p=await browser.newPage({viewport:{width:393,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:2})
- const errors=[]
+ const errors=[],videos=[]
+ p.on('request',r=>{if(r.url().includes('.mp4'))videos.push(r.url())})
  p.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])})
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,300))})
@@ -56,6 +57,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
 
  return {flight,altitude:a.powers.altitude}
  })
- log(data,errors);assert(data.altitude>1);assert.deepEqual(errors,[])
+ log(data,errors,videos);assert.deepEqual(videos,[]);assert(data.altitude>1)
+ const reception=p.waitForRequest(r=>r.url().includes("/club.mp4"),{timeout:12000})
+ await p.evaluate(()=>{
+   const a=meridianApi
+   a.powers.setFlying(false)
+   a.game.setWalk(29,-280,-Math.PI/2,0)
+ })
+ await reception
+ assert(videos.some(url=>url.includes('/club.mp4')))
+ log('Reception video available inside')
+ assert.deepEqual(errors,[])
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

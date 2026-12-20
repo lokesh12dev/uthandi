@@ -1,18 +1,18 @@
-import {clubRadio} from './radio.js?v=en3'
+import {clubRadio} from './radio.js?v=en19'
 import {dressClub} from './club.js?v=en7'
-import {createStreetCrowd} from './crowd.js?v=en18'
+import {createStreetCrowd} from './crowd.js?v=en19'
 import {loadPBRMaterial, placePH, waitAssetsReady} from './assets3d.js'
 import {makeEquipmentBuilders} from './equipment.js'
 import {ATHLETES} from './relay-cast.js'
 import {TOPICS,opening,SPEAKERS,topicLabel} from './dialogue.js?v=en3'
-import {play as sfx,setVolume} from './sfx.js?v=en18'
+import {play as sfx,setVolume} from './sfx.js?v=en19'
 import {loadRecorded} from './voices.js'
-import {chapter} from './chapter.js?v=en18'
-import {createPowers} from './powers.js?v=en18'
+import {chapter} from './chapter.js?v=en19'
+import {createPowers} from './powers.js?v=en19'
 import * as T from 'three'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle} from './atlas.js'
-import {E} from './ground.js?v=en18'
-import {Person,createPeople,CAST,makeDumbbell,makeBarbell} from './people.js?v=en18'
+import {E} from './ground.js?v=en19'
+import {Person,createPeople,CAST,makeDumbbell,makeBarbell} from './people.js?v=en19'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Body Mechanics destination inside the Forge world.
@@ -1975,7 +1975,7 @@ window.addEventListener('keydown',e=>{
  function shopTick(dt,w){
    for(const clerk of clerks){
      const {p,z}=clerk
-     const near=Math.hypot(w.x-40,w.z-z)<29&&!ctx.game.driving
+     const near=(w.air||0)<5.1&&Math.hypot(w.x-40,w.z-z)<29&&!ctx.game.driving
      if(near&&!clerk.loading)clerk.loading=p.load().then(()=>{
        p.group.position.set(44.28,.025,z);p.yaw=-PI/2;p.group.rotation.y=p.yaw
      })
@@ -2009,7 +2009,7 @@ window.addEventListener('keydown',e=>{
    for(const o of details){
      const {x,z}=o.position
      const span=Math.abs(z+280)<9?19:21
-     o.visible=!(above&&Math.abs(z+280)<8)&&(view.x-x)**2+(view.z-z)**2<span*span
+     o.visible=eye.y<10&&!(above&&Math.abs(z+280)<8)&&(view.x-x)**2+(view.z-z)**2<span*span
    }
  }
  // Batch immutable shell parts per venue. Meshes with different base
@@ -2089,7 +2089,7 @@ window.addEventListener('keydown',e=>{
    gameNow=t
    // doors swing when someone is near the entrance
    const wk=ctx.game.walk
-   let nearDoor=!ctx.game.driving&&Math.hypot(wk.x-25.5,wk.z+280)<4.8
+   let nearDoor=!ctx.game.driving&&(wk.air||0)<3&&Math.hypot(wk.x-25.5,wk.z+280)<4.8
    if(!nearDoor&&people.loaded)for(const npc of npcs.values()){const pos=npc.person.group.position;if(Math.hypot(pos.x-25.5,pos.z+280)<4.5){nearDoor=true;break}}
    if(nearDoor&&!doorWas){try{ctx.audio.cue('door')}catch{};sfx('door')}
    doorWas=!!nearDoor
@@ -2143,7 +2143,7 @@ window.addEventListener('keydown',e=>{
      }
    }else combat.block=false
    setVitals()
-   shopTick(dt,wk);radioTick();story.tick(dt);crowd.tick(worldDt,ctx.game.driving?ctx.game.car:wk,combatTick,ctx.uiMode()==='play'&&!document.hidden);ctx.traffic?.patrol.tick(worldDt,ctx.game,npcs,ctx);contacts();updateBoard(stations);updateBoard.tickMedia?.(playerPos.x,playerPos.z,!ctx.game.driving&&ctx.uiMode()==='play'&&!document.hidden)
+   shopTick(dt,wk);radioTick();story.tick(dt);crowd.tick(worldDt,ctx.game.driving?ctx.game.car:wk,combatTick,ctx.uiMode()==='play'&&!document.hidden);ctx.traffic?.patrol.tick(worldDt,ctx.game,npcs,ctx);contacts();updateBoard(stations);updateBoard.tickMedia?.(playerPos.x,playerPos.z,(wk.air||0)<5.1&&!ctx.game.driving&&ctx.uiMode()==='play'&&!document.hidden)
    // Soft corpse collision: walk around a body on its own floor, no permanent
    // world blocks (which would also block the other floor).
    if(!ctx.game.driving&&!wk.air)for(const n of npcs.values()){

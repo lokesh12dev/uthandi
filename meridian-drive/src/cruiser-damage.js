@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {play} from './sfx.js?v=en18'
+import {play} from './sfx.js?v=en19'
 
 // Two local hulls keep shots above the bonnet and beside the cabin clear.
 const boxes=[

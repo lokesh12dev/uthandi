@@ -1,8 +1,8 @@
 import {installRestore} from './restore-people.js'
 import {sandals} from './throws.js'
-import {loadout} from './props.js?v=en18'
+import {loadout} from './props.js?v=en19'
 import {voiceFor, recorded, playRecorded, stopRecorded} from './voices.js'
-import {play as sfx} from './sfx.js?v=en18'
+import {play as sfx} from './sfx.js?v=en19'
 import {guidance} from './guidance.js'
 import * as T from 'three'
 

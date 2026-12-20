@@ -1,4 +1,4 @@
-import {printJersey} from './jersey.js?v=en18'
+import {printJersey} from './jersey.js?v=en19'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle,drift,smooth} from './atlas.js'
@@ -22,7 +22,7 @@ async function decodeActor(url){
 }
 let moves
 async function streetClips(hips){
- moves??=fetch(new URL('../assets/people/metro/action.json?v=en18',import.meta.url)).then(r=>r.json())
+ moves??=fetch(new URL('../assets/people/metro/action.json?v=en19',import.meta.url)).then(r=>r.json())
  return (await moves).map(({name,times,hips:offsets,rotations})=>{
    const tracks=Object.entries(rotations).map(([key,values])=>new T.QuaternionKeyframeTrack(key+'.quaternion',times,values))
    const base=hips.position.toArray()

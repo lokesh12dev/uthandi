@@ -1,8 +1,8 @@
-import {stormKit} from './storm.js?v=en18'
-import {ribbon} from './powers-fx.js?v=en18'
+import {stormKit} from './storm.js?v=en19'
+import {ribbon} from './powers-fx.js?v=en19'
 import * as T from 'three'
 import {clamp,sin,cos,PI,drift} from './atlas.js'
-import {play as sfx,flightSound} from './sfx.js?v=en18'
+import {play as sfx,flightSound} from './sfx.js?v=en19'
 
 const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const lerp=(a,b,f)=>a+(b-a)*f
@@ -253,7 +253,7 @@ export function createPowers(scene,W,ctx,people){
   const wantPitch=clamp(state.speed/24,0,1)*(walk.armed?.42:1.56)
   state.pitch=drift(state.pitch,wantPitch,6,dt)
 
-  state.bank=drift(state.bank,clamp(Number(game.keys.has('KeyD'))-Number(game.keys.has('KeyA')),-1,1)*.35*clamp(state.speed/16),5,dt)
+  state.bank=drift(state.bank,clamp(walk.side||(Number(game.keys.has('KeyD'))-Number(game.keys.has('KeyA'))),-1,1)*.35*clamp(state.speed/16),5,dt)
  }
 
  // Pooled scratch vectors & quaternions for zero-GC per-frame posing.

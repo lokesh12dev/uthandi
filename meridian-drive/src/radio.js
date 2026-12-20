@@ -163,7 +163,7 @@ export function clubRadio(g,ctx,box,plane,darkMetal){
  return ()=>{
    const {x,z}=ctx.game.walk,active=ctx.uiMode()==='play',live=(active||phone.open)&&!document.hidden
    launch.hidden=!active||ctx.game.frozen
-   const here=!ctx.game.driving&&x>=26&&x<=54&&z>=-288&&z<=-272
+   const here=!ctx.game.driving&&(ctx.game.walk.air||0)<6.8&&x>=26&&x<=54&&z>=-288&&z<=-272
    const show=live&&here&&x<38
    if(show!==shown){shown=show;if(show){if(video.src)video.play().catch(()=>{});else screen()}else video.pause()}
    if(here!==inside||live!==running){
