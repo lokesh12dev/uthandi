@@ -92,17 +92,17 @@
 
   <section class="grid" id="get">
    <article class="card">
-    <span class="tag mint">Any Android Phone (8.0 – 16)</span>
-    <h2>Universal Android App (v1.2)</h2>
-    <p class="sub">Signed universal APK (444 KB). Works on Samsung, OnePlus, Oppo, Realme, Vivo, Xiaomi, Pixel &amp; more — always stays on the latest Ultra build.</p>
-    <a class="btn primary" id="downloadApk" href="forge.apk" download="Forge-Uthandi-v1.2.apk">Download Android APK · v1.2</a>
-    <button class="btn ghost" id="getAndroid">Install directly from Chrome</button>
+    <span class="tag mint">Any Android Phone (8.0 – 16) · Complete Offline Game</span>
+    <h2>Complete Game APK (v3 · 207 MB)</h2>
+    <p class="sub">The complete 3D game in one signed APK — Ultra HDR Engine, GTA 6 intro, all world assets, characters, superpowers &amp; sound bundled inside. Runs completely offline on any Android phone.</p>
+    <a class="btn primary" id="downloadApk" href="https://github.com/lokesh12dev/uthandi/releases/download/forge-v3/Forge-Uthandi-full.apk" download="Forge-Uthandi-full.apk">Download Complete Game APK · 207 MB</a>
+    <button class="btn ghost" id="getAndroid">Install from Chrome instead</button>
     <ol>
-     <li>Tap <b>Download Android APK</b> (downloads in 1 second).</li>
-     <li>Open <b>Forge-Uthandi-v1.2.apk</b> and allow installs from your browser once if asked.</li>
-     <li>Tap <b>Install</b>, then launch <b>Forge</b> full screen in landscape.</li>
+     <li>Tap <b>Download Complete Game APK</b> (207 MB complete game package).</li>
+     <li>Open <b>Forge-Uthandi-full.apk</b> and allow installs from this source once if asked.</li>
+     <li>Tap <b>Install</b>, then launch <b>Forge</b> — plays full screen completely offline.</li>
     </ol>
-    <p class="small">Upgrading from an older test APK? Uninstall the old Forge app first, then install v1.2 cleanly.</p>
+    <p class="small">Upgrading from an older Forge APK? Uninstall the old Forge app first, then install v3 cleanly.</p>
    </article>
 
    <article class="card">
@@ -194,10 +194,10 @@
   openMenu();return true
  }
  const getDesktop=document.getElementById('getDesktop')
- if(android)getApp.textContent='Download Android APK (v1.2) ▸'
+ if(android)getApp.textContent='Download Complete Game APK (207 MB) ▸'
  else if(ios)getApp.textContent='Install on iPhone / iPad ▸'
- else getApp.textContent='Play Ultra Game Now ▸'
- getApp.onclick=()=>{if(android)apk.click();else if(ios)install();else location.href='./'}
+ else getApp.textContent='Download Complete APK (207 MB) ▸'
+ getApp.onclick=()=>{if(ios)install();else apk.click()}
  getAndroid.onclick=install
  getIos.onclick=openIos
  if(getDesktop)getDesktop.onclick=install
