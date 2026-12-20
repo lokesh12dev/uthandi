@@ -92,4 +92,4 @@ kbd{font:600 .72rem/1.05 'Segoe UI';display:inline-block;padding:.28rem .46rem;b
 #edition{font-size:max(.6rem,11px)}
 .load strong{font-size:min(7.9rem,17vw)}
 .load span{text-align:center;padding:0 16px}
-.load{background:linear-gradient(#06151ac7,#04121ad9),url('meridian.jpg') center 45%/cover,#071621}
+.load{background:linear-gradient(#06151ac7,#04121ad9),url('assets/stream/cover.webp') center 45%/cover,#071621}

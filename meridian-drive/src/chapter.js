@@ -1,8 +1,8 @@
 import {installRestore} from './restore-people.js'
 import {sandals} from './throws.js'
-import {loadout} from './props.js?v=en21'
+import {loadout} from './props.js?v=forge4'
 import {voiceFor, recorded, playRecorded, stopRecorded} from './voices.js'
-import {play as sfx} from './sfx.js?v=en21'
+import {play as sfx} from './sfx.js?v=forge4'
 import {guidance} from './guidance.js'
 import * as T from 'three'
 
@@ -236,7 +236,7 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    w.strikeId=(w.strikeId||0)+1
    released=false
    actionTime=w.actionDuration=gun?(GUN_RATE[tool]??.17):kick?.66:tool===2?.62:.49
-   flashTime=gun?.085:0
+   flashTime=gun?.053:0
    if(gun){
      sfx(['rifle','smg','carbine','shotgun'][tool-6]||'pistol',{force:true})
      kit.spawnShell(tool)
@@ -244,6 +244,9 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    }else {sfx('swing');pending={kick,delay:actionTime*.41}}
  }
  // --- Ballistics: one reticle ray, one muzzle-to-impact tracer -------------
+ const optic=make('div','aimOptic')
+ optic.hidden=true
+ optic.innerHTML='<svg viewBox="0 0 200 200" fill="none" aria-hidden="true"><circle cx="100" cy="100" r="79" stroke="#0b111a" stroke-width="4" opacity=".48"/><circle cx="100" cy="100" r="78" stroke="#effaff" opacity=".65"/><path d="M22 100h34m88 0h34M100 142v36M100 22v13M64 96v8m72-8v8m-40 12h8m-10 10h12" stroke="#fff" stroke-width="1.4"/><path d="M92 101l8-7 8 7" stroke="#80ffe1" stroke-width="2.5"/></svg>'
  const GUN_RATE={1:.17,6:.115,7:.085,8:.105,9:.55}
  const GUN_SPREAD={1:.006,6:.014,7:.010,8:.008,9:.052}
  const GUN_KICK={1:.011,6:.016,7:.007,8:.009,9:.028}
@@ -304,7 +307,7 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    _shOrig.copy(cam.position);cam.getWorldDirection(_shBase)
    kit.muzzleWorld(_shMuz)
    const pellets=tool===9?7:1
-   const spread=(GUN_SPREAD[tool]??.008)*(1+(w.bloom||0)*1.8)
+   const spread=(GUN_SPREAD[tool]??.008)*(1+(w.bloom||0)*1.8)*(w.ads&&tool!==9?.46:1)
    const hits=new Map()
    for(let i=0;i<pellets;i++){
      _shDir.copy(_shBase)
@@ -541,6 +544,8 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
      pending=null
    }
    aim.hidden=!active||game.frozen||(!w.armed&&hitTime<=0)
+   optic.hidden=aim.hidden||!w.ads||!ranged(tool)||game.driving
+   aim.classList.toggle('scoped',!optic.hidden)
    aim.classList.toggle('hit',hitTime>0)
    const bloomScale=(.78+(w.bloom||0)*1.5)*(w.ads?.6:1)
    if(Math.abs(bloomScale-(lastBloom||0))>.01){
@@ -569,7 +574,7 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
      if(ranged(tool)){
        // Keep barrel parallel to aim line, seated tightly in the right palm
        equipment.position.y-=.015
-       equipment.rotateX(-.02+(.08*recoil))
+       equipment.rotateX(-.01+.045*recoil)
      }else if(tool===2||tool===3)equipment.rotateX(-.38-1.78*swing)
    }else{
      if(ads){

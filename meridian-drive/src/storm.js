@@ -1,63 +1,58 @@
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
-import {ribbon} from './powers-fx.js?v=en21'
-import {play} from './sfx.js?v=en21'
+import {ribbon} from './powers-fx.js?v=forge4'
+import {play} from './sfx.js?v=forge4'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const {sin,cos,PI}=Math
 
 function forge(scene){
- const steel=new T.MeshStandardMaterial({color:0x8aa2ba,metalness:.90,roughness:.20})
+ const steel=new T.MeshStandardMaterial({color:0xe5e4df,metalness:.74,roughness:.29})
  const dark=new T.MeshStandardMaterial({color:0x132334,metalness:.76,roughness:.30})
- const brass=new T.MeshStandardMaterial({color:0xf0ba58,metalness:.86,roughness:.22})
+
  const leather=new T.MeshStandardMaterial({color:0x4b261a,roughness:.85,metalness:.05})
  const ion=new T.MeshBasicMaterial({color:0x80f4ff,toneMapped:false})
- const hammer=new T.Group(),guard=new T.Group()
+ const hammer=new T.Group()
  function part(parent,geo,mat,x,y,z){
    const o=new T.Mesh(geo,mat);o.position.set(x,y,z);parent.add(o);return o
  }
- // Forged one-handed Mjolnir-inspired battle hammer with glowing ion rune bands
- function shaft(r,h,y,mat){return part(hammer,new T.CylinderGeometry(r,r,h,14),mat,0,y,0)}
- shaft(.0185,.40,.06,leather)
- for(let j=0;j<10;j++)shaft(.0205,.007,-.095+j*.025,j%3?dark:brass).rotation.z=.14
- shaft(.029,.032,-.135,brass)
- shaft(.022,.020,-.158,ion)
- shaft(.034,.044,.225,steel)
- shaft(.039,.016,.252,brass)
- function barrel(x,r,w,m){
-   const b=part(hammer,new T.CylinderGeometry(r,r,w,8),m,x,.335,0)
-   b.rotation.set(PI/8,0,PI/2);return b
+ // A forged head with clipped corners, recessed seams and a leather loop.
+ function shaft(r,h,y,mat){return part(hammer,new T.CylinderGeometry(r,r,h,20),mat,0,y,0)}
+ shaft(.021,.396,.045,leather)
+ for(let j=0;j<7;j++)shaft(.022,.007,-.116+j*.051,steel).rotation.z=.11
+ shaft(.032,.05,-.15,steel)
+ shaft(.036,.018,-.174,dark)
+ shaft(.039,.036,.211,steel)
+ const strap=new T.CatmullRomCurve3([V(0,-.165,0),V(.054,-.227,.01),V(.063,-.339,.018),V(.009,-.397,.017),V(-.025,-.312,.005),V(0,-.165,0)])
+ part(hammer,new T.TubeGeometry(strap,28,.008,6),leather,0,0,0)
+ function billet(x,w,h,mat,bevel){
+   const face=new T.Shape()
+   const r=h*.79,c=.024
+   const points=[[-r+c,-h],[r-c,-h],[r,-h+c],[r,h-c],[r-c,h],[-r+c,h],[-r,h-c],[-r,-h+c]]
+   points.forEach(([a,b],i)=>i?face.lineTo(a,b):face.moveTo(a,b))
+   face.closePath()
+   const g=new T.ExtrudeGeometry(face,{depth:w,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelSegments:2})
+   g.translate(0,0,-w/2);g.rotateY(PI/2)
+   part(hammer,g,mat,x,.335,0)
  }
- barrel(0,.094,.16,dark)
+ billet(0,.24,.105,steel,.007)
  for(const side of [-1,1]){
-   for(const [x,r,w,m] of [
-     [.076,.097,.012,brass],
-     [.091,.098,.014,ion],
-     [.118,.104,.044,steel],
-     [.144,.088,.014,brass],
-     [.155,.076,.014,dark],
-     [.164,.054,.008,ion]
-   ])barrel(side*x,r,w,m)
-   const gem=part(hammer,new T.OctahedronGeometry(.056),ion,0,.335,side*.086)
-   gem.scale.z=.32
-   part(hammer,new T.TorusGeometry(.061,.008,6,8),brass,0,.335,side*.092)
- }
- // Sleek forearm-mounted Dynamo Guard (0.30m radius, luminous turbine hub + 8 radial fins)
- const disc=part(guard,new T.CylinderGeometry(.28,.305,.034,12),dark,0,0,0)
- disc.rotation.x=PI/2
- for(const s of [-1,1]){
-   for(const [r,w,m] of [[.296,.015,brass],[.252,.009,ion],[.118,.016,steel]]){
-     part(guard,new T.TorusGeometry(r,w,8,16),m,0,0,s*.018)
+   billet(.133*side,.012,.105,dark,.002)
+   billet(.162*side,.035,.104,steel,.009)
+   for(let i=-3;i<=3;i++){
+     const mark=part(hammer,new T.BoxGeometry(.014,.025,.002),dark,side*.157,.335+i*.024,side*.091)
+     mark.rotation.z=i%2?.56:-.56
    }
-   for(let i=0;i<8;i++){
-     const a=i*PI/4
-     const fin=part(guard,new T.BoxGeometry(.105,.036,.012),steel,.182*cos(a),.182*sin(a),s*.023)
-     fin.rotation.z=a+.35
+   const path=[[-.113,.055],[-.052,.055],[-.034,.031],[.034,.031],[.052,.055],[.113,.055]]
+   for(let i=1;i<path.length;i++){
+     const [x,y]=path[i-1],[a,b]=path[i]
+     const seam=part(hammer,new T.BoxGeometry(Math.hypot(a-x,b-y),.005,.002),dark,(a+x)/2,.335+(b+y)/2,side*.090)
+     seam.rotation.z=Math.atan2(b-y,a-x)
    }
-   part(guard,new T.OctahedronGeometry(.094),ion,0,0,s*.022).scale.z=.45
+   part(hammer,new T.BoxGeometry(.063,.0025,.002),ion,0,.366,side*.091)
  }
- // Batch static meshes by material (5 draw calls per item)
- for(const group of [hammer,guard]){
+ // Batch the four finishes once, leaving no secondary arm prop.
+ for(const group of [hammer]){
    const batches=new Map()
    for(const p of group.children){
      p.updateMatrix()
@@ -72,9 +67,9 @@ function forge(scene){
      for(const g of parts)g.dispose()
    }
  }
- hammer.name='Storm hammer';guard.name='Dynamo guard'
- hammer.visible=guard.visible=false;scene.add(hammer,guard)
- return {hammer,guard,ion}
+ hammer.name='Storm hammer'
+ hammer.visible=false;scene.add(hammer)
+ return {hammer,ion}
 }
 
 // Single dynamic buffer holds camera-facing forked lightning bolts with white-hot core + electric blue/gold glow.
@@ -145,7 +140,7 @@ function lightning(scene){
 }
 
 export function stormKit(scene,W,ctx,player,burst,ring){
- const {hammer,guard,ion}=forge(scene),arcs=lightning(scene),trail=ribbon(scene,0x8cf4ff,.092,.26)
+ const {hammer,ion}=forge(scene),arcs=lightning(scene),trail=ribbon(scene,0x8cf4ff,.092,.26)
  const w=ctx.game.walk,cam=ctx.camera
  const hand=V(),handMid=V(),center=V(),head=V(),target=V(),launch=V(),forward=V(),right=V()
  const chestV=V(),wristR=V(),wristL=V(),elbowL=V(),poleR=V(),poleL=V(),skyV=V(),sparkV=V()
@@ -154,14 +149,14 @@ export function stormKit(scene,W,ctx,player,burst,ring){
 
  function clear(){
    phase='ready';elapsed=charge=flash=hits=powered=0
-   hammer.visible=guard.visible=false;arcs.clear();struck.clear();zappedUnits.clear();trail(head,cam,0,0)
+   hammer.visible=false;arcs.clear();struck.clear();zappedUnits.clear();trail(head,cam,0,0)
  }
  function block(){
    charge=Math.min(3,charge+1);flash=.24
    play('parry')
-   burst(guard.position,10,0x78f0ff,5)
-   ring?.(guard.position,1.3,0x78f0ff,.30)
-   arcs.forked(guard.position,head,.9)
+   burst(head,10,0x78f0ff,5)
+   ring?.(head,1.3,0x78f0ff,.30)
+   arcs.forked(hand,head,.9)
  }
  function cast(){
    if(phase!=='ready'||(ctx.combat.bout&&!ctx.combat.bout.result))return
@@ -175,6 +170,7 @@ export function stormKit(scene,W,ctx,player,burst,ring){
    const reach=phase==='orbit'?Math.max(0,1-elapsed*2.6):phase==='return'?.65:0
    wristR.copy(chestV).addScaledVector(r,.34).addScaledVector(f,.26-.36*wind+.38*reach)
    wristR.y+=-.14+.46*wind+.22*reach
+   if(blocking&&phase==='ready')wristR.addScaledVector(r,-.18).addScaledVector(f,.25).y+=.26
    poleR.copy(r).setY(-.75)
    p.aimTwoBone('UpperArm.R','LowerArm.R','Wrist.R',wristR,poleR)
 
@@ -240,7 +236,7 @@ export function stormKit(scene,W,ctx,player,burst,ring){
  }
  function update(dt,blocking){
    elapsed+=dt;flash=Math.max(0,flash-dt)
-   guard.visible=hammer.visible=true
+   hammer.visible=true
    forward.set(-sin(w.yaw),0,-cos(w.yaw))
    right.set(cos(w.yaw),0,-sin(w.yaw))
 
@@ -248,22 +244,11 @@ export function stormKit(scene,W,ctx,player,burst,ring){
    player.boneWorld('Middle1.R',handMid)
    hand.lerp(handMid,.65)
 
-   player.boneWorld('LowerArm.L',elbowL)
-   player.boneWorld('Wrist.L',wristL)
-   guard.position.lerpVectors(elbowL,wristL,.68)
-   if(blocking){
-     guard.position.addScaledVector(forward,.16).addScaledVector(right,.04)
-     guard.rotation.set(0,w.yaw+PI,.08,'YXZ')
-   }else{
-     guard.position.addScaledVector(right,-.11).addScaledVector(forward,.03)
-     guard.rotation.set(0,w.yaw+PI+1.22,.18,'YXZ')
-   }
-
    ion.color.setHex(flash>0?0xffffff:charge||powered?0xffd266:0x78f4ff)
 
    if(phase==='ready'||phase==='windup'){
      hammer.position.copy(hand)
-     hammer.rotation.set(phase==='windup'?sin(elapsed*PI/.18)*1.15:-.18,w.yaw,-.12,'YXZ')
+     hammer.rotation.set(phase==='windup'?sin(elapsed*PI/.18)*1.15:-.18,w.yaw,blocking?.82:-.12,'YXZ')
      if(phase==='windup'&&elapsed>=.18){
        launch.copy(hand);center.copy(player.group.position);center.y+=1.26
        phase='orbit';elapsed=sweep=0;pulse=.06
@@ -320,5 +305,5 @@ export function stormKit(scene,W,ctx,player,burst,ring){
  function skyStrike(pt,scale=1.55){skyV.set(pt.x+(Math.random()-.5)*1.4,pt.y+15,pt.z+(Math.random()-.5)*1.4);arcs.forked(skyV,pt,scale)}
  function zap(from,to,scale=1.0){arcs.forked(from,to,scale)}
  function tickArcs(dt){arcs.tick(dt,cam)}
- return {pose,update,cast,block,clear,skyStrike,zap,tickArcs,guard,hammer,get phase(){return phase},get hits(){return hits},get charge(){return charge}}
+ return {pose,update,cast,block,clear,skyStrike,zap,tickArcs,hammer,get phase(){return phase},get hits(){return hits},get charge(){return charge}}
 }

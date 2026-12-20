@@ -1,7 +1,7 @@
 import {mouseLook} from './mouse.js'
-import {skies} from './climate.js?v=en21'
+import {skies} from './climate.js?v=forge4'
 import {depots,spot,clamp,PI} from './atlas.js'
-import {createRadar} from './radar.js?v=en21'
+import {createRadar} from './radar.js?v=forge4'
 const icons={
  play:'M4 12h15m-6-6 6 6-6 6',
  pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
@@ -70,13 +70,18 @@ export function hud(api){
   }else if(p==='settings'){
    const phone=matchMedia('(pointer:coarse)').matches
    const bar=(k,title,lo,hi)=>'<label><span>'+title+'</span><output>'+Math.round(s[k]*100)+'%</output><input aria-label="'+title+'" type="range" data-id="'+k+'" min="'+lo+'" max="'+hi+'" value="'+Math.round(s[k]*100)+'"></label>'
-   const qualityNotes=[
-     'Performance mode: direct render, lightest GPU load for older devices.',
-     'Balanced HDR: crisp shadows, cinematic color grading and smooth 60 FPS.',
-     'High Fidelity: MSAA, contact SSAO, volumetric haze and live reflections.',
-     'ULTRA MAX: full Retina 2.0× resolution, 2K soft shadows, CAS sharpening, HDR bloom, 14-tap SSAO, volumetric sky & wet-road reflections.'
+   const qualityNotes=phone?[
+     'Adaptive resolution. Recommended for smoother movement.',
+     'A sharper image with automatic resolution scaling.',
+     'Higher resolution for phones with extra graphics capacity.',
+     'Live shadows, bloom and atmospheric lighting. Uses more battery.'
+   ]:[
+     'Direct rendering for lower graphics load.',
+     'Balanced resolution and reflections.',
+     'Contact shading, atmospheric haze and live reflections.',
+     'Higher resolution, soft shadows and HDR bloom.'
    ]
-   panel.innerHTML=heading('FORGE','Settings')+'<div class="quality" role="group" aria-label="Graphics quality">'+['Low','Medium','High','Ultra'].map((t,i)=>'<button class="'+(s.quality===i?'active':'')+'" data-act="q'+i+'" aria-pressed="'+(s.quality===i)+'">'+t+(i===3?'<small>MAX</small>':'')+'</button>').join('')+'</div><p class="qualityNote">'+qualityNotes[s.quality]+'</p>'+
+   panel.innerHTML=heading('FORGE','Settings')+'<div class="quality" role="group" aria-label="Graphics quality">'+['Smooth','Balanced','High','Ultra'].map((t,i)=>'<button class="'+(s.quality===i?'active':'')+'" data-act="q'+i+'" aria-pressed="'+(s.quality===i)+'">'+t+(i===3?'<small>MAX</small>':'')+'</button>').join('')+'</div><p class="qualityNote">'+qualityNotes[s.quality]+'</p>'+
     bar('ev','Brightness',60,165)+bar('sensitivity','Mouse sensitivity',15,190)+(phone?'':bar('blur','Blur',0,100))+bar('volume','Volume',0,100)+
     row('speech','Spoken dialogue','sliders',s.speech?'On':'Off')+row('guidance','Direction arrow','pin',s.guidance?'On':'Off')+row('stats','Show FPS','sliders',s.showFps?'Yes':'No')+row('screen','Fullscreen','play',key('F11'))+row('customHud','Edit touch layout','sliders')+(document.documentElement.classList.contains('touch-play')&&matchMedia('(any-pointer:fine)').matches?row('layout','Switch to desktop','foot'):'')+row('keys','Controls','auto')+row('credits','Credits','pin','M. Lokesh')
    for(const o of panel.querySelectorAll('input'))o.oninput=()=>{
@@ -165,7 +170,7 @@ export function hud(api){
   if(['profile','climate','map','settings','keys','credits'].includes(id))open(id)
   if(/^w\d$/.test(id)){s.weather=+id[1];save();open('climate');api.refresh()}
   if(/^d\d$/.test(id)){if(g.jump(+id[1])!==false)resume()}
-  if(/^q\d$/.test(id)){s.quality=+id[1];save();resize();open('settings');api.refresh();const names=['LOW · Performance','MEDIUM · Balanced HDR','HIGH · Full Reflections','ULTRA MAX · 2K Shadows · HDR Bloom · CAS Sharpening'];notice(names[s.quality]||'Graphics updated')}
+  if(/^q\d$/.test(id)){s.quality=+id[1];save();resize();open('settings');api.refresh();notice(['Smooth','Balanced','High','Ultra'][s.quality])}
   if(id==='screen'){
     if(isHost)window.chrome.webview.postMessage('fullscreen-toggle')
     else if(document.fullscreenEnabled){
@@ -243,7 +248,7 @@ export function hud(api){
  app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){if(b.tagName==='A'&&b.dataset.act==='credits')e.preventDefault();command(b.dataset.act)}})
  window.addEventListener('keydown',e=>{
    if(e.altKey||(e.ctrlKey&&!g.walk.flying)||e.metaKey||e.repeat||api.gym.powers.wheelVisible)return
-   const k=e.code
+   const k=e.code,drive=g.driving
    if(document.getElementById('layoutEditor'))return
    if(api.touring){if(k==='Escape')command('endTour');return}
    if(k==='Escape'){if(mode==='play')pause();else if(page!=='root')command('back');else if(mode==='pause'&&performance.now()-releasedAt>195)resume();return}
@@ -253,7 +258,7 @@ export function hud(api){
      return
    }
    if(k==='KeyM'){pause('map');return}
-   if(k==='KeyH'){hide=!hide;document.body.classList.toggle('cleanFrame',hide);info.hidden=hide;note.classList.remove('up');return}
+   if(k==='KeyH'||(k==='KeyC'&&e.shiftKey&&!drive&&!g.walk.flying)){hide=!hide;document.body.classList.toggle('cleanFrame',hide);info.hidden=hide;note.classList.remove('up');return}
    if(k==='KeyP'){pause('climate');return}
    if(k==='Space'||k.startsWith('Arrow'))e.preventDefault()
    if(k==='KeyF'||k==='KeyC')mouse.reset()

@@ -3,211 +3,96 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Download Forge · The Last Set · Uthandi</title>
-<meta name="description" content="Install Forge on Android or iPhone and play the full 3D game full screen. Free, no store, no account.">
-<meta name="theme-color" content="#08141d">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Forge">
+<meta name="theme-color" content="#101217">
+<title>Forge Uthandi — The Last Set | Android download</title>
+<meta name="description" content="Download the complete offline Android game. Train at Body Mechanics, take the wheel or fly over Chennai’s East Coast Road.">
+<link rel="icon" href="/icons/favicon-32.png">
+<link rel="preload" as="image" href="/assets/stream/coast.webp">
+<link rel="preload" as="font" type="font/ttf" crossorigin href="/assets/fonts/barlow2.ttf">
 <style>
- :root{color-scheme:dark;--ink:#e9f7f2;--dim:#a9beb8;--mint:#aaf9da;--gold:#f5cf5b;--line:#ffffff1f;--card:#08171ee8}
- *{box-sizing:border-box}
- html{background:#050e13}
- body{margin:0;min-height:100dvh;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#050e13;overflow-x:hidden}
- body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,#03101733,#04101796 30%,#050e13 92%),url("assets/stream/gta6-intro.webp") 54% 18%/cover no-repeat;opacity:.9}
- body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 80% at 50% 0,#8cf5d21a,transparent 60%)}
- a{color:var(--mint)}
- .wrap{width:min(1020px,100%);margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 22px max(34px,env(safe-area-inset-bottom))}
- header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 0 26px}
- .brand{display:flex;align-items:center;gap:11px;font:800 12px/1 system-ui;letter-spacing:.3em;text-transform:uppercase;color:#d8fff0}
- .brand img{width:34px;height:34px;border-radius:9px;box-shadow:0 4px 18px #0008}
- .brand i{display:block;width:22px;height:2px;background:var(--mint)}
- header nav{display:flex;gap:16px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
- header nav a{color:#cfe7df;text-decoration:none}
- .hero{padding:clamp(16px,5vh,58px) 0 26px;max-width:730px}
- .eyebrow{font:800 11px/1 system-ui;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin:0 0 16px}
- h1{margin:0;font:900 clamp(44px,11vw,96px)/.93 "Arial Black",system-ui;letter-spacing:-.02em;text-transform:uppercase}
- h1 span{display:block;color:var(--mint);font-size:.38em;letter-spacing:.12em;margin-top:.55em;font-weight:800}
- .lede{margin:20px 0 0;max-width:560px;color:#d2e4de;font-size:clamp(14px,2.5vw,18px);line-height:1.55}
- .actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 18px;align-items:center}
- .btn{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 26px;border-radius:7px;font:800 14px/1 system-ui;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:transform .12s ease,filter .12s ease}
- .btn:active{transform:scale(.97)}
- .btn.primary{background:var(--mint);color:#04201f;box-shadow:0 12px 34px #41e3b52e;clip-path:polygon(0 0,100% 0,97% 100%,0 100%)}
- .btn.ghost{background:#ffffff0d;color:#e6f7f1;border:1px solid #ffffff2e;backdrop-filter:blur(5px)}
- .btn[hidden]{display:none}
- .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
- .chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#ffffff08;color:#cfe2dc;border-radius:100px;padding:7px 12px;font:700 11px/1 system-ui;letter-spacing:.08em;text-transform:uppercase}
- .chip b{color:var(--mint);font-weight:800}
- .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:34px 0 0}
- .card{border:1px solid var(--line);background:var(--card);backdrop-filter:blur(9px);border-radius:14px;padding:20px 19px}
- .card h2{margin:0 0 4px;font:800 20px/1.2 system-ui}
- .card .sub{margin:0 0 15px;color:var(--dim);font-size:13px}
- .card ol{margin:0 0 4px;padding-left:19px;color:#d6e6e1;font-size:14px;line-height:1.7}
- .card ol b{color:var(--mint)}
- .card .small{color:#8fa8a1;font-size:12px;margin:9px 0 0}
- .card .btn{width:100%;min-height:46px;font-size:12px;margin:0 0 12px}
- .tag{display:inline-block;font:800 10px/1 system-ui;letter-spacing:.16em;text-transform:uppercase;color:#06131a;background:var(--gold);border-radius:3px;padding:5px 7px;margin-bottom:10px}
- .tag.mint{background:var(--mint)}
- .wide{grid-column:1/-1}
- .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 0}
- .fact{border-left:2px solid #aaf9da55;padding:2px 0 2px 12px}
- .fact b{display:block;font:800 19px/1.2 system-ui;color:#eafff8}
- .fact span{color:var(--dim);font-size:12px}
- footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:#89a29b;font-size:12px}
- footer a{color:#bfe6da;text-decoration:none}
- .sheet{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:6vw;background:#02090dcc;backdrop-filter:blur(7px)}
- .sheet[hidden]{display:none}
- .sheet .inner{position:relative;width:min(420px,100%);border:1px solid #9ff0d24d;border-radius:16px;padding:24px 22px 18px;background:linear-gradient(165deg,#0d2229f7,#061219fa);box-shadow:0 30px 80px #000b}
- .sheet h2{margin:0 0 8px;font-size:22px}
- .sheet ol{padding-left:20px;line-height:1.7;color:#d6e6e1}
- .sheet .x{position:absolute;right:9px;top:7px;width:36px;height:36px;border:0;border-radius:50%;background:#ffffff10;color:#dff;font:400 24px/1 system-ui;cursor:pointer}
- @media (max-width:640px){.grid{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.wide{grid-column:auto}h1{font-size:clamp(42px,14vw,64px)}header nav{display:none}.actions .btn{flex:1 1 100%}}
+@font-face{font-family:Forge;src:url(/assets/fonts/barlow2.ttf);font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#0a0d12;color:#fffaf0;font:16px/1.45 system-ui,-apple-system,sans-serif}
+a{color:inherit;text-decoration:none}a:focus-visible,summary:focus-visible{outline:3px solid #88efea;outline-offset:6px}
+main{min-height:100svh;isolation:isolate;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:max(26px,env(safe-area-inset-top)) max(6vw,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom))}
+main:before,main:after{content:"";position:absolute;inset:0;z-index:-2}
+main:before{background:url(/assets/stream/coast.webp) 62% 61%/cover no-repeat;animation:arrive 1.8s cubic-bezier(.16,.76,.25,1)}
+main:after{z-index:-1;background:linear-gradient(90deg,#080a11ea,#0c101ac7 24%,#10111a20 65%),linear-gradient(0deg,#0a0d12 0%,transparent 31%,transparent 74%,#07071375)}
+@keyframes arrive{from{transform:scale(1.055)}}
+header,footer,.brand,.info,.download,.actions,.links{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:16px}
+.brand{font:italic 900 32px/1 Forge,sans-serif;letter-spacing:.02em;gap:10px}
+.brand svg{width:34px;color:#ffbb67}
+.links{gap:25px;font-size:14px;font-weight:650}
+.links a:hover,summary:hover{color:#ffbd78}
+section{padding:6vh 0 7vh;max-width:610px}
+.stamp,footer,.meta{font:750 11px/1.35 system-ui;letter-spacing:.18em;text-transform:uppercase}
+.stamp{display:flex;align-items:center;gap:13px;color:#ffbd78}
+.stamp:before{content:'';width:34px;height:2px;background:currentColor}
+h1{font:normal 900 clamp(88px,min(12vw,18vh),186px)/.81 Forge,Impact,sans-serif;letter-spacing:-.022em;transform:skew(-8deg);width:fit-content;margin:25px 0 27px .055em;text-shadow:0 4px 30px #10121838}
+h1 span{display:block;color:#ffbe74;background:linear-gradient(98deg,#ffd587,#ff9971 53%,#ff7284);background-clip:text;-webkit-text-fill-color:transparent}
+p{font-size:clamp(16px,1.3vw,19px);max-width:395px;text-wrap:pretty;color:#efecea;margin:0 0 28px}
+.actions{gap:22px;flex-wrap:wrap}
+.download{border-radius:6px;gap:13px;padding:17px 25px;justify-content:center;background:linear-gradient(105deg,#ffd38d,#ffaa70);color:#211617;font-size:18px;font-weight:820;box-shadow:0 8px 26px #140a1140;transition:transform .2s}
+.download:hover{transform:translateY(-3px)}.download:active{transform:scale(.98)}.download svg{width:23px}
+.meta{letter-spacing:.08em;line-height:1.8;font-size:11px;color:#ecedee}
+footer{color:#e5e5e5;font-size:10px;letter-spacing:.14em}
+footer span{display:flex;align-items:center;gap:10px}
+footer span:before{content:'';height:8px;width:8px;border-radius:50%;background:#91ecbe}
+details{max-width:440px;margin-top:18px;color:#ddd;font-size:14px}
+summary{width:max-content;cursor:pointer;font-weight:600}
+details p{font-size:14px;margin:12px 0 0}details a{text-decoration:underline}
+@media(max-aspect-ratio:4/5){
+ main{padding:24px 6vw max(20px,env(safe-area-inset-bottom));min-height:100svh}
+ main:before{background-position:61% top;background-size:auto 56%}
+ main:after{background:linear-gradient(#0c0c1b88,transparent 18%,transparent 32%,#0a0d12 55%)}
+ .brand{font-size:25px;gap:6px}.brand svg{width:28px}.links{gap:16px;font-size:13px}
+ section{margin-top:max(210px,32svh);padding:0 0 30px;max-width:none}
+ .stamp{font-size:10px;text-shadow:0 1px 5px black}
+ h1{font-size:clamp(74px,21.5vw,126px);margin:15px 0 20px .06em}
+ p{font-size:15px;margin-bottom:20px}
+ .actions{gap:12px;justify-content:center}.download{width:100%;padding:16px 8px}
+ .meta br{display:none}.meta{text-align:center;letter-spacing:.05em}
+ details{margin:14px auto 0}summary{margin:auto}
+ footer{font-size:9px;letter-spacing:.09em}
+}
+@media(max-aspect-ratio:4/5) and (max-height:680px){
+ main{padding-block:16px}section{margin-top:30svh;padding-bottom:21px}
+ h1{font-size:18vw;margin-block:10px 14px}section>p{font-size:14px;margin-bottom:14px}
+ .download{padding-block:14px}.links{gap:12px;font-size:12px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ main{padding:14px 5vw}.brand{font-size:23px}.brand svg{width:25px}
+ section{padding:18px 0 12px}h1{font-size:19vmin;margin:10px 0 16px 4px}section>p,footer{display:none}
+ .download{padding:12px 18px;font-size:16px}.meta{font-size:10px}details{margin-top:12px}
+}
+@media(prefers-reduced-motion:reduce){main:before{animation:none}.download{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<main>
  <header>
-  <div class="brand"><img src="icons/icon-192.png" alt="" width="34" height="34">FORGE <i></i> UTHANDI</div>
-  <nav><a href="#get">Get the game</a><a href="./">Play now</a><a href="credits.html">Credits</a></nav>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 32" fill="currentColor"><path d="M9 1h31l-4 7H6zm-4 11h23l-4 7H2zm-3 11h11l-4 8H0z"/></svg>FORGE</div>
+  <nav class="links"><a href="/play.html">Play online</a><a href="https://github.com/lokesh12dev/uthandi/releases/latest">Release notes ↗</a></nav>
  </header>
-
- <main>
-  <section class="hero">
-   <p class="eyebrow">Ultra HDR Engine · v1.2 · Every Mobile &amp; Desktop</p>
-   <h1>The Last Set<span>Uthandi · East Coast Road</span></h1>
-   <p class="lede">Train at Body Mechanics, drive the BMW down ECR, unleash Flash speed, Shield boomerang, Storm Hammer and Fly over the coast — now with the 4-tier Ultra HDR graphics engine. Works on any Android phone, iPhone, iPad, Mac, Windows or Chromebook.</p>
-   <div class="actions">
-    <button class="btn primary" id="getApp">Download for Any Device ▸</button>
-    <a class="btn ghost" href="./" id="playNow">Play Now in Browser</a>
-   </div>
-   <div class="chips" id="chips">
-    <span class="chip" id="chipAndroid"><b>●</b> Any Android (8.0–16) · Universal APK</span>
-    <span class="chip" id="chipIos"><b>●</b> Any iPhone / iPad · Safari App</span>
-    <span class="chip" id="chipDesktop"><b>●</b> Windows / Mac · Instant Play</span>
-    <span class="chip"><b>●</b> Free · No Account</span>
-   </div>
-  </section>
-
-  <section class="grid" id="get">
-   <article class="card">
-    <span class="tag mint">Any Android Phone (8.0 – 16) · Complete Offline Game</span>
-    <h2>Complete Game APK (v3 · 207 MB)</h2>
-    <p class="sub">The complete 3D game in one signed APK — Ultra HDR Engine, GTA 6 intro, all world assets, characters, superpowers &amp; sound bundled inside. Runs completely offline on any Android phone.</p>
-    <a class="btn primary" id="downloadApk" href="https://github.com/lokesh12dev/uthandi/releases/download/forge-v3/Forge-Uthandi-full.apk" download="Forge-Uthandi-full.apk">Download Complete Game APK · 207 MB</a>
-    <button class="btn ghost" id="getAndroid">Install from Chrome instead</button>
-    <ol>
-     <li>Tap <b>Download Complete Game APK</b> (207 MB complete game package).</li>
-     <li>Open <b>Forge-Uthandi-full.apk</b> and allow installs from this source once if asked.</li>
-     <li>Tap <b>Install</b>, then launch <b>Forge</b> — plays full screen completely offline.</li>
-    </ol>
-    <p class="small">Upgrading from an older Forge APK? Uninstall the old Forge app first, then install v3 cleanly.</p>
-   </article>
-
-   <article class="card">
-    <span class="tag">iPhone &amp; iPad</span>
-    <h2>Add on iOS</h2>
-    <p class="sub">Safari. Apple installs web apps from the Share menu.</p>
-    <button class="btn ghost" id="getIos">Show me how</button>
-    <ol>
-     <li>Open this page in <b>Safari</b>.</li>
-     <li>Tap <b>Share</b>.</li>
-     <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>
-     <li>Open <b>Forge</b> from your home screen.</li>
-    </ol>
-    <p class="small">iOS does not let a website install itself, so this one step is done from Share. It is the same full game.</p>
-   </article>
-
-   <article class="card wide">
-    <span class="tag mint">Windows · Mac · Chromebook</span>
-    <h2>Play or Install on Desktop</h2>
-    <p class="sub">Full Ultra HDR 2.0× Retina graphics, 2K soft shadows, mouse + keyboard controls, zero downloads required.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px">
-     <a class="btn primary" style="width:auto;flex:1 1 220px;margin:0" href="./">Launch Ultra Game ▸</a>
-     <button class="btn ghost" id="getDesktop" style="width:auto;flex:1 1 220px;margin:0">Install Desktop App</button>
-    </div>
-    <p class="small">Runs directly in Chrome, Edge, Brave, Safari or Firefox with hardware WebGL 2 acceleration.</p>
-   </article>
-
-   <article class="card wide">
-    <span class="tag mint">Inside</span>
-    <h2>The whole world, not a demo</h2>
-    <p class="sub">The same build plays on phone and desktop. It streams the world as you move, so the full city stays available without a store download.</p>
-    <div class="facts">
-     <div class="fact"><b>15</b><span>working gym stations</span></div>
-     <div class="fact"><b>800</b><span>residents in the district</span></div>
-     <div class="fact"><b>12</b><span>powers on the selection wheel</span></div>
-    </div>
-   </article>
-
-   <article class="card wide">
-    <span class="tag">Before you start</span>
-    <h2>What it needs</h2>
-    <p class="sub">Forge is a real 3D game, so give it room to breathe.</p>
-    <ol>
-     <li>A recent <b>Chrome</b> on Android or <b>Safari</b> on iOS, with WebGL 2.</li>
-     <li>A <b>stable connection</b> the first time. The world streams in as you play.</li>
-     <li><b>Landscape</b> is the intended view. The phone launch rotates itself where the browser allows it.</li>
-     <li>Close other heavy tabs if the phone runs warm. Performance adapts its resolution to keep the frame rate up.</li>
-    </ol>
-   </article>
-  </section>
- </main>
-
- <footer>
-  <span>© M. Lokesh · Forge · The Last Set</span>
-  <span><a href="https://github.com/lokesh12dev/uthandi" target="_blank" rel="noopener">GitHub</a> · <a href="https://uthandi.vercel.app/" target="_blank" rel="noopener">uthandi.vercel.app</a> · <a href="credits.html">Credits &amp; licenses</a></span>
- </footer>
-</div>
-
-<div class="sheet" id="sheet" hidden>
- <div class="inner">
-  <button class="x" id="sheetClose" aria-label="Close">×</button>
-  <h2 id="sheetTitle">Install Forge</h2>
-  <p id="sheetText" style="color:#b9cfc8;margin:0 0 12px">Add the game to your home screen and it opens full screen, like an app.</p>
-  <ol id="sheetIos" hidden>
-   <li>Tap <b>Share</b> in Safari.</li>
-   <li>Choose <b>Add to Home Screen</b>.</li>
-   <li>Tap <b>Add</b>, then open <b>Forge</b>.</li>
-  </ol>
- </div>
-</div>
-
-<script>
-;(function(){
- const getApp=document.getElementById('getApp'),getAndroid=document.getElementById('getAndroid'),getIos=document.getElementById('getIos'),apk=document.getElementById('downloadApk')
- const sheet=document.getElementById('sheet'),sheetIos=document.getElementById('sheetIos'),sheetText=document.getElementById('sheetText'),sheetTitle=document.getElementById('sheetTitle')
- const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true
- const ua=navigator.userAgent
- const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
- const iosSafari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(ua)
- const android=/Android/.test(ua)
- let event=null
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();event=e})
- addEventListener('appinstalled',()=>{event=null;getApp.textContent='Installed ✓';getAndroid.textContent='Installed ✓'})
- const openIos=()=>{sheetIos.hidden=false;sheetText.textContent='Add the game to your home screen and it opens full screen, like an app.';sheetTitle.textContent='Install on iPhone';sheet.hidden=false}
- const openMenu=()=>{sheetIos.hidden=true;sheetText.textContent='Open your browser menu and choose Install app or Add to Home screen.';sheetTitle.textContent='Install Forge';sheet.hidden=false}
- async function install(){
-  if(event){event.prompt();const choice=await event.userChoice.catch(()=>({outcome:'dismissed'}));event=null;if(choice.outcome==='accepted'){getApp.textContent='Installed ✓';getAndroid.textContent='Installed ✓'}return true}
-  if(iosSafari){openIos();return true}
-  openMenu();return true
- }
- const getDesktop=document.getElementById('getDesktop')
- if(android)getApp.textContent='Download Complete Game APK (207 MB) ▸'
- else if(ios)getApp.textContent='Install on iPhone / iPad ▸'
- else getApp.textContent='Download Complete APK (207 MB) ▸'
- getApp.onclick=()=>{if(ios)install();else apk.click()}
- getAndroid.onclick=install
- getIos.onclick=openIos
- if(getDesktop)getDesktop.onclick=install
- document.getElementById('sheetClose').onclick=()=>{sheet.hidden=true}
- sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true})
- if(standalone){getApp.textContent='Open the game ▸';getApp.onclick=()=>{location.href='./'}}
- if(android)document.getElementById('chipIos').style.display='none'
- else if(ios)document.getElementById('chipAndroid').style.display='none'
- if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))
-})()
-</script>
+ <section>
+  <div class="stamp">Uthandi &nbsp; / &nbsp; Chennai</div>
+  <h1>THE LAST<span>SET</span></h1>
+  <p>Train at Body Mechanics, race down East Coast Road or take flight over Uthandi. Play offline on Android.</p>
+  <div class="actions">
+   <a class="download" id="downloadApk" href="https://github.com/lokesh12dev/uthandi/releases/latest/download/Forge-Uthandi.apk">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>
+    Download APK
+   </a>
+   <div class="meta">Version 2.0.0 · 203 MiB &nbsp; <br> Android 8.0+</div>
+  </div>
+  <details><summary>Installation and compatibility</summary>
+   <p>Open <strong>Forge-Uthandi.apk</strong> from Downloads and review the Android install prompt. To update, install over your existing copy. Keep enough free space for the installer and game.</p>
+   <p>Requires a recent Android System WebView and WebGL 2. Start with Smooth in Settings. Ultra adds shadows and atmospheric lighting on faster devices.</p>
+   <p>On iPhone, iPad or desktop, choose <a href="/play.html">Play online</a>. You can also <a href="https://github.com/lokesh12dev/uthandi/releases/latest/download/Forge-Uthandi.apk.sha256">download the SHA-256 checksum</a>.</p>
+  </details>
+ </section>
+ <footer><span>Offline edition</span><a href="/credits.html">Game credits ↗</a></footer>
+</main>
 </body>
 </html>

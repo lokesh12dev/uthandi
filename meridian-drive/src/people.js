@@ -1,4 +1,4 @@
-import {printJersey} from './jersey.js?v=en21'
+import {printJersey} from './jersey.js?v=forge4'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle,drift,smooth} from './atlas.js'
@@ -34,7 +34,7 @@ async function decodeActor(url){
 }
 let moves
 async function streetClips(hips){
- moves??=fetch(new URL('../assets/people/metro/action.json?v=en21',import.meta.url)).then(r=>r.json())
+ moves??=fetch(new URL('../assets/people/metro/action.json?v=forge4',import.meta.url)).then(r=>r.json())
  return (await moves).map(({name,times,hips:offsets,rotations})=>{
    const tracks=Object.entries(rotations).map(([key,values])=>new T.QuaternionKeyframeTrack(key+'.quaternion',times,values))
    const base=hips.position.toArray()
@@ -541,7 +541,8 @@ export function createPeople(scene,W,ctx){
   const walk=ctx.game.walk
   _aoFwd.set(-sin(walk.yaw),0,-cos(walk.yaw));_aoRight.set(cos(walk.yaw),0,-sin(walk.yaw))
   p.boneWorld('Chest',_aoChest)
-  _aoDir.copy(_aoFwd).multiplyScalar(cos(walk.pitch)).setY(sin(walk.pitch))
+  const elevation=walk.pitch+(walk.recoil||0)*1.5
+  _aoDir.copy(_aoFwd).multiplyScalar(cos(elevation)).setY(sin(elevation))
   _aoTgt.copy(_aoChest).addScaledVector(_aoDir,14).addScaledVector(_aoRight,.08)
   _aoPole.copy(_aoRight).multiplyScalar(.75);_aoPole.y-=1
   p.aimTwoBone('UpperArm.R','LowerArm.R','Wrist.R',_aoTgt,_aoPole)
@@ -585,8 +586,8 @@ export function createPeople(scene,W,ctx){
    const vx=walk.x-prevWalk.x,vz=walk.z-prevWalk.z
    if(Math.hypot(vx,vz)>0.002&&dt>0)targetYaw=Math.atan2(vx,vz)
   }
-  if(targetYaw===undefined||walk.flying)targetYaw=walk.yaw+PI
-  player.yaw+=angle(player.yaw,targetYaw)*min(1,dt*10)
+  if(targetYaw===undefined||walk.flying||walk.armed||walk.beaming)targetYaw=walk.yaw+PI
+  player.yaw=walk.armed||walk.beaming?targetYaw:player.yaw+angle(player.yaw,targetYaw)*min(1,dt*10)
   player.group.rotation.set(0,player.yaw,0)
   prevWalk.x=walk.x;prevWalk.z=walk.z;prevWalk.init=true
   const sp=max(0,walk.speed||0),state=locoStep(sp)
@@ -595,15 +596,15 @@ export function createPeople(scene,W,ctx){
   turn=drift(turn,clamp(angle(player.yaw,targetYaw),-.28,.28)*clamp(sp/5)*.47,7,dt)
   const armed=!!walk.armed,rifle=walk.weaponKind==='rifle'
   const strike=walk.action&&player.actions[walk.action]
-  if(strike){
-   // Full-body strike / shot clip owns the pose while it plays.
-   player.overlay=null
+  if(strike&&!(armed&&walk.action==='Gun_Shoot'&&state!=='Idle')){
+   // Moving shots keep the leg cycle. Standing shots retain the recoil clip.
+   player.overlay=armed&&walk.action==='Gun_Shoot'?aimOverlay:null
    player.play(walk.action==='Gun_Shoot'&&rifle?'Rifle_Shoot':walk.action,.07)
    player.speedScale=1
   }else if(armed){
    player.group.rotation.y=walk.yaw+PI
    if(state==='Idle'){
-    player.overlay=null
+    player.overlay=aimOverlay
     player.play(rifle?'Idle_Rifle_Aim':'Idle_Gun_Pointing',.16)
     player.speedScale=1
    }else{
@@ -637,7 +638,7 @@ export function createPeople(scene,W,ctx){
   else if(!armed&&!strike&&(!walk.air||walk.roof))player.overlay=athleticMotion
  }
  const camTarget=V3(),camGoal=V3()
- let camPull=1,camDist=3.6,camFov=55,camInit=false,armedPull=1
+ let camPull=1,camDist=3.6,camFov=55,camInit=false,armedPull=1,aimBlend=0
  function updateCamera(dt){
   if(exerciseActive)return // gym owns the camera during exercises
   const g=ctx.game
@@ -682,12 +683,13 @@ export function createPeople(scene,W,ctx){
   if(cam.position.y<fy)cam.position.y=fy
   cam.lookAt(camTarget.x+fwd.x*1.5,camTarget.y+.12+1.5*sin(pitch),camTarget.z+fwd.z*1.5)
   if(portrait)cam.lookAt(camTarget.x,camTarget.y-.065,camTarget.z)
+  aimBlend=drift(aimBlend,walk.ads?1:0,17,dt)
   if(walk.armed||walk.beaming){
    // Shoulder camera with real wall collision, damped boom, no clipping.
    _aoRight.set(cos(yaw),0,-sin(yaw))
-   const shoulder=walk.ads?0.92:1.45,side=walk.ads?0.36:0.5
+   const shoulder=1.45-.53*aimBlend,side=.5-.12*aimBlend
    _aoTgt.set(camTarget.x-fwd.x*shoulder+_aoRight.x*side,
-     camTarget.y+(walk.ads?.14:.18),camTarget.z-fwd.z*shoulder+_aoRight.z*side)
+     camTarget.y+.18-.04*aimBlend,camTarget.z-fwd.z*shoulder+_aoRight.z*side)
    let f=1
    for(let s=1;s<=12;s++){
     const t=s/12
@@ -697,10 +699,10 @@ export function createPeople(scene,W,ctx){
    }
    armedPull=f<armedPull?f:drift(armedPull,f,5,dt)
    cam.position.lerpVectors(camTarget,_aoTgt,armedPull)
-   cam.rotation.set(pitch,yaw,0,'YXZ')
+   cam.rotation.set(pitch+(walk.recoil||0)*(walk.ads?.6:1),yaw,0,'YXZ')
   }
   const flashBoost=walk.flash?clamp((walk.speed||0)/24,0,1)*16:0
-  const wantFov=walk.ads?42:portrait?48:tossing?64:walk.flying?55+14*fly:walk.flash?58+flashBoost:loco==='Sprint'?62:loco==='Run'?58:55
+  const wantFov=walk.ads?(walk.weaponKind==='rifle'?32:39):portrait?48:tossing?64:walk.flying?55+14*fly:walk.flash?58+flashBoost:loco==='Sprint'?62:loco==='Run'?58:55
   camFov=drift(camFov,wantFov,walk.flying?4.5:10,dt)
   if(Math.abs(cam.fov-camFov)>.05){cam.fov=camFov;cam.updateProjectionMatrix()}
  }

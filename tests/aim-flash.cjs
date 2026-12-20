@@ -1,0 +1,47 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+  const b=await chromium.launch({channel:'chrome',headless:false})
+  try{
+    const p=await b.newPage({viewport:{width:804,height:360},hasTouch:true,isMobile:true,deviceScaleFactor:2})
+    const c=await p.context().newCDPSession(p),errors=[]
+    p.on('pageerror',e=>errors.push(e.message))
+    p.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])})
+    const wait=fn=>p.waitForFunction(fn,null,{timeout:90000})
+    const tap=selector=>p.locator(selector).tap()
+    await p.goto(process.env.GAME_URL||'http://127.0.0.1:18768/',{waitUntil:'commit'})
+    await tap('#quickPlay')
+    await wait(()=>window.meridianApi?.gym.people.loaded&&meridianApi.ui.mode==='play')
+    await tap('#tcToolsWheel')
+    await tap('#kit1')
+    await wait(()=>meridianApi.game.walk.weaponKind==='pistol')
+    await tap('#tcArc1')
+    await p.locator('#aimOptic').waitFor({state:'visible'})
+    await p.waitForTimeout(350)
+    await p.screenshot({path:'work/apk-scope.jpg',scale:'css'})
+    const prev=await p.evaluate(()=>meridianApi.game.walk.yaw)
+    const r=await p.locator('#tcPrimary').boundingBox()
+    const t=(type,...touchPoints)=>c.send('Input.dispatchTouchEvent',{type,touchPoints})
+    const pt={id:1,x:r.x+r.width/2,y:r.y+r.height/2}
+    await t('touchStart',pt)
+    await t('touchMove',{...pt,x:pt.x-60})
+    await p.waitForTimeout(350)
+    const result=await p.evaluate(()=>{
+      const a=meridianApi,w=a.game.walk
+      return {yaw:w.yaw,alignment:Math.cos(a.gym.people.player.group.rotation.y-w.yaw),shots:w.strikeId}
+    })
+    await t('touchEnd')
+    console.log('Scoped turn',prev,result)
+    assert(Math.abs(result.yaw-prev)>.04&&result.alignment<-.95&&result.shots>0)
+    await p.evaluate(()=>meridianApi.game.setWalk(7,-280,0,-.08))
+    await tap('#tcPowerWheel')
+    await tap('#pwWheel [data-power=flash]')
+    await p.keyboard.down('w')
+    await wait(()=>meridianApi.game.walk.speed>15)
+    await p.waitForTimeout(200)
+    await p.screenshot({path:'work/apk-flash.jpg',scale:'css'})
+    await tap('#tcPrimary')
+    await p.keyboard.up('w')
+    assert.deepEqual(errors,[])
+    console.log('PASS aim, fire, turn, Flash')
+  }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

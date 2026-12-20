@@ -152,7 +152,7 @@ export function controller({world:W,bmw,traffic,camera,audio,settings,notice}){
    const mf=flashOn?(brake?0:(f||1)):f
    const ms=s
    const mNorm=hypot(ms,mf)
-   const flashSpd=down('ShiftLeft','ShiftRight','KeyX')?32:24
+   const flashSpd=down('ShiftLeft','ShiftRight','KeyX')?38:27
    const speed=flashOn?(brake?0:flashSpd)*min(1,mNorm):(down('KeyX')?6.4:down('ShiftLeft','ShiftRight')?4.25:walk.pace||2.15)*min(1,mNorm)
    walk.speed=drift(walk.speed,mNorm?speed:0,flashOn?18:(mNorm?(speed>walk.speed?9.5:13):12),dt)
    if(!mNorm||walk.speed<.01)return

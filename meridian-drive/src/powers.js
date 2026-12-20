@@ -1,9 +1,9 @@
-import {powerDial} from './power-dial.js?v=en21'
-import {stormKit} from './storm.js?v=en21'
-import {ribbon} from './powers-fx.js?v=en21'
+import {powerDial} from './power-dial.js?v=forge4'
+import {stormKit} from './storm.js?v=forge4'
+import {ribbon} from './powers-fx.js?v=forge4'
 import * as T from 'three'
 import {clamp,sin,cos,PI,drift} from './atlas.js'
-import {play as sfx,flightSound} from './sfx.js?v=en21'
+import {play as sfx,flightSound} from './sfx.js?v=forge4'
 
 const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const lerp=(a,b,f)=>a+(b-a)*f
@@ -28,11 +28,11 @@ export function createPowers(scene,W,ctx,people){
    svg:'<svg viewBox="0 0 36 36" fill="none"><path d="M18 4v16m0 0-6-6m6 6 6-6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="18" cy="26.5" rx="12.5" ry="4.5" stroke="currentColor" stroke-width="2" opacity=".9"/><ellipse cx="18" cy="26.5" rx="7" ry="2.3" fill="currentColor" fill-opacity=".35" stroke="#fff3c4" stroke-width="1.6"/></svg>'},
   {id:'thunder',name:'Thunder',color:'#4cb8ff',glow:'rgba(76,184,255,.78)',hint:'J call down lethal sky lightning storm',
    svg:'<svg viewBox="0 0 36 36" fill="none"><path d="M21 4 9 19.5h8.5L15 32l12-16h-8.5L21 4Z" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M20.5 7 12.5 18h6.5L17 28" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>'},
-  {id:'flash',name:'Flash',color:'#ffcf33',glow:'rgba(255,207,51,.82)',hint:'Auto super-speed run · Shift boost · J 32m lightning blink',
+  {id:'flash',name:'Flash',color:'#65e4ff',glow:'rgba(85,194,255,.7)',hint:'Auto super-speed run · Shift boost · J 32m lightning blink',
    svg:'<svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="13" fill="#c81d25" fill-opacity=".34" stroke="#ffcf33" stroke-width="2.2"/><path d="M20.5 6 11 19h7l-2.5 11L25 17h-7l2.5-11Z" fill="#ffdf55" stroke="#fff8d6" stroke-width="1.5" stroke-linejoin="round"/></svg>'},
   {id:'timeslow',name:'Time Slow',color:'#38d4ff',glow:'rgba(56,212,255,.78)',hint:'Slow time around you · move & strike at full speed',
    svg:'<svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="12.5" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="2.1"/><path d="M18 10v8.5l5.5 3.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="18" r="2" fill="#fff"/></svg>'},
-  {id:'storm',name:'Storm Hammer',color:'#4cf2ff',glow:'rgba(76,242,255,.85)',hint:'J spinning lightning throw · Hold O/RMB guard · Y toggle',
+  {id:'storm',name:'Storm Hammer',color:'#4cf2ff',glow:'rgba(76,242,255,.85)',hint:'J throw · Hold O/RMB to parry · Y toggle',
    svg:'<svg viewBox="0 0 36 36" fill="none"><rect x="7.5" y="7.5" width="16" height="10" rx="2.2" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 17.5V30" stroke="#ffd885" stroke-width="3.1" stroke-linecap="round"/><path d="M12.5 29.5h6" stroke="#ffbe4a" stroke-width="2.2" stroke-linecap="round"/><path d="M27.5 6 22 15.5h5L22.5 26" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 12.5h10" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></svg>'},
   {id:'cloak',name:'Invisible',color:'#ad9aff',glow:'#8064ff77',hint:'J toggle invisibility · avoid detection',
    svg:'<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 18Q18-1 32 18Q18 37 4 18ZM6 30 30 6"/><circle cx="18" cy="18" r="5"/></svg>'},
@@ -525,6 +525,7 @@ export function createPowers(scene,W,ctx,people){
  }
  function shieldBlocks(officer){
   if(!state.shield||state.shieldOut)return false
+  if(state.mode==='storm')return storm.phase==='ready'
   return true
  }
  const _shWrist=V3(),_shElbow=V3(),_shRight=V3()
@@ -723,7 +724,7 @@ export function createPowers(scene,W,ctx,people){
   if(on){
    if(state.flying)setFlying(false)
    people.setThirdPerson(true)
-   ring(playerPos(),3.0,0xffcf33,.36);burst(playerPos(),14,0xffcf33,6);sfx('whoosh')
+   ring(playerPos(),2.2,0x59caff,.21);sfx('whoosh')
   }
  }
  function startFlashBlink(){
@@ -732,8 +733,8 @@ export function createPowers(scene,W,ctx,people){
   dashHits.clear()
   const fwd=fwdVec(V3())
   state.dashDir=fwd.clone()
-  ring(playerPos(),3.2,0xffcf33,.32)
-  burst(playerPos(),14,0xffcf33,6.5)
+  ring(playerPos(),3.2,0x59caff,.32)
+  burst(playerPos(),14,0x59caff,6.5)
   sfx('whoosh')
  }
  function updateDash(dt){
@@ -741,7 +742,7 @@ export function createPowers(scene,W,ctx,people){
   const step=Math.min(dt,state.dashT)*(32/.18)
   state.dashT-=dt
   const p=player.group.position
-  const nx=p.x+state.dashDir.x*step,nz=p.z+state.dashDir.z*step
+  const nx=walk.x+state.dashDir.x*step,nz=walk.z+state.dashDir.z*step
   const steps=Math.ceil(step/.20)
   for(let i=1;i<=steps;i++){
     const x=lerp(p.x,nx,i/steps),z=lerp(p.z,nz,i/steps)
@@ -754,13 +755,13 @@ export function createPowers(scene,W,ctx,people){
       const q=n.person.group.position
       if(Math.abs(q.y-p.y)>1.6)continue
       if(Math.hypot(q.x-x,q.z-z)<2.2){
-        dashHits.add(n);burst(q,12,0xffcf33,6);ring(q,2.2,0xffcf33,.3)
+        dashHits.add(n);burst(q,12,0x59caff,6);ring(q,2.2,0x59caff,.3)
         storm.zap(V3(x,p.y+1.1,z),V3(q.x,q.y+1.1,q.z),1.15)
         ctx.hitNpc?.(n,true,false,9,{damage:220,electric:true})
       }
     }
   }
-  burst(V3(p.x,p.y+1,p.z),4,0xffcf33,3.2)
+  if(state.dashT<=0)ring(V3(walk.x,p.y,walk.z),2.8,0x97eaff,.24)
  }
  function setTimeSlow(on){
   if(on)cue('timeslow')
@@ -970,19 +971,22 @@ export function createPowers(scene,W,ctx,people){
  window.addEventListener('mousedown',e=>{if(e.button===2)guardInput('mouse',true)})
  window.addEventListener('mouseup',e=>{if(e.button===2)guardInput('mouse',false)})
  window.addEventListener('blur',()=>{if(quick)endQuick(quick.id);releaseAll()})
- const flashRibbons=[ribbon(scene,0xffcf33,.06,.24),ribbon(scene,0xff9622,.06,.24),ribbon(scene,0xfff3a8,.05,.20)]
+ const flashRibbons=[ribbon(scene,0x59caff,.06,.24),ribbon(scene,0xb194ff,.045,.18),ribbon(scene,0xe4faff,.027,.13)]
  const arc=ribbon(scene,0xffcb65,.085,.34)
+ let boltWait=0
  const _flL=V3(),_flR=V3(),_flC=V3(),_flZap=V3()
  function trails(dt){
-   const flPower=state.flash&&walk.speed>4?clamp(walk.speed/20,0,1):0
+   const flPower=state.dashT>0?1:state.flash&&walk.speed>4?clamp(walk.speed/28,0,1):0
    flashRibbons[0](player.boneWorld('Foot.L',_flL),camera,dt,flPower)
    flashRibbons[1](player.boneWorld('Foot.R',_flR),camera,dt,flPower)
    flashRibbons[2](player.boneWorld('Chest',_flC),camera,dt,flPower)
-   if(flPower>.35&&Math.random()<.45){
+   boltWait-=dt
+   if(flPower>.35&&boltWait<=0){
+     boltWait=state.dashT>0?.035:.105
      _flZap.copy(_flC).addScaledVector(fwdVec(_pFwd),-1.4).addScaledVector(rightVec(_pRight),(Math.random()-.5)*.9)
      _flZap.y+=(Math.random()-.5)*.7
      storm.zap(_flC,_flZap,.55)
-     burst(_flL,2,0xffcf33,3.5)
+     storm.zap(_flR,_flZap,.32)
    }
    arc(shield.position,camera,dt,Number(state.shieldOut))
  }
@@ -1018,7 +1022,7 @@ export function createPowers(scene,W,ctx,people){
   updateSlam(dt)
   updateDash(dt)
   updateThrow(dt)
-  // Flash speedster contact blitz: running past enemies knocks them out with golden lightning
+  // Flash speedster contact blitz: running past enemies knocks them out with lightning
   if(state.flash&&walk.speed>10){
    state.blitzTick-=dt
    if(state.blitzTick<=0){
@@ -1029,7 +1033,7 @@ export function createPowers(scene,W,ctx,people){
      const q=n.person.group.position
      if(Math.abs(q.y-p.y)>1.6||Math.hypot(q.x-p.x,q.z-p.z)>2.2)continue
      storm.zap(V3(p.x,p.y+1.1,p.z),V3(q.x,q.y+1.1,q.z),1.05)
-     burst(q,10,0xffcf33,5.5);ring(q,2.0,0xffcf33,.28)
+     burst(q,10,0x59caff,5.5);ring(q,2.0,0x59caff,.28)
      ctx.hitNpc?.(n,true,false,9,{damage:200,electric:true})
     }
    }
@@ -1044,7 +1048,7 @@ export function createPowers(scene,W,ctx,people){
   else player.poseOverride=null
   walk.beaming=state.laser=state.mode==='laser'&&laserHeld&&state.energy>0
   // Hexagonal Force-Field Dome follows player during Shield / Dynamo Guard
-  const domeOn=state.shield&&!state.shieldOut&&guardingMode()
+  const domeOn=state.shield&&!state.shieldOut&&state.mode==='shield'
   hexDome.visible=domeOn
   domeHit=Math.max(0,domeHit-dt*3.8)
   if(domeOn){
@@ -1052,7 +1056,7 @@ export function createPowers(scene,W,ctx,people){
    hexDome.position.set(p.x,p.y+.98,p.z)
    hexDomeMat.uniforms.uTime.value=t
    hexDomeMat.uniforms.uHit.value=domeHit
-   hexDomeMat.uniforms.uColor.value.setHex(state.mode==='storm'?0x36c4ff:0xffae28)
+   hexDomeMat.uniforms.uColor.value.setHex(0x56b9ff)
   }
   // FX lifetimes.
   for(const s of sparks)if(s.visible){
@@ -1084,7 +1088,7 @@ export function createPowers(scene,W,ctx,people){
   }
   // HUD.
   const def=POWER_LIST.find(p=>p.id===state.mode)
-  const modeText=state.mode==='storm'?'⚡ '+(storm.phase==='ready'?'J Throw':storm.phase.toUpperCase())+' · '+(state.shield?'Guarding':'O Guard')+' · '+storm.charge+'/3':'Z  /  '+(state.mode==='off'?'Powers':def.name)
+  const modeText=state.mode==='storm'?'⚡ '+(storm.phase==='ready'?'J Throw':storm.phase.toUpperCase())+' · '+(state.shield?'Parry':'O Parry')+' · '+storm.charge+'/3':'Z  /  '+(state.mode==='off'?'Powers':def.name)
   if(hudMode.textContent!==modeText)hudMode.textContent=modeText
   const alt=hidden?'CLOAKED':state.flying?Math.round(state.altitude)+' m · '+Math.round(walk.speed*3.6)+' km/h':state.flash?Math.round(walk.speed*3.6)+' km/h':state.timeSlow?'0.22× TIME':walk.roof?'ROOFTOP':''
   if(hudAlt.textContent!==alt)hudAlt.textContent=alt
@@ -1161,6 +1165,6 @@ export function createPowers(scene,W,ctx,people){
   get laser(){return state.laser},
   get storm(){return storm},
   onDeflect(){domeHit=1;if(state.mode==='storm')storm.block();else{sfx('ricochet');burst(shield.position,7,0xffd06a,4);ring(shield.position,.9,0xffc24d,.24)}},
-  get shieldMesh(){return state.mode==='storm'?storm.guard:shield},
+  get shieldMesh(){return state.mode==='storm'?storm.hammer:shield},
  }
 }

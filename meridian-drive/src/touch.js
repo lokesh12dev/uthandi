@@ -1,6 +1,6 @@
-import {installWheel} from './wheel.js?v=en21'
+import {installWheel} from './wheel.js?v=forge4'
 import {point,bounds} from './screen.js'
-import {bindLayout} from './hud-layout.js?v=en21'
+import {bindLayout} from './hud-layout.js?v=forge4'
 const paths={
  pause:'M8 5v14m8-14v14',
  camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 0-8 0 4 4 0 0 0 8 0',
@@ -300,7 +300,7 @@ export function installTouch(api){
       setBtn(arc3,icon('jump'),'JUMP')
     }else if(nextMode==='storm'){
       setBtn(primary,icon('hammer'),'THROW')
-      setBtn(arc1,icon('shield'),'GUARD')
+      setBtn(arc1,icon('hammer'),'PARRY')
       setBtn(arc2,icon('gun'),'GUN')
       setBtn(arc3,icon('jump'),flying?'UP':'JUMP')
     }else if(nextMode==='shield'){
@@ -411,7 +411,7 @@ export function installTouch(api){
       const b=[...drags.values()].find(p=>p!==a)
       g.wheel((Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(x-b.x,y-b.y))*3)
     }else{
-      const gain=1300/Math.max(300,Math.min(innerWidth,innerHeight))
+      const gain=(g.walk.ads?650:g.walk.armed?1100:1300)/Math.max(300,Math.min(innerWidth,innerHeight))
       g.look((x-a.x)*gain,(y-a.y)*gain,api.time)
     }
     a.x=x;a.y=y

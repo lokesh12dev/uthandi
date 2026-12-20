@@ -6,12 +6,6 @@
 <title>Forge · The Last Set · Uthandi</title>
 <meta name="description" content="Join the Body Mechanics relay in Uthandi, train with the crew or take the BMW out for a free drive.">
 <meta name="theme-color" content="#08141d">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Forge">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23081319'/%3E%3Cpath d='M9 26V6h15M9 16h11' fill='none' stroke='%23bcf5dc' stroke-width='4' stroke-linecap='square'/%3E%3C/svg%3E">
@@ -19,29 +13,30 @@
 <link rel="stylesheet" href="touch.css?v=en3">
 <link rel="preload" href="./assets/stream/m8-v2.bin" as="fetch" crossorigin fetchpriority="high">
 <link rel="preload" href="./assets/stream/metro/lucaalt.glb.bin" as="fetch" crossorigin>
-<link rel="preload" href="./assets/people/metro/action.json?v=en21" as="fetch" crossorigin>
+<link rel="preload" href="./assets/people/metro/action.json?v=forge4" as="fetch" crossorigin>
 <link rel="preload" as="image" href="./assets/power-art.webp" fetchpriority="low">
-<link rel="stylesheet" href="gym.css?v=en21">
+<link rel="stylesheet" href="gym.css?v=forge4">
 <script type="importmap">
 {"imports":{"three":"./vendor/package/build/three.module.js","three/addons/":"./vendor/package/examples/jsm/"}}
 </script>
 <link rel="modulepreload" href="./vendor/package/build/three.module.js">
 <link rel="modulepreload" href="./vendor/package/examples/jsm/loaders/GLTFLoader.js">
 <link rel="preload" href="./assets/stream/sky.hdr" as="fetch" crossorigin>
-<link rel="modulepreload" href="./src/game.js?v=en21">
+<link rel="modulepreload" href="./src/game.js?v=forge4">
 </head>
 <body style="margin:0;background:#111315;color:white">
 <canvas id="world" style="width:100vw;height:100vh;display:block"></canvas>
 <div id="app"></div><div id="launch" class="load">
  <div class="launchShade" aria-hidden="true"></div>
  <div class="launchGrain" aria-hidden="true"></div>
+ <div class="launchCut" aria-hidden="true"></div>
  <header class="launchTop">
   <span class="launchMark">FORGE <i></i> UTHANDI</span>
-  <span class="launchUltra">ULTRA ENGINE · HDR</span>
+  <span class="launchUltra">THE LAST SET</span>
   <span class="launchTag">EAST COAST ROAD · CHENNAI</span>
  </header>
  <div class="launchCenter">
-  <p class="launchKicker"><span>OPEN WORLD ACTION</span><span>NEXT-GEN ULTRA</span></p>
+  <p class="launchKicker"><span>OPEN WORLD ACTION</span><span>12°51′ N  ·  80°14′ E</span></p>
   <h1 class="launchTitle" aria-label="The Last Set"><span>THE</span><span>LAST</span><span>SET</span></h1>
   <p class="launchPlace">BODY MECHANICS <b>·</b> FIT MART <b>·</b> COASTAL CAFÉ <b>·</b> SUPERPOWERS</p>
  </div>
@@ -49,23 +44,9 @@
   <div class="launchBar" aria-hidden="true"><i></i></div>
   <div class="launchRow"><span id="stage" role="status">OPENING UTHANDI</span><span id="ready">0%</span></div>
   <p class="launchTip" id="tip">WALK THE STRIP. TRAIN THE FLOOR. TAKE THE WHEEL.</p>
-  <div class="launchActions"><button id="quickPlay">ENTER UTHANDI ▸</button><button id="installApp" hidden>Install app</button></div>
+  <div class="launchActions"><button id="quickPlay">PLAY  ▸</button></div>
  </footer>
 </div>
-<div id="installSheet" hidden role="dialog" aria-modal="true" aria-labelledby="installTitle">
- <div class="installCard">
-  <button id="installClose" aria-label="Close">×</button>
-  <h2 id="installTitle">Install Forge</h2>
-  <p id="installSteps">Add the game to your home screen and it opens full screen, like an app.</p>
-  <ol id="installIos">
-   <li>Tap the <b>Share</b> button in Safari.</li>
-   <li>Choose <b>Add to Home Screen</b>.</li>
-   <li>Tap <b>Add</b>, then open <b>Forge</b> from your home screen.</li>
-  </ol>
-  <p class="installNote">No store, no account, no payment. The game streams its world as you play.</p>
- </div>
-</div>
-
 <script>
 window.enterLandscape=async function(){
  const root=document.documentElement
@@ -85,6 +66,7 @@ document.getElementById('quickPlay').onclick=function(){
   }catch{}
  }
  this.hidden=true
+ document.querySelector("#launch")?.classList.add("starting")
  document.documentElement.classList.add('touch-play')
  window.enterLandscape()
  window.meridianApi?.resize()
@@ -94,7 +76,7 @@ document.getElementById('quickPlay').onclick=function(){
 <div id="graphicsRecovery" hidden role="alert">Graphics interrupted. Waiting for the browser to recover.<button onclick="location.reload()">Restart game</button></div>
 <section id="failure" hidden role="alert" style="position:fixed;inset:0;z-index:1000;background:#111315;padding:8vh 7vw;overflow:auto;user-select:text;font:17px/1.5 'Segoe UI',sans-serif">
   <h2>Forge · Failed to start the game</h2>
-  <p>Open the link in Chrome or Safari with WebGL 2 and hardware acceleration support. Check your internet connection and refresh the page.</p>
+  <p>This game needs WebGL 2. On Android, update Android System WebView and restart the game.</p>
   <pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
 </section>
 <script type="module">
@@ -114,56 +96,12 @@ window.addEventListener('error',e=>fail(e.error||e.message+' '+e.filename+':'+e.
 window.addEventListener('unhandledrejection',e=>fail(e.reason))
 if(qa)console.error=(...args)=>fail('ERR '+args.join(' '))
 try{
-  const game=await import('./src/game.js?v=en21')
+  if(!window.HTMLScriptElement.supports?.('importmap')||!window.DecompressionStream||!window.WebGL2RenderingContext)
+    throw Error('Update Android System WebView or your browser to load this game.')
+  const game=await import('./src/game.js?v=forge4')
   await game.start(qa)
   if(!qa&&failure.hidden)host?.postMessage('ready')
 }catch(error){fail(error)}
-</script>
-<script>
-// Install flow. Android and desktop Chrome hand us a native prompt; Safari on
-// iOS has no install API, so it gets the Share sheet steps instead.
-;(function(){
- const button=document.getElementById('installApp'),sheet=document.getElementById('installSheet')
- const iosSteps=document.getElementById('installIos'),steps=document.getElementById('installSteps')
- const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true
- const ua=navigator.userAgent
- const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
- const iosSafari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(ua)
- let prompt=null
- const show=()=>{if(!standalone&&(prompt||iosSafari))button.hidden=false}
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;show()})
- addEventListener('appinstalled',()=>{prompt=null;button.hidden=true})
- button.onclick=async()=>{
-   if(prompt){
-     prompt.prompt()
-     const choice=await prompt.userChoice.catch(()=>({outcome:'dismissed'}))
-     if(choice.outcome==='accepted')button.hidden=true
-     prompt=null
-     return
-   }
-   iosSteps.hidden=!iosSafari
-   steps.textContent=iosSafari?'Add the game to your home screen and it opens full screen, like an app.':'Use your browser menu and choose Install app.'
-   sheet.hidden=false
- }
- document.getElementById('installClose').onclick=()=>{sheet.hidden=true}
- sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true})
- show()
- if('serviceWorker' in navigator&&location.hostname!=='game.local'&&!new URLSearchParams(location.search).has('sw0'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))
- // Cinematic launch: live percentage and rotating lines under the title.
- const launch=document.getElementById('launch'),ready=document.getElementById('ready'),tip=document.getElementById('tip')
- if(launch&&ready){
-  const sync=()=>{const value=parseFloat(launch.style.getPropertyValue('--ready'))||0;ready.textContent=Math.round(value*100)+'%'}
-  new MutationObserver(sync).observe(launch,{attributes:true,attributeFilter:['style']})
-  sync()
-  const lines=['WALK THE STRIP. TRAIN THE FLOOR. TAKE THE WHEEL.','FIFTEEN STATIONS. EIGHT HUNDRED RESIDENTS. ONE COAST ROAD.','RAIN, DUSK OR MIDDAY. THE CITY KEEPS MOVING.','TWELVE POWERS ON THE WHEEL. HOLD THE CENTER TO CANCEL.']
-  let line=0
-  setInterval(()=>{
-   if(!tip||launch.hidden)return
-   tip.classList.add('out')
-   setTimeout(()=>{line=(line+1)%lines.length;tip.textContent=lines[line];tip.classList.remove('out')},380)
-  },4600)
- }
-})()
 </script>
 </body>
 </html>

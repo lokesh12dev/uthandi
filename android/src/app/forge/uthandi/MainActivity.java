@@ -1,9 +1,8 @@
 package app.forge.uthandi;
 
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
-import android.content.res.AssetFileDescriptor;
+import android.webkit.RenderProcessGoneDetail;
+import android.widget.Button;
 import android.content.res.AssetManager;
 import android.net.Uri;
 import android.os.Build;
@@ -12,7 +11,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
-import android.webkit.PermissionRequest;
+
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -40,12 +39,12 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        WebView.setWebContentsDebuggingEnabled(true);
+        WebView.setWebContentsDebuggingEnabled(false);
         web = new WebView(this);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
+        settings.setBlockNetworkLoads(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
@@ -55,54 +54,72 @@ public class MainActivity extends Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if (!"game.local".equals(uri.getHost())) return null;
+                if (!local(uri)) return notFound();
                 return fromAssets(uri, request);
             }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                if (uri.getHost() != null && uri.getHost().equals("game.local")) return false;
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                } catch (ActivityNotFoundException ignored) {}
+                return !local(request.getUrl());
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (view == web) {
+                    web = null;
+                    Button reload = new Button(MainActivity.this);
+                    reload.setText("Graphics interrupted. Tap to restart Forge");
+                    reload.setOnClickListener(v -> recreate());
+                    setContentView(reload);
+                }
+                view.destroy();
                 return true;
             }
         });
-        web.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public void onPermissionRequest(PermissionRequest request) {
-                request.grant(request.getResources());
-            }
-        });
+        web.setWebChromeClient(new WebChromeClient());
         setContentView(web);
         hideBars();
         web.loadUrl(ORIGIN + "/index.html");
+    }
+
+    private static boolean local(Uri uri) {
+        return "https".equals(uri.getScheme()) && "game.local".equals(uri.getAuthority());
     }
 
     /** Maps a URL under the private origin onto assets/game/, with byte ranges for video. */
     private WebResourceResponse fromAssets(Uri uri, WebResourceRequest request) {
         String path = uri.getPath();
         if (path == null || path.isEmpty() || path.equals("/")) path = "/index.html";
-        path = Uri.decode(path);
         if (path.contains("..")) return notFound();
         String name = "game" + path;
         AssetManager assets = getAssets();
+        InputStream stream = null;
         try {
-            InputStream stream = assets.open(name, AssetManager.ACCESS_STREAMING);
-            long total = lengthOf(assets, name, stream);
+            stream = assets.open(name, AssetManager.ACCESS_STREAMING);
+            long total = stream.available();
             String mime = mimeFor(path);
             String encoding = mime.startsWith("text/") || mime.contains("json") || mime.contains("javascript") || mime.contains("xml") ? "utf-8" : null;
             Map<String, String> headers = new HashMap<>();
             headers.put("Accept-Ranges", "bytes");
             headers.put("Cache-Control", "no-store");
-            String range = request.getRequestHeaders().get("Range");
-            if (range != null && range.startsWith("bytes=") && total > 0) {
-                String[] parts = range.substring(6).split("-", -1);
-                long start = parts[0].isEmpty() ? 0 : Long.parseLong(parts[0]);
-                long end = parts.length > 1 && !parts[1].isEmpty() ? Long.parseLong(parts[1]) : total - 1;
-                if (end >= total) end = total - 1;
+            String range = null;
+            for (Map.Entry<String,String> entry : request.getRequestHeaders().entrySet()) {
+                if (entry.getKey().equalsIgnoreCase("Range")) range = entry.getValue();
+            }
+            if (range != null && range.startsWith("bytes=") && !range.contains(",")) {
+                long start = -1, end = total - 1;
+                String value = range.substring(6).trim();
+                try {
+                    int dash = value.indexOf('-');
+                    if (dash == 0) {
+                        start = Math.max(0, total - Long.parseLong(value.substring(1)));
+                    } else if (dash > 0) {
+                        if (dash + 1 < value.length()) end = Math.min(end, Long.parseLong(value.substring(dash+1)));
+                        start = Long.parseLong(value.substring(0, dash));
+                    }
+                } catch (NumberFormatException invalid) { start = -1; }
                 if (start < 0 || start > end) {
+                    headers.put("Content-Range", "bytes */" + total);
                     stream.close();
                     return new WebResourceResponse("text/plain", "utf-8", 416, "Range Not Satisfiable", headers,
                         new ByteArrayInputStream(new byte[0]));
@@ -116,19 +133,8 @@ public class MainActivity extends Activity {
             headers.put("Content-Length", Long.toString(total));
             return new WebResourceResponse(mime, encoding, 200, "OK", headers, stream);
         } catch (IOException missing) {
+            if (stream != null) try { stream.close(); } catch (IOException ignored) {}
             return notFound();
-        }
-    }
-
-    private static long lengthOf(AssetManager assets, String name, InputStream stream) {
-        try (AssetFileDescriptor fd = assets.openFd(name)) {
-            return fd.getLength();
-        } catch (IOException compressed) {
-            try {
-                return stream.available();
-            } catch (IOException unknown) {
-                return -1;
-            }
         }
     }
 
@@ -136,7 +142,7 @@ public class MainActivity extends Activity {
         while (count > 0) {
             long skipped = stream.skip(count);
             if (skipped <= 0) {
-                if (stream.read() < 0) return;
+                if (stream.read() < 0) throw new IOException("Unexpected end of asset");
                 skipped = 1;
             }
             count -= skipped;
@@ -195,14 +201,32 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        if (web == null) { super.onBackPressed(); return; }
+        web.evaluateJavascript("(function(){const a=window.meridianApi;if(!a)return false;" +
+            "if(a.powers.wheelVisible){a.powers.wheelOpen(false);return true;}" +
+            "if(a.ui.mode==='play'){a.ui.pause();return true;}return false;})()",
+            handled -> { if (!"true".equals(handled)) finish(); });
+    }
+
+    @Override
+    protected void onPause() {
+        if (web != null) {
+            web.evaluateJavascript("if(window.meridianApi?.ui.mode==='play') meridianApi.ui.pause()", null);
+            web.onPause();
+        }
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.onResume();
     }
 
     @Override
     protected void onDestroy() {
         if (web != null) {
-            web.loadUrl("about:blank");
+            ((android.view.ViewGroup)web.getParent()).removeView(web);
             web.destroy();
             web = null;
         }

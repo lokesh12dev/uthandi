@@ -1,5 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Forge</string>
-  <string name="game_url" translatable="false">https://uthandi.vercel.app/</string>
+  <string name="app_name">Forge Uthandi</string>
 </resources>
