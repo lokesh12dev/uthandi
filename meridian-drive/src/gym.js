@@ -1,17 +1,18 @@
 import {clubRadio} from './radio.js?v=en3'
-import {dressClub} from './club.js?v=en6'
-import {createStreetCrowd} from './crowd.js?v=en6'
+import {dressClub} from './club.js?v=en7'
+import {createStreetCrowd} from './crowd.js?v=en15'
 import {loadPBRMaterial, placePH, waitAssetsReady} from './assets3d.js'
 import {makeEquipmentBuilders} from './equipment.js'
 import {ATHLETES} from './relay-cast.js'
 import {TOPICS,opening,SPEAKERS,topicLabel} from './dialogue.js?v=en3'
-import {play as sfx,setVolume} from './sfx.js'
+import {play as sfx,setVolume} from './sfx.js?v=en15'
 import {loadRecorded} from './voices.js'
-import {chapter} from './chapter.js?v=en6'
+import {chapter} from './chapter.js?v=en15'
+import {createPowers} from './powers.js?v=en15'
 import * as T from 'three'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle} from './atlas.js'
-import {E} from './ground.js'
-import {Person,createPeople,CAST,makeDumbbell,makeBarbell} from './people.js?v=en6'
+import {E} from './ground.js?v=en15'
+import {Person,createPeople,CAST,makeDumbbell,makeBarbell} from './people.js?v=en15'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Body Mechanics destination inside the Forge world.
@@ -48,6 +49,47 @@ const inLot=(x,z)=>x>=SITE.lot.x0&&x<=SITE.lot.x1&&z>=SITE.lot.z0&&z<=SITE.lot.z
 // Synchronous site registration: collision, floors, trees. Must run before
 // flora/architecture creation (game.js) so the world generators see the gym.
 export function registerSite(W){
+ // Heights are world coordinates from the campus meshes below. Keep
+ // indoor floors independent so street traffic and NPCs never snap up.
+ const roofs=new Map()
+ const roofKey=(x,z)=>Math.floor(x/32)+Math.floor(z/32)*256
+ for(const b of W.buildings||[]){
+   if(!['tower','apartment','office','shop'].includes(b.type))continue
+   const r=Math.hypot(b.w,b.d)/2+1
+   const data={b,c:cos(b.yaw),s:sin(b.yaw)}
+   for(let i=Math.floor((b.x-r)/32);i<=Math.floor((b.x+r)/32);i++){
+     for(let j=Math.floor((b.z-r)/32);j<=Math.floor((b.z+r)/32);j++){
+       const k=i+j*256
+       if(!roofs.has(k))roofs.set(k,[])
+       roofs.get(k).push(data)
+     }
+   }
+ }
+ function cityDeck(x,z){
+   const cell=roofs.get(roofKey(x,z))
+   if(!cell)return null
+   let height=null
+   for(const {b,c,s} of cell){
+     const X=(x-b.x)*c-(z-b.z)*s,Z=(x-b.x)*s+(z-b.z)*c
+     if(Math.abs(X)>b.w*.5+.09||Math.abs(Z)>b.d*.5+.09)continue
+     const deck=b.deck
+     let y=b.y+b.h+.051
+     if(deck&&Math.abs(X-deck.x)<deck.pentW/2+.12&&Math.abs(Z-deck.z)<deck.pentD/2+.12)y+=deck.pentH+.086
+     if(deck&&Math.abs(X+deck.x)<b.w*.103&&Math.abs(Z+deck.z)<b.d*.153)y+=1.101
+     height=Math.max(height??-Infinity,y)
+   }
+   return height
+ }
+ W.roofAt=(x,z)=>{
+   if(Math.abs(x-25.9)<.78&&Math.abs(z+280)<8.75)return 11.5
+   if(Math.abs(x-40)<=14&&Math.abs(z+280)<=8){
+     if(Math.abs(x-34)<1.1&&Math.abs(z+284)<.7||Math.abs(x-46)<1.1&&Math.abs(z+276)<.7)return 8.63
+     if(Math.hypot(x-50,z+284)<.3)return 8.65
+     return 7.64
+   }
+   if(Math.abs(x-39)<=7.5&&Math.abs(Math.abs(z+280)-26)<=5.775)return 5.1
+   return cityDeck(x,z)
+ }
  const origFloor=W.floor,origLand=W.land,origBlocked=W.blocked
  const extras=[] // upper-level-only obstacles (railings, columns), checked by floor height
  W.floor=(x,z)=>{const y=floorYAt(x,z);return y===null?origFloor(x,z):y}
@@ -61,6 +103,20 @@ export function registerSite(W){
  const inPrecinct=(x,z)=>x>12&&x<64&&z>-320&&z<-240
  W.plant=(x,z)=>(floorYAt(x,z)!==null||inLot(x,z)||inNeighbour(x,z)||inPrecinct(x,z))?0:origPlant(x,z)
  W.blocked=(x,z,r=.31,y=0)=>{
+   if(y>1&&z< -317){
+     const deck=cityDeck(x,z)
+     if(deck!==null)return W.floor(x,z)+y<deck-.001
+   }
+   if(y>0&&inPrecinct(x,z)){
+     const h=W.floor(x,z)+y,roof=W.roofAt(x,z)
+     if(roof!==null){
+       if(h>=roof-.001)return false
+       if(h>=(roof<=5.1?4.86:6.96))return true
+     }
+   }
+   // Custom door, lift and railing tests are horizontal only. Above the
+   // roof, use height-aware world collisions instead.
+   if(y>0&&y+W.floor(x,z)>7.7&&inPrecinct(x,z))return origBlocked(x,z,r,y)
    if(Math.hypot(x-20,z+287.6)<r+.2||Math.hypot(x-21,z+272.7)<r+.2||Math.hypot(x-20.2,z+292.4)<r+.2)return true
    if(doorOpen01<.6&&r>.6&&x>25.55&&x<26.45&&z>-281.7&&z<-278.3)return true // closed doors block vehicles, never snag pedestrians
    if(z>-283.6 && z<-281.2){
@@ -234,13 +290,18 @@ export function createGym(scene,W,ctx){
  }
  function hurtPlayer(dmg,kick){
    if(combat.down>0||ctx.game.driving||people.exerciseActive||dialogue)return
+   // Short post-hit grace so a burst can never stack-delete the player in one frame.
+   if(gameNow-combat.lastHit<.22)return
    const dealt=combat.block?Math.max(2,Math.round(dmg*.25)):dmg
    combat.hp=Math.max(0,combat.hp-dealt)
    combat.lastHit=gameNow
    combat.shake=.22
    sfx(combat.block?'hit':kick?'kick':'punch')
    if(combat.hp===0){
-     combat.down=3;combat.losses++;combat.bout=null;ctx.game.setFrozen(true);sfx('fall')
+     combat.down=3;combat.block=false;combat.losses++;combat.bout=null;ctx.game.setFrozen(true);sfx('fall')
+     ctx.traffic?.patrol.reset()
+     powers.reset();story.disarm();ctx.game.keys.clear()
+     Object.assign(ctx.game.walk,{speed:0,air:0,roof:0,vy:0,forward:0,side:0})
      for(const n of npcs.values())n.fight=null
      ctx.notice('You went down \u00b7 back at the entrance')
    }
@@ -323,11 +384,12 @@ export function createGym(scene,W,ctx){
    return true
  }
  function combatTick(npc,dt,t,pWalk){
+   if(ctx.powers?.invisible){npc.fight=null;return false}
    const c=npc.fight
    if(!c)return false
    const p=npc.person,pos=p.group.position
    const dx=pWalk.x-pos.x,dz=pWalk.z-pos.z,d=Math.hypot(dx,dz)
-   const sameFloor=Math.abs(W.floor(pWalk.x,pWalk.z)-pos.y)<.9
+   const sameFloor=Math.abs(W.floor(pWalk.x,pWalk.z)+(pWalk.air||0)-pos.y)<.9
    const pause=people.exerciseActive||dialogue||ctx.uiMode()!=='play'||combat.down>0
    if(npc.dead){npc.fight=null;return false}
    const maxFightD=npc.isCrowd?30:7
@@ -338,9 +400,12 @@ export function createGym(scene,W,ctx){
      c.timer-=dt
      if(c.timer<=0){
        if(d<1.55&&sameFloor&&!W.blocked(pos.x+dx*.5,pos.z+dz*.5,.09)){
-         hurtPlayer(c.kick?14:10,c.kick)
+         if(ctx.powers?.shieldBlocks(npc)){
+           ctx.powers.onDeflect()
+           npc.stun=Math.max(npc.stun||0,.65)
+         }else hurtPlayer(npc.isPolice?(c.kick?8:6):c.kick?14:10,c.kick)
        }
-       c.state='recover';c.timer=npc.isCrowd?(c.kick?.55:.43)+.21*(1-npc.persona.skill):.7
+       c.state='recover';c.timer=npc.isPolice?.96:npc.isCrowd?(c.kick?.55:.43)+.21*(1-npc.persona.skill):.7
      }
      return true
    }
@@ -384,9 +449,11 @@ export function createGym(scene,W,ctx){
    return true
  }
  // Pairwise separation for living NPCs and distance from corpses.
+ const _sepLiving=[],_sepCorpses=[]
  function separate(){
-   const list=[...npcs.values()].filter(n=>!n.dead&&!n.fight)
-   const corpses=[...npcs.values()].filter(n=>n.dead)
+   _sepLiving.length=0;_sepCorpses.length=0
+   for(const n of npcs.values()){if(n.dead)_sepCorpses.push(n);else if(!n.fight)_sepLiving.push(n)}
+   const list=_sepLiving,corpses=_sepCorpses
    for(let i=0;i<list.length;i++){
      const a=list[i].person.group.position
      for(let j=i+1;j<list.length;j++){
@@ -502,11 +569,29 @@ export function createGym(scene,W,ctx){
  }
  // white band + roof
  box(g,28.3,.5,16.3,facade,40,upTop+.25,-280)
- const roof=box(g,28,.18,16,std(0x3a3f42,.9),40,upTop+.55,-280)
+ const roofSurface=loadPBRMaterial('granite_tile',{rx:12,ry:7,color:0x777d80,roughness:.94,normalScale:.34})
+ box(g,28,.18,16,roofSurface,40,upTop+.55,-280)
+ for(const z of [-306,-254]){
+   box(g,15,.015,11.55,roofSurface,39,5.095,z)
+   for(const side of [-1,1]){
+     box(g,14.9,.04,.09,darkMetal,39,5.11,z+side*5.69)
+     box(g,.09,.04,11.3,darkMetal,39+side*7.43,5.11,z)
+   }
+ }
+ const grille=std(0x273037,.65,.35)
+ const alloy=std(0xaab4bd,.45,.48)
  // roof plant: AC units + vent
  for(const [x,z] of [[34,-284],[46,-276]]){
    box(g,2.2,.9,1.4,std(0xb9bcbc,.6,.4),x,upTop+1.05,z)
-   const fan=cyl(g,.42,.42,.16,darkMetal,x,upTop+1.55,z,18);fans.push(fan)
+   const fan=cyl(g,.42,.42,.16,darkMetal,x,upTop+1.55,z,32);fans.push(fan)
+   cyl(g,.085,.085,.025,alloy,x,8.64,z,20)
+   for(let j=-4;j<=4;j++)box(g,.012,.015,Math.sqrt(.42**2-(j*.09)**2)*2,alloy,x+j*.09,8.64,z)
+   for(const side of [-1,1]){
+     box(g,.018,.65,1.15,grille,x+side*1.105,8.06,z)
+     for(let i=0;i<8;i++)box(g,.035,.024,1.14,alloy,x+side*1.12,7.78+i*.08,z)
+     box(g,2.01,.58,.022,grille,x,8.08,z+side*.705)
+     for(let i=0;i<6;i++)box(g,2.02,.028,.045,alloy,x,7.88+i*.08,z+side*.72)
+   }
  }
  cyl(g,.3,.3,1.1,steel,50,upTop+1.1,-284,12)
  // rooftop sign fascia (west face carries the artwork)
@@ -614,7 +699,7 @@ export function createGym(scene,W,ctx){
    const glowMat=new T.MeshStandardMaterial({color:0xfff3d0,roughness:.4,emissive:0xffe9b0,emissiveIntensity:1.6})
    for(let i=0;i<4;i++)for(const zz of [-281.9,-278.1]){const d=cyl(g,.07,.07,.03,glowMat,15+i*3.2,.06,zz,10);d.castShadow=false}
    const header=box(g,.18,.09,3.6,trimYellow,25.62,3.32,-280);header.castShadow=false
-   const doorLight=new T.PointLight(0xffd9a0,20,13,2);doorLight.position.set(24.2,3.1,-280);g.add(doorLight)
+   const doorLight=new T.PointLight(0xffd9a0,20,13,2);doorLight.position.set(24.2,3.1,-280);scene.add(doorLight)
    cyl(g,.05,.05,4.3,darkMetal,15,.0,-265.2,10).position.y=2.15
    const bladeTex=canvasTex(1024,420,(gg,w,h)=>{gg.fillStyle='#f7d117';gg.fillRect(0,0,w,h);gg.fillStyle='#111';gg.textAlign='center';gg.font='900 150px Arial';gg.fillText('BODY',w/2,165);gg.fillText('MECHANICS',w/2,320);gg.fillStyle='#d90429';gg.font='900 84px Arial';gg.fillText('GYM \u2192',w/2,405)})
    const bladeMats=[std(0xf7d117,.5),new T.MeshStandardMaterial({map:bladeTex,roughness:.5}),std(0xf7d117,.5),std(0xf7d117,.5),std(0xf7d117,.5),new T.MeshStandardMaterial({map:bladeTex,roughness:.5})]
@@ -638,7 +723,7 @@ box(g,28.2,.12,16.2,std(0x88908d,.95),40,7.02,-280)
  function disc(x,y,z){const d=cyl(g,.16,.16,.03,lightDisc,x,y,z,16);d.castShadow=false;return d}
  for(let ix=0;ix<4;ix++)for(let iz=0;iz<3;iz++)disc(36+ix*5.2,6.93,-284+iz*4.2)
  for(let iz=0;iz<2;iz++)disc(40,6.93,-283+iz*6)
- function point(x,y,z,i,d,col=0xffd9a0){const l=new T.PointLight(col,i,d,2);l.position.set(x,y,z);g.add(l);return l}
+ function point(x,y,z,i,d,col=0xffd9a0){const l=new T.PointLight(col,i,d,2);l.position.set(x,y,z);scene.add(l);return l}
  point(29,3.1,-280,14,10); point(45,6.2,-280,21,16,0xfff2dc);
  for(const x of [35,41,47,53]){
    box(g,.34,.16,15.9,lining,x,6.87,-280)
@@ -1411,6 +1496,11 @@ function mulberry(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5;let t=Math.imul
 const npcs=new Map()
 const checkedInState={done:false}
 const story=chapter(scene,W,ctx,people,npcs,stopExercise,npcWalk,checkedInState,stations)
+ctx.npcs=npcs
+ctx.story=story
+ctx.hitNpc=story.hit
+const powers=createPowers(scene,W,ctx,people)
+ctx.powers=powers
 const chatCounts={}
 function rngFor(id){let h=2166136261;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);return mulberry(h)}
 function npcOf(id){return npcs.get(id)}
@@ -1732,6 +1822,7 @@ let currentInteract=null
 const deskPoint={x:SITE.desk.x,z:SITE.desk.z-1.2}
 function detectInteract(){
   currentInteract=null
+  if(ctx.game.walk.roof||ctx.game.walk.flying)return
   if(combat.bout||combat.down>0||ctx.uiMode()!=='play'||!people.loaded||dialogue||sessions.has(people.player)||exiting)return
   const g=gameCtl()
   if(g.driving)return
@@ -1901,28 +1992,52 @@ window.addEventListener('keydown',e=>{
  // exterior furniture, signage, structural meshes and all collision geometry.
  const details=g.children.filter(o=>o.name.startsWith('Asset_')&&o.position.x>31.6)
  function detailVisibility(view){
+   const eye=ctx.camera.position
+   const above=eye.y>7.7&&eye.x>26&&eye.x<54&&Math.abs(eye.z+280)<8
+   const nearGym=(view.x-40)**2+(view.z+280)**2<65**2
+   // The solid deck occludes the whole exercise floor when viewed
+   // from inside its footprint. Keep physics and schedules running.
+   for(const st of stations)st.group.visible=!above&&nearGym
    for(const o of details){
      const {x,z}=o.position
      const span=Math.abs(z+280)<9?34:29
-     o.visible=(view.x-x)**2+(view.z-z)**2<span*span
+     o.visible=!(above&&Math.abs(z+280)<8)&&(view.x-x)**2+(view.z-z)**2<span*span
    }
  }
+ // Batch immutable shell parts per venue. Meshes with different base
+ // colours can share a draw when all other surface properties match.
  const batches=new Map()
  for(const mesh of [...g.children]){
-   if(!mesh.isMesh||mesh.isInstancedMesh||Array.isArray(mesh.material)||mesh.material.transparent||fans.includes(mesh)||(mesh.material.map&&!mesh.material.map.isCanvasTexture)||mesh.material.emissiveIntensity>1)continue
-   const key=mesh.material.uuid
-   if(!batches.has(key))batches.set(key,[])
-   batches.get(key).push(mesh)
+   if(!mesh.isMesh||mesh.isInstancedMesh||Array.isArray(mesh.material)||mesh.material.transparent||fans.includes(mesh)||!mesh.visible)continue
+   const m=mesh.material
+   if(m.map&&!m.map.isCanvasTexture)continue
+   const tint=m.isMeshStandardMaterial&&!m.isMeshPhysicalMaterial&&!m.map&&!m.normalMap&&!m.roughnessMap&&!m.metalnessMap&&!m.aoMap&&!m.alphaMap&&!m.bumpMap&&!m.emissiveMap&&!m.vertexColors&&!m.envMap
+   const zone=mesh.position.z< -292?0:mesh.position.z> -268?2:1
+   const key=[zone,mesh.castShadow,mesh.receiveShadow,mesh.renderOrder,mesh.geometry.index!==null,
+     tint?[m.side,m.roughness,m.metalness,m.emissive.getHex(),m.emissiveIntensity,m.flatShading,m.depthWrite,m.polygonOffset,m.envMapIntensity].join('/'):m.uuid].join('|')
+   if(!batches.has(key))batches.set(key,{list:[],tint})
+   batches.get(key).list.push(mesh)
  }
- for(const list of batches.values()){
-   if(list.length<5)continue
-   const parts=list.map(m=>{m.updateMatrix();return m.geometry.clone().applyMatrix4(m.matrix)})
+ for(const {list,tint} of batches.values()){
+   if(list.length<3)continue
+   const parts=list.map(m=>{
+     m.updateMatrix()
+     const part=m.geometry.clone().applyMatrix4(m.matrix)
+     if(tint){
+       const colors=new Float32Array(part.attributes.position.count*3)
+       for(let i=0;i<colors.length;i+=3)m.material.color.toArray(colors,i)
+       part.setAttribute('color',new T.BufferAttribute(colors,3))
+     }
+     return part
+   })
    const merged=mergeGeometries(parts)
-   if(!merged)continue
-   const mesh=new T.Mesh(merged,list[0].material)
-   mesh.castShadow=mesh.receiveShadow=true
-   g.remove(...list);g.add(mesh)
    parts.forEach(p=>p.dispose())
+   if(!merged)continue
+   const first=list[0],material=tint?first.material.clone():first.material
+   if(tint){material.color.setHex(0xffffff);material.vertexColors=true}
+   const mesh=new T.Mesh(merged,material)
+   mesh.castShadow=first.castShadow;mesh.receiveShadow=first.receiveShadow;mesh.renderOrder=first.renderOrder
+   g.remove(...list);g.add(mesh)
  }
  const shadeTex=canvasTex(128,128,c=>{
    const gradient=c.createRadialGradient(64,64,2,64,64,63)
@@ -1951,7 +2066,7 @@ window.addEventListener('keydown',e=>{
      if(n?.dead&&n.landing){shadow(n.landing.x,n.corpseY+.036,n.landing.z,1.45,2.75,p.yaw);continue}
      if(!p.loaded||!p.group.visible)continue
      const pos=p.group.position
-     shadow(pos.x,W.floor(pos.x,pos.z)+.038,pos.z,.98,.68,p.group.rotation.y)
+     shadow(pos.x,W.floor(pos.x,pos.z)+(p===people.player?ctx.game.walk.roof||0:0)+.038,pos.z,.98,.68,p.group.rotation.y)
    }
    for(const n of npcs.values())if(n.isCrowd){
      const v=n.person.group.position
@@ -1964,7 +2079,6 @@ window.addEventListener('keydown',e=>{
  const tmpV=new T.Vector3()
  function update(dt,t,playerPos){
    gameNow=t
-   detailVisibility(playerPos)
    // doors swing when someone is near the entrance
    const wk=ctx.game.walk
    let nearDoor=!ctx.game.driving&&Math.hypot(wk.x-25.5,wk.z+280)<4.8
@@ -1982,7 +2096,8 @@ window.addEventListener('keydown',e=>{
    if(castSpawned)setupNPCs()
    exerciseTick(dt,t)
    liftTick(dt)
-   brainTick(dt,t)
+   const worldDt=dt*(powers.timeScale??1)
+   brainTick(worldDt,t)
    detectInteract()
    if(sessions.has(people.player)&&ctx.uiMode()==='play'){
      promptEl.hidden=false
@@ -1992,19 +2107,22 @@ window.addEventListener('keydown',e=>{
      promptEl.innerHTML=(currentInteract.noKey?'':'<kbd>E</kbd> ')+currentInteract.label
    }else promptEl.hidden=true
    if(dialogue&&ctx.uiMode()==='play')closeDialogue(false)
-   people.update(dt)
-   if(!ctx.game.driving && !people.exerciseActive && Math.abs(wk.x-32.92)<1.12 && Math.abs(wk.z+282.4)<1.18){
+   powers.update(dt,t)
+   people.update(dt,worldDt)
+   powers.afterPose(dt)
+   detailVisibility(playerPos)
+   if(!wk.air && !ctx.game.driving && !people.exerciseActive && Math.abs(wk.x-32.92)<1.12 && Math.abs(wk.z+282.4)<1.18){
      people.player.group.visible=false
      ctx.camera.position.set(wk.x,lift.y+1.58,wk.z)
      ctx.camera.rotation.set(wk.pitch,wk.yaw,0,'YXZ')
    }
    exitingTick(dt)
    separate()
-   combat.attackers=[...npcs.values()].filter(n=>n.fight).length
+   let atkCount=0;for(const n of npcs.values())if(n.fight)atkCount++;combat.attackers=atkCount
    if(combat.down>0){
-     combat.down-=dt
+     combat.down=Math.max(0,combat.down-dt)
      if(combat.down<=0){combat.hp=combat.max;ctx.game.setFrozen(false);ctx.game.setWalk(7,-280,-Math.PI/2,0)}
-   }else if(combat.hp<combat.max&&gameNow-combat.lastHit>6)combat.hp=Math.min(combat.max,combat.hp+dt*4)
+   }else if(combat.hp<combat.max&&gameNow-combat.lastHit>3.5)combat.hp=Math.min(combat.max,combat.hp+dt*12)
    if(combat.shake>0)combat.shake=Math.max(0,combat.shake-dt)
    boutTick(dt)
    if(!ctx.game.driving&&!people.exerciseActive&&ctx.uiMode()==='play'){
@@ -2017,10 +2135,10 @@ window.addEventListener('keydown',e=>{
      }
    }else combat.block=false
    setVitals()
-   shopTick(dt,wk);radioTick();story.tick(dt);crowd.tick(dt,ctx.game.driving?ctx.game.car:wk,combatTick,ctx.uiMode()==='play'&&!document.hidden);ctx.traffic?.patrol.tick(dt,ctx.game,npcs,ctx);contacts();updateBoard(stations);updateBoard.tickMedia?.(playerPos.x,playerPos.z,!ctx.game.driving&&ctx.uiMode()==='play'&&!document.hidden)
+   shopTick(dt,wk);radioTick();story.tick(dt);crowd.tick(worldDt,ctx.game.driving?ctx.game.car:wk,combatTick,ctx.uiMode()==='play'&&!document.hidden);ctx.traffic?.patrol.tick(worldDt,ctx.game,npcs,ctx);contacts();updateBoard(stations);updateBoard.tickMedia?.(playerPos.x,playerPos.z,!ctx.game.driving&&ctx.uiMode()==='play'&&!document.hidden)
    // Soft corpse collision: walk around a body on its own floor, no permanent
    // world blocks (which would also block the other floor).
-   if(!ctx.game.driving)for(const n of npcs.values()){
+   if(!ctx.game.driving&&!wk.air)for(const n of npcs.values()){
      if(!n.dead)continue
      const pos=n.landing||n.person.group.position,wk=ctx.game.walk
      if(Math.abs(W.floor(wk.x,wk.z)-(n.corpseY??pos.y))>.6)continue
@@ -2035,7 +2153,7 @@ window.addEventListener('keydown',e=>{
        const gp=n.person.group.position,cp=ctx.camera.position
        const dist=Math.hypot(playerPos.x-gp.x,playerPos.z-gp.z)
        const camDist=Math.hypot(cp.x-gp.x,cp.y-(gp.y+1.45),cp.z-gp.z)
-       n.person.group.visible=(n.isCrowd||dist<68)&&(ctx.game.driving||camDist>0.78)
+       n.person.group.visible=n.isPolice||(n.isCrowd||dist<68)&&(ctx.game.driving||camDist>0.78)
        continue
      }
      const a=ctx.camera.position,b=people.player.group.position
@@ -2049,5 +2167,5 @@ window.addEventListener('keydown',e=>{
    return approached
  }
  globalThis.meridianAssetsReady=waitAssetsReady
- return {group:g,story,update,lift,npcs,crowd,SITE,fans,doorLeaves,people,stations,get currentInteract(){return currentInteract},combat,startExercise:(st,per,isP)=>startExercise(st,per,isP),stopExercise:(per,q)=>stopExercise(per,q),get approached(){return approached}}
+ return {group:g,story,update,lift,npcs,crowd,SITE,fans,doorLeaves,people,stations,powers,get currentInteract(){return currentInteract},combat,startExercise:(st,per,isP)=>startExercise(st,per,isP),stopExercise:(per,q)=>stopExercise(per,q),get approached(){return approached}}
 }

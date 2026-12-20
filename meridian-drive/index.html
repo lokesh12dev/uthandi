@@ -11,7 +11,12 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23081319'/%3E%3Cpath d='M9 26V6h15M9 16h11' fill='none' stroke='%23bcf5dc' stroke-width='4' stroke-linecap='square'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css?v=en3">
 <link rel="stylesheet" href="touch.css?v=en3">
-<link rel="stylesheet" href="gym.css?v=en3">
+<link rel="preload" href="./assets/bmw/m8.bin" as="fetch" crossorigin fetchpriority="high">
+<link rel="preload" href="./assets/people/metro/lucaalt.glb" as="fetch" crossorigin>
+<link rel="preload" href="./assets/people/metro/action.json?v=en15" as="fetch" crossorigin>
+<link rel="modulepreload" href="./vendor/package/build/three.module.js">
+<link rel="preload" as="image" href="./assets/power-art.webp" fetchpriority="low">
+<link rel="stylesheet" href="gym.css?v=en15">
 <script type="importmap">
 {"imports":{"three":"./vendor/package/build/three.module.js","three/addons/":"./vendor/package/examples/jsm/"}}
 </script>
@@ -41,7 +46,7 @@ window.addEventListener('error',e=>fail(e.error||e.message+' '+e.filename+':'+e.
 window.addEventListener('unhandledrejection',e=>fail(e.reason))
 if(qa)console.error=(...args)=>fail('ERR '+args.join(' '))
 try{
-  const game=await import('./src/game.js?v=en6')
+  const game=await import('./src/game.js?v=en15')
   await game.start(qa)
   if(!qa&&failure.hidden)host?.postMessage('ready')
 }catch(error){fail(error)}

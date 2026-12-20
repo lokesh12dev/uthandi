@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),fs=require('fs')
  const browser=await chromium.launch({channel:'chrome',headless:false,args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
  try{
  const p=await browser.newPage({viewport:{width:820,height:480}})
- p.on('pageerror',e=>console.log('ERROR',e.message.slice(0,250)))
+ const errors=[];p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.type()==='error'||m.text().startsWith('unit'))console.log(m.text().slice(0,180))})
  await p.addInitScript(()=>localStorage.setItem('lastSet2',JSON.stringify({quality:1,volume:0,blur:0})))
  await p.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'})
@@ -43,10 +43,11 @@ const {chromium}=require('playwright'),fs=require('fs')
      const settleMs=performance.now()-enter,origin=a.game.position.clone()
      a.game.key('KeyW',true)
      let prev=await frame(),last=a.time
-     const start=prev,dt=[]
+     const start=prev,dt=[],stalls=[]
      while(prev-start<10000||dt.length<8){
        const now=await frame()
        if(last===a.time)continue
+       if(now-prev>100)stalls.push({ms:now-prev,position:a.game.position.toArray(),programs:a.renderer.info.programs.length})
        dt.push(now-prev);last=a.time;prev=now
      }
      a.game.key('KeyW',false)
@@ -54,10 +55,11 @@ const {chromium}=require('playwright'),fs=require('fs')
      shots[mode]=a.renderer.domElement.toDataURL('image/jpeg',.94)
      if(a.game.driving!==(mode==="drive")||origin.distanceTo(a.game.position)<1)throw Error("No movement during "+mode)
      const sorted=dt.slice().sort((x,y)=>x-y)
-     samples.push({mode,settleMs,moved:origin.distanceTo(a.game.position),driving:a.game.driving,frames:dt.length,ms:prev-start,fps:1000*dt.length/(prev-start),p95:sorted[Math.ceil(dt.length*.95)-1],crowd:a.gym.crowd.active.length,level:a.traffic.patrol.level,position:a.game.position.toArray()})
+     samples.push({mode,settleMs,stalls,moved:origin.distanceTo(a.game.position),driving:a.game.driving,frames:dt.length,ms:prev-start,fps:1000*dt.length/(prev-start),maxFrame:sorted.at(-1),over100:dt.filter(t=>t>100).length,p99:sorted[Math.ceil(dt.length*.99)-1],p95:sorted[Math.ceil(dt.length*.95)-1],crowd:a.gym.crowd.active.length,level:a.traffic.patrol.level,position:a.game.position.toArray()})
    }
    return {gpu,viewport:[innerWidth,innerHeight],thirdPerson:true,quality:a.settings.quality,samples}
  })
+ if(errors.length)throw Error(errors.join('\n'))
  console.log(JSON.stringify(data));fs.writeFileSync('work/'+(process.argv[2]||'live-fps')+'.json',JSON.stringify(data,null,2))
  for(const [key,url] of Object.entries(await p.evaluate(()=>window.shots)))fs.writeFileSync("work/"+key+".jpg",Buffer.from(url.split(",")[1],"base64"))
  }finally{await browser.close()}

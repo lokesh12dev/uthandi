@@ -10,7 +10,7 @@ export function controller({world:W,bmw,traffic,camera,audio,settings,notice}){
  let armYaw=0,aimYaw=0,armLag=0,breath=0,lift=0,boost=0,aim=0
  let driving=false,cockpit=false,lights=null,lastLook=-100,camYaw=0,tilt=0,orbit=0,viewZoom=0,susp=0,lastImpact=-2
   let frozen=false
- const keys=new Set(),position=new T.Vector3(),tmp=new T.Vector3()
+ const keys=new Set(),position=new T.Vector3(),tmp=new T.Vector3(),audioState={}
  const down=(...a)=>a.some(k=>keys.has(k))
  const distance=()=>hypot(car.x-walk.x,car.z-walk.z)
  function touches(x,z,r){return W.blocked(x,z,r)||traffic.blocked(x,z,r)}
@@ -21,6 +21,7 @@ export function controller({world:W,bmw,traffic,camera,audio,settings,notice}){
  function clear(x,z){return !touches(x,z,.307)&&!inCar(x,z,.305)}
  function seat(){
    if(!driving){
+     if(walk.flying||walk.air>.2){notice('Land before entering the BMW');return}
      if(distance()>4.05){notice('Walk up to the BMW');return}
      driving=true;car.engine=true;audio.cue('enter')
      boom=Infinity;camYaw=car.yaw;tilt=orbit=0;car.speed=0
@@ -45,7 +46,7 @@ export function controller({world:W,bmw,traffic,camera,audio,settings,notice}){
    if(keys.has(code))return
    keys.add(code)
    if(code==='KeyF')seat()
-   if(!driving&&code==='Space'&&!walk.air)walk.vy=4.05
+   if(!driving&&code==='Space'&&!walk.flying&&(!walk.air||walk.roof&&walk.air<=walk.roof+.001))walk.vy=walk.flash?6.0:4.05
    if(code==='KeyC'&&driving){boom=Infinity;cockpit=!cockpit;tilt=orbit=0;camYaw=car.yaw;lastLook=-100}
    if(code==='KeyL')lights=!car.lights
    if(code==='KeyR'&&!driving){const dir=angle(walk.yaw,Math.atan2(walk.x-car.x,walk.z-car.z))
@@ -96,23 +97,85 @@ export function controller({world:W,bmw,traffic,camera,audio,settings,notice}){
      walk.pitch=clamp(walk.pitch-dy*k,-.79,1.19)
    }
  }
+ function support(x,z,y){
+   const roof=W.roofAt?.(x,z)
+   return roof!=null&&y>=roof-.001?roof:W.floor(x,z)
+ }
  function walkStep(dt){
-   walk.vy=(walk.vy||0)-11*dt
-   walk.air=Math.max(0,(walk.air||0)+walk.vy*dt)
-   if(!walk.air)walk.vy=0
    const f=walk.forward||(+down('KeyW','ArrowUp')-down('KeyS','ArrowDown')),s=walk.side||(+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'))
    const norm=hypot(s,f)
-   const speed=(down('KeyX')?6.4:down('ShiftLeft','ShiftRight')?4.25:walk.pace||2.15)*min(1,norm)
-   // Heavier accelerate/decelerate curve: eager from standstill, firmer when
-   // braking, so starting and stopping a sprint carries real weight.
-   walk.speed=drift(walk.speed,norm?speed:0,norm?(speed>walk.speed?9.5:13):12,dt)
-   if(!norm)return
-   const stride=dt*walk.speed/norm,x=walk.x,z=walk.z
-   const xx=x+(s*cos(walk.yaw)-f*sin(walk.yaw))*stride,zz=z-(s*sin(walk.yaw)+f*cos(walk.yaw))*stride
-   if(clear(xx,z)&&abs(W.floor(xx,z)-W.floor(x,z))<.4)walk.x=xx
-   if(clear(walk.x,zz)&&abs(W.floor(walk.x,zz)-W.floor(walk.x,z))<.4)walk.z=zz
-   if(walk.x===x&&walk.z===z)walk.speed=0
-   walk.bob+=hypot(walk.x-x,walk.z-z)*2.35
+   if(walk.flying){
+     walk.vy=0
+     const boost=down('ShiftLeft','ShiftRight','KeyX')
+     const speed=(boost?24:10)/max(1,norm)
+     const climb=down('Space')?1:down('ControlLeft','ControlRight','KeyC')?-1:0
+     const rate=norm?6:9
+     walk.flightX=drift(walk.flightX,(s*cos(walk.yaw)-f*sin(walk.yaw))*speed,rate,dt)
+     walk.flightZ=drift(walk.flightZ,-(s*sin(walk.yaw)+f*cos(walk.yaw))*speed,rate,dt)
+     walk.flightY=drift(walk.flightY,climb*(boost?(climb<0?16:14):9)+(climb>=0?6.67*min(1,walk.takeoff/max(dt,.0001)):0),10,dt)
+     walk.takeoff=max(0,walk.takeoff-dt)
+     // Preserve world height over uneven terrain. Sweep at foot height to
+     // prevent skipping thin walls and allow clearance over cars and fences.
+     const steps=max(1,Math.ceil(dt*hypot(walk.flightX,walk.flightZ,walk.flightY)/.22))
+     const h=dt/steps
+     let y=W.floor(walk.x,walk.z)+walk.air
+     function open(x,z,alt){
+       const above=alt-W.floor(x,z)
+       return above>=0&&!W.blocked(x,z,.34,above+.0001)&&(above>2.1||!traffic.blocked(x,z,.32)&&!inCar(x,z,.32))
+     }
+     for(let i=0;i<steps;i++){
+       const floor=support(walk.x,walk.z,y)
+       const roof=W.roofAt?.(walk.x,walk.z)
+       const cap=roof!=null&&y<roof-.001?(roof<=5.1?3.02:5.1):120
+       const next=clamp(y+walk.flightY*h,floor,cap)
+       if(next>=y||open(walk.x,walk.z,next))y=next
+       else walk.flightY=0
+       const x=walk.x+walk.flightX*h,z=walk.z+walk.flightZ*h
+       if(open(x,walk.z,y))walk.x=x
+       else walk.flightX=0
+       if(open(walk.x,z,y))walk.z=z
+       else walk.flightZ=0
+     }
+     const ground=W.floor(walk.x,walk.z)
+     walk.roof=max(0,support(walk.x,walk.z,y)-ground)
+     walk.air=max(walk.roof,y-ground)
+     walk.speed=hypot(walk.flightX,walk.flightZ)
+     return
+   }
+   const ground=W.floor(walk.x,walk.z),worldY=ground+(walk.air||0)
+   walk.roof=max(0,support(walk.x,walk.z,worldY)-ground)
+   walk.vy=(walk.vy||0)-11*dt
+   walk.air=max(walk.roof,(walk.air||0)+walk.vy*dt)
+   if(walk.air<=walk.roof)walk.vy=0
+   const flashOn=!!walk.flash
+   const brake=flashOn&&down('KeyS','ArrowDown')
+   const mf=flashOn?(brake?0:(f||1)):f
+   const ms=s
+   const mNorm=hypot(ms,mf)
+   const flashSpd=down('ShiftLeft','ShiftRight','KeyX')?32:24
+   const speed=flashOn?(brake?0:flashSpd)*min(1,mNorm):(down('KeyX')?6.4:down('ShiftLeft','ShiftRight')?4.25:walk.pace||2.15)*min(1,mNorm)
+   walk.speed=drift(walk.speed,mNorm?speed:0,flashOn?18:(mNorm?(speed>walk.speed?9.5:13):12),dt)
+   if(!mNorm||walk.speed<.01)return
+   const totalStride=dt*walk.speed/mNorm,x0=walk.x,z0=walk.z
+   const sub=max(1,Math.ceil(totalStride/.22)),stride=totalStride/sub
+   const dx=(ms*cos(walk.yaw)-mf*sin(walk.yaw))*stride,dz=-(ms*sin(walk.yaw)+mf*cos(walk.yaw))*stride
+   for(let i=0;i<sub;i++){
+     const x=walk.x,z=walk.z,xx=x+dx,zz=z+dz
+     if(walk.roof||walk.air>1){
+       const y=W.floor(x,z)+walk.air
+       const freeAt=(ax,az)=>!W.blocked(ax,az,.31,y-W.floor(ax,az)+.0001)
+       if(freeAt(xx,z))walk.x=xx
+       if(freeAt(walk.x,zz))walk.z=zz
+       const floor=W.floor(walk.x,walk.z)
+       walk.roof=max(0,support(walk.x,walk.z,y)-floor)
+       walk.air=max(walk.roof,y-floor)
+     }else{
+       if(clear(xx,z)&&abs(W.floor(xx,z)-W.floor(x,z))<.45)walk.x=xx
+       if(clear(walk.x,zz)&&abs(W.floor(walk.x,zz)-W.floor(walk.x,z))<.45)walk.z=zz
+     }
+   }
+   if(walk.x===x0&&walk.z===z0)walk.speed=0
+   walk.bob+=hypot(walk.x-x0,walk.z-z0)*(flashOn?1.15:2.35)
  }
  function free(x,z,yaw,staticOnly=false){
   const c=cos(yaw),s=sin(yaw)
@@ -192,7 +255,7 @@ export function controller({world:W,bmw,traffic,camera,audio,settings,notice}){
      camera.position.copy(position);camera.position.y+=1.623+lift+(walk.air||0)
      camera.position.x+=.013*sin(walk.bob*.5)*sway
      camera.rotation.set(walk.pitch+(walk.recoil||0)+.0035*sin(walk.bob*2)*sway,walk.yaw,.006*sin(walk.bob)*sway,'YXZ')
-     lens=walk.ads?42:51.6+3.4*sway
+     lens=walk.ads?42:51.6+3.4*sway+(walk.flash?clamp((walk.speed||0)/24,0,1)*16:0)
    }else{
      if(time-lastLook>1.37&&abs(speed)>1.5){orbit=drift(angle(0,orbit),0,3.84,dt);tilt=drift(tilt,0,3.84,dt)}
      if(inside){
@@ -258,7 +321,11 @@ export function controller({world:W,bmw,traffic,camera,audio,settings,notice}){
    if(camera.fov!==lens||camera.near!==(inside?.041:.155)){camera.near=inside?.041:.155;camera.fov=lens;camera.updateProjectionMatrix()}
    camera.updateMatrixWorld(true)
    const surf=W.land(who.x,who.z)
-   audio.update(dt,{...car,speed:who.speed,driving,inside,grass:surf==='grass',gravel:surf==='gravel',city:city(who.x,who.z),wind:sky.wind,rain:sky.rain,night:sky.night})
+   Object.assign(audioState,car)
+   audioState.speed=who.speed;audioState.driving=driving;audioState.inside=inside
+   audioState.grass=surf==='grass';audioState.gravel=surf==='gravel'
+   audioState.city=city(who.x,who.z);audioState.wind=sky.wind;audioState.rain=sky.rain;audioState.night=sky.night
+   audio.update(dt,audioState)
  }
- return {walk,car,keys,position,distance,tick,pose,jump,look,key,setFrozen(v){frozen=!!v},get frozen(){return frozen},setWalk(x,z,yaw,pitch=0){walk.x=x;walk.z=z;if(yaw!==undefined)walk.yaw=yaw;walk.pitch=pitch;walk.speed=0;walk.bob=0},wheel(v){if(driving&&!cockpit)viewZoom=clamp(viewZoom+clamp(v/100,-1,1)*.33,-1.14,3.8)},get driving(){return driving},get inside(){return driving&&cockpit}}
+ return {walk,car,keys,position,distance,canStand:clear,tick,pose,jump,look,key,setFrozen(v){frozen=!!v},get frozen(){return frozen},setWalk(x,z,yaw,pitch=0){walk.roof=walk.air=walk.vy=0;walk.x=x;walk.z=z;if(yaw!==undefined)walk.yaw=yaw;walk.pitch=pitch;walk.speed=0;walk.bob=0},wheel(v){if(driving&&!cockpit)viewZoom=clamp(viewZoom+clamp(v/100,-1,1)*.33,-1.14,3.8)},get driving(){return driving},get inside(){return driving&&cockpit}}
 }

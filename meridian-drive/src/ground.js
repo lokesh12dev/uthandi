@@ -200,9 +200,25 @@ export async function createGround(scene,W){
  const pool=new T.WebGLRenderTarget(640,360,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipMapLinearFilter})
  const mirrored=new T.PerspectiveCamera(),dir=new T.Vector3(),hidden=[]
  const reflection={value:pool.texture},proj={value:new T.Matrix4()},enabled={value:0}
- function reflect(renderer,eye,car,quality){
-   enabled.value=0
-   if(quality===0||wet.value<.26||eye.position.y>12)return
+ const reflectionPosition=new T.Vector3(),reflectionRotation=new T.Quaternion()
+ let reflectionTime=-Infinity,reflectionQuality=-1,reflectionAspect=0
+ function reflect(renderer,eye,car,quality,time,driving,active,refresh){
+   if(!active||quality===0||wet.value<.26||eye.position.y>12){
+     enabled.value=0;reflectionTime=-Infinity
+     return
+   }
+   // Reuse the projected reflection between updates. Camera cuts and
+   // changes to the render settings refresh it immediately.
+   const interval=driving?1/30:1/20
+   if(!refresh&&reflectionQuality===quality&&reflectionAspect===eye.aspect&&
+      time>=reflectionTime&&time-reflectionTime<interval&&
+      reflectionPosition.distanceToSquared(eye.position)<4&&
+      Math.abs(reflectionRotation.dot(eye.quaternion))>.9985){
+     enabled.value=1
+     return
+   }
+   reflectionTime=time;reflectionQuality=quality;reflectionAspect=eye.aspect
+   reflectionPosition.copy(eye.position);reflectionRotation.copy(eye.quaternion)
    const w=quality===2?1152:640
    pool.setSize(w,Math.max(144,Math.round(w/eye.aspect)))
    mirrored.position.copy(eye.position);mirrored.position.y*=-1

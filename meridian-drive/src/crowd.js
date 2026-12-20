@@ -1,5 +1,5 @@
 import { Color } from 'three'
-import { Person } from './people.js?v=en6'
+import { Person } from './people.js?v=en15'
 
 // 24 unique outfits across 18 civilian faces (player Luca & officer Ryan excluded).
 const MODELS = [
@@ -175,7 +175,7 @@ export function createStreetCrowd(scene, W, npcs, { activeCount = 24 } = {}) {
       const p = new Person('Resident', 'metro/' + MODELS[i % MODELS.length] + '.glb')
       p.group.visible = false
       await p.load()
-      if (p.loaded) { scene.add(p.group); pool.push(p); refresh = 0 }
+      if (p.loaded) { pool.push(p); refresh = 0 }
     }, 105 * i)
   }
 
@@ -202,7 +202,7 @@ export function createStreetCrowd(scene, W, npcs, { activeCount = 24 } = {}) {
       const { npc, r } = active[i], p = npc.person, v = p.group.position
       if (Math.hypot(view.x - v.x, view.z - v.z) < 92 || npc.fall) continue
       r.hp = npc.hp; r.px = v.x; r.pz = v.z; r.live = false
-      p.group.visible = false; pool.push(p); npcs.delete(npc.id); active.splice(i, 1)
+      p.group.visible = false; p.group.removeFromParent(); pool.push(p); npcs.delete(npc.id); active.splice(i, 1)
     }
     const near = []
     for (const r of residents) {
@@ -215,6 +215,7 @@ export function createStreetCrowd(scene, W, npcs, { activeCount = 24 } = {}) {
       const j = pool.findIndex(p => p.file === persona.model)
       if (j < 0 || W.blocked(r.px, r.pz, 0.3)) continue
       const p = pool.splice(j, 1)[0]
+      scene.add(p.group)
       p.mixer.stopAllAction(); p.current = null; p.clearPose()
       p.name = persona.name; p.height = persona.height; p.group.scale.setScalar(p.height)
       tintPersonMaterials(p, persona)

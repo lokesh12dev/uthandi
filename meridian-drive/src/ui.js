@@ -1,7 +1,7 @@
 import {mouseLook} from './mouse.js'
-import {skies} from './climate.js'
+import {skies} from './climate.js?v=en15'
 import {depots,spot,clamp,PI} from './atlas.js'
-import {createRadar} from './radar.js?v=en3'
+import {createRadar} from './radar.js?v=en15'
 const icons={
  play:'M4 12h15m-6-6 6 6-6 6',
  pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
@@ -30,8 +30,8 @@ export function hud(api){
  let releasedAt=-1000
  let mode='intro',page='root',hide=false,hold=0,now=0,dirty=true
  const isHost=false
- app.innerHTML='<div id="menu"><div id="brand">'+'<a href="credits.html" data-act="credits">'+svgLogo+' FORGE</a></div><div id="panel"></div><div id="edition">FORGE &nbsp; / &nbsp; EPISODE 01</div><div id="meta"></div></div><div id="hud" hidden><div id="area"></div><div id="readout"></div><div id="action"></div><div id="hint"></div></div><div id="fps"></div><div id="note"></div>'
- const panel=get('panel'),menu=get('menu'),info=get('hud'),note=get('note'),area=get('area'),action=get('action'),read=get('readout')
+ app.innerHTML='<div id="menu"><div id="brand">'+'<a href="credits.html" data-act="credits">'+svgLogo+' FORGE</a></div><div id="panel"></div><div id="edition">FORGE &nbsp; / &nbsp; EPISODE 01</div><div id="meta"></div></div><div id="hud" hidden><div id="area"></div><div id="readout"></div><div id="action"></div><div id="hint"></div></div><div id="wanted" hidden></div><div id="fps"></div><div id="note"></div>'
+ const panel=get('panel'),menu=get('menu'),info=get('hud'),note=get('note'),area=get('area'),action=get('action'),read=get('readout'),wanted=get('wanted')
  const blurb=()=>get('meta').innerHTML='<b>BODY MECHANICS</b><span>UTHANDI &nbsp; / &nbsp; CHENNAI</span>'
  const radar=createRadar(api)
  const save=()=>{if(api.qa)return;try{localStorage.setItem('lastSet2',JSON.stringify(s))}catch{}}
@@ -71,14 +71,14 @@ export function hud(api){
    const bar=(k,title,lo,hi)=>'<label><span>'+title+'</span><output>'+Math.round(s[k]*100)+'%</output><input aria-label="'+title+'" type="range" data-id="'+k+'" min="'+lo+'" max="'+hi+'" value="'+Math.round(s[k]*100)+'"></label>'
    panel.innerHTML=heading('FORGE','Settings')+'<div class="quality">'+['Low','High','Ultra'].map((t,i)=>'<button class="'+(s.quality===i?'active':'')+'" data-act="q'+i+'">'+t+'</button>').join('')+'</div>'+
     bar('ev','Brightness',60,165)+bar('sensitivity','Mouse sensitivity',15,190)+bar('blur','Blur',0,100)+bar('volume','Volume',0,100)+
-    row('speech','Spoken dialogue','sliders',s.speech?'On':'Off')+row('guidance','Direction arrow','pin',s.guidance?'On':'Off')+row('stats','Show FPS','sliders',s.showFps?'Yes':'No')+row('screen','Fullscreen','play',key('F11'))+row('keys','Controls','auto')+row('credits','Credits','pin','M. Lokesh')
+    row('speech','Spoken dialogue','sliders',s.speech?'On':'Off')+row('guidance','Direction arrow','pin',s.guidance?'On':'Off')+row('stats','Show FPS','sliders',s.showFps?'Yes':'No')+row('screen','Fullscreen','play',key('F11'))+row('customHud','Edit touch layout','sliders')+row('keys','Controls','auto')+row('credits','Credits','pin','M. Lokesh')
    for(const o of panel.querySelectorAll('input'))o.oninput=()=>{
     s[o.dataset.id]=o.value/100;o.previousElementSibling.value=o.value+'%';audio.volume(s.volume);dirty=true;save()
     if(o.dataset.id==='volume')try{window.dispatchEvent(new CustomEvent('volumechange',{detail:s.volume}))}catch{}
    }
   }else if(p==='keys'){
    panel.innerHTML=heading('FORGE','Controls')+[
-    ['W A S D','Move'],['Mouse','Look around'],['Shift','Run or use nitro'],['X','Sprint'],['Q','Tools · select with 1–9 or 0'],['J / K','Use tool / kick'],['T','Last Bell sparring'],['G','Hold guard'],['N','Forge music'],['B','Toggle voices'],['F','Get in or out of the BMW'],['C','Hold for front view on foot · switch driving camera'],['Wheel','Change camera distance'],['Space','Jump or handbrake'],['L','Lights'],['M','Map and fast travel'],['P','Weather'],['R','Distance to the BMW'],['H','Hide HUD'],['Esc','Pause'],['V','Third-person camera'],['E','Interact and exercise']
+    ['W A S D','Move'],['Mouse','Look around'],['Shift','Run or use nitro'],['X','Sprint'],['Q','Weapons & tools · 1–9 or 0'],['Z','Powers wheel · 1–9 or 0'],['Z 0','Invisibility · J toggle'],['Z T','Teleport · J blink'],['Z R','Recovery · J heal'],['Backspace','Restore people'],['Y','Toggle Storm Hammer + Shield combo'],['J / LMB','Fire weapon / throw power'],['K','Kick'],['O','Hold for shield · release to return to gun'],['G / RMB','Hold guard / Aim weapon'],['T','Last Bell sparring'],['N','Forge music'],['B','Toggle voices'],['F','Get in or out of the BMW'],['C','Hold for front view on foot · switch driving camera'],['Wheel','Change camera distance'],['Space','Jump or handbrake'],['L','Lights'],['M','Map and fast travel'],['P','Weather'],['R','Distance to the BMW'],['H','Hide HUD'],['Esc','Pause'],['V','Third-person camera'],['E','Interact and exercise']
    ].map(([k,t])=>'<div class="keyrow">'+key(k)+t+'</div>').join('')
   }else if(p==='credits'){
    panel.innerHTML=heading('FORGE','Credits')+
@@ -160,6 +160,16 @@ export function hud(api){
       request?.catch(()=>notice('Fullscreen is unavailable'))
     } else notice('Fullscreen is unavailable')
   }
+  if(id==='customHud'){
+    const active=document.documentElement.classList.contains('touch-play')
+    api.enableTouch(true)
+    menu.hidden=true
+    api.editLayout(save=>{
+      api.enableTouch(active||save)
+      open('settings')
+    })
+    return
+  }
   if(id==='layout'){
     api.enableTouch(!document.documentElement.classList.contains('touch-play'))
     hide=false;document.body.classList.remove('cleanFrame');resume()
@@ -181,19 +191,34 @@ export function hud(api){
   set(get('fps'),'<i></i>'+(fps||'—')+' FPS')
   radar.update(dt,now,!hide)
   if(hide)return
+  const stars=api.traffic?.patrol?.stars??0
+  wanted.hidden=!stars
+  if(stars){
+    const patrol=api.traffic.patrol,phase=patrol.heatState
+    wanted.dataset.phase=phase
+    wanted.style.setProperty('--remaining',patrol.cooldownProgress)
+    set(wanted,'★'.repeat(stars)+'<i>'+'★'.repeat(5-stars)+'</i>'+(phase==='spotted'?'':'<small>'+phase+'</small>'))
+  }
   hold-=dt
   if(hold<=0)note.classList.remove('up')
   set(area,icon('pin')+spot(g.position.x,g.position.z))
   set(action,(!drive&&g.distance()<=4.05)?key('F')+' Get in':drive&&Math.abs(g.car.speed)<1.8?key('F')+' Get out of the car':'')
-  set(read,drive?'<b>'+Math.round(Math.abs(g.car.speed)*3.6)+'</b> km/h &nbsp; '+(g.car.speed<-.15?'R':Math.abs(g.car.speed)<.2?'P':'D'+g.car.gear)+
-   '<span class="charge'+(g.car.boosting?' active':'')+'"><i style="width:'+Math.round(g.car.nitro*100)+'%"></i></span><small>'+(document.documentElement.classList.contains('touch-play')?'':'SHIFT &nbsp; ')+'NITRO &nbsp; '+Math.round(g.car.nitro*100)+'%</small>':'')
-  set(get('hint'),drive?key('Shift')+' Nitro '+key('C')+' Camera '+key('L')+' Lights '+key('M')+' Map '+key('Esc')+' Menu':key('WASD')+' Move '+key('Shift')+' Run '+key('X')+' Sprint '+key('V')+' View '+key('Q')+' Tools '+key('J/K')+' Hit / Kick '+key('Esc')+' Menu')
+  if(drive){
+    const kmh=Math.round(Math.abs(g.car.speed)*3.6)
+    const gear=g.car.speed<-.15?'R':Math.abs(g.car.speed)<.2?'P':'D'+g.car.gear
+    const rpmFrac=clamp(kmh/210,0,1)
+    const arcLen=238,dashOff=(arcLen*(1-rpmFrac)).toFixed(1)
+    const nit=Math.round(g.car.nitro*100)
+    set(read,'<div class="spd-dial'+(g.car.boosting?' boosting':'')+'"><svg class="spd-svg" viewBox="0 0 112 112"><circle class="spd-track" cx="56" cy="56" r="46"/><circle class="spd-arc" cx="56" cy="56" r="46" stroke-dasharray="238 300" stroke-dashoffset="'+dashOff+'"/><circle class="spd-red" cx="56" cy="56" r="46" stroke-dasharray="36 300" stroke-dashoffset="-202"/></svg><div class="spd-mid"><b>'+kmh+'</b><span>KM/H</span><em class="spd-gear">'+gear+'</em></div><div class="spd-nit"><i style="width:'+nit+'%"></i></div></div>')
+  }else set(read,'')
+  set(get('hint'),drive?key('Shift')+' Nitro '+key('C')+' Camera '+key('L')+' Lights '+key('M')+' Map '+key('Esc')+' Menu':key('WASD')+' Move '+key('Q')+' Weapons '+key('Z')+' Powers '+key('Y')+' Hammer '+key('O')+' Shield '+key('J/K')+' Attack '+key('Esc')+' Menu')
   get('hint').style.opacity=g.frozen?0:(now<11||drive&&Math.abs(g.car.speed)<4)?1:0
  }
  app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){if(b.tagName==='A'&&b.dataset.act==='credits')e.preventDefault();command(b.dataset.act)}})
  window.addEventListener('keydown',e=>{
-   if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+   if(e.altKey||(e.ctrlKey&&!g.walk.flying)||e.metaKey||e.repeat||api.gym.powers.wheelVisible)return
    const k=e.code
+   if(document.getElementById('layoutEditor'))return
    if(api.touring){if(k==='Escape')command('endTour');return}
    if(k==='Escape'){if(mode==='play')pause();else if(page!=='root')command('back');else if(mode==='pause'&&performance.now()-releasedAt>195)resume();return}
    if(mode!=='play'){

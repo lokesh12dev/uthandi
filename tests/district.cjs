@@ -8,6 +8,7 @@ async function run() {
  try {
   const page = await browser.newPage()
   const errors = []
+  page.on('console',m=>{if(m.text().startsWith('survival'))console.log(m.text())})
   page.on('pageerror', e=>errors.push(e.message))
   await page.route('**/gym-test', route=>route.fulfill({
     contentType:'text/html',
@@ -28,8 +29,9 @@ async function run() {
    const scene=new T.Scene()
    const {createPatrol}=await import('/src/patrol.js')
    const patrol=createPatrol(scene,world)
-   const gym = createGym(scene,world,{traffic:{patrol},camera,game,ui:()=>ui,uiMode:()=>ui.mode,
-    notice(){},audio,settings:{volume:0,guidance:true,speech:false}})
+   const services={traffic:{patrol},camera,game,ui:()=>ui,uiMode:()=>ui.mode,
+    notice(){},audio,settings:{volume:0,guidance:true,speech:false}}
+   const gym=createGym(scene,world,services)
    await patrol.ready
    check(scene.getObjectByName('WheelFrontL'),'Independent cruiser model')
    await gym.people.ensureLoaded()
@@ -127,8 +129,58 @@ async function run() {
    patrol.reset()
    const away=gym.crowd.residents[400]
    game.setWalk(away.x,away.z,0);step(12)
+   const remoteCount=live.length
    check(live.some(e=>e.r===away),'Stream remote road')
-   return [gym.crowd.rosterSize,live.length]
+   game.setWalk(7,-280,-Math.PI/2,0)
+   tools(1);step(2)
+   patrol.report(true);patrol.report(true)
+   for(let i=0;i<180&&!patrol.activeOfficers.some(o=>o.gunRoot?.visible);i++){
+     step(2);await new Promise(r=>setTimeout(r,12))
+   }
+   check(patrol.stars===3,'Three star dispatch')
+   const armed=patrol.activeOfficers.find(o=>o.gunRoot?.visible)
+   check(armed&&patrol.vehicle,'Armed officer and patrol present before death')
+   let ready=0
+   while(ready++<240&&(patrol.activeOfficers.length!==3||!patrol.activeOfficers.every(o=>o.deployed))){
+     await new Promise(r=>setTimeout(r,10));step(1)
+   }
+   check(patrol.activeOfficers.filter(o=>o.deployed).length===3,'All three officers deployed')
+   let framesAlive=0,peak=0
+   const startHp=gym.combat.hp
+   while(framesAlive<600&&gym.combat.down<=0){
+     step(1);framesAlive++;peak=Math.max(peak,patrol.firingCount)
+   }
+   console.log('survival',framesAlive*.05,startHp,gym.combat.hp,peak)
+   check(peak<=1,'Three star firing cap')
+   check(framesAlive>=200,'Three star survival below ten seconds')
+   if(gym.combat.down>0){
+     step(70);check(gym.combat.down===0,"Respawn timer settled");tools(1);step(2);patrol.report(true)
+     for(let i=0;i<180&&!patrol.activeOfficers.some(o=>o.gunRoot?.visible);i++){
+       step(2);await new Promise(r=>setTimeout(r,12))
+     }
+   }
+   const currentArmed=patrol.activeOfficers.find(o=>o.gunRoot?.visible)
+   check(currentArmed&&patrol.vehicle,'Active units during lethal hit')
+   gym.powers.setFlying(true)
+   step(3,true)
+   Object.assign(gym.combat,{hp:1,lastHit:-100})
+   services.hurtPlayer(8)
+   check(gym.combat.down>0&&!patrol.level&&!patrol.units.length,'Death clears dispatch')
+   check(!currentArmed.gunRoot.parent&&!currentArmed.person.group.parent,'Gun and officer detached')
+   check(!game.walk.armed&&!gym.powers.flying&&!game.walk.air,'Death clears equipment and flight')
+   check(!scene.children.some(o=>o.name.startsWith('PatrolFX')&&o.visible),'No orphaned police effects')
+   step(70,true)
+   check(gym.combat.hp===100&&!game.frozen&&!patrol.vehicle&&!game.walk.armed,'Clean respawn')
+   patrol.report(true);patrol.report(true);patrol.report(true);patrol.report(true)
+   gym.powers.setFlying(true)
+   game.walk.air=45
+   step(25)
+   check(patrol.stars===5&&patrol.heatState==='searching','Search after losing sight')
+   step(55)
+   check(patrol.heatState==='evading','Evading above the road')
+   step(180)
+   check(!patrol.level&&patrol.heatState==='clear','Airborne escape')
+   return [gym.crowd.rosterSize,remoteCount]
   })
   assert.deepEqual(errors,[])
   console.log('Passed district integration. Population and remote active count',stations)

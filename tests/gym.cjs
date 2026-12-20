@@ -81,11 +81,11 @@ async function run() {
     check(ui.mode==='play','Shop exit')
     game.setWalk(27,-280,-Math.PI/2,0);step(1)
    }
-   for(const id of [6,7,8,9]){
+   for(const id of [1,6,7,8,9]){
     positionActor(30);tools(id)
     camera.position.set(27,1.42,-280);camera.lookAt(30,1.1,-280)
     press('KeyJ');dispatchEvent(new KeyboardEvent('keyup',{code:'KeyJ'}))
-    check(member.hp===[45,66,35,0][id-6],'Tool damage '+id)
+    check(member.hp===0&&member.dead,'Tool damage '+id)
     tools(5);step(1)
    }
    positionActor(30);game.setWalk(27,-280,-1.405,-.13);tools(3);step(2)

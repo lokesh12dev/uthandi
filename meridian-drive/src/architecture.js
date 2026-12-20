@@ -942,6 +942,8 @@ function exterior(b,layers){
    box(0,h-.058,0,w+.216,.109,d+.221,frame)
    const x=choose([-1,1])*w*.19,z=d*.098
    const pentW=w*.296,pentD=d*.362,pentH=tower?3.41:2.15
+   // Share the generated equipment footprint with the flight controller.
+   b.deck={x,z,pentW,pentD,pentH}
    box(x,h+.016,z,pentW,pentH,pentD,stone,RIB)
    box(x,h+pentH,z,pentW+.235,.137,pentD+.238,steel)
    panel(x,h+.321,z+pentD*.5+.021,pentW*.697,pentH*.54,white,30)

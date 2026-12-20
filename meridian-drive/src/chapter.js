@@ -1,7 +1,8 @@
+import {installRestore} from './restore-people.js'
 import {sandals} from './throws.js'
-import {loadout} from './props.js?v=en6'
+import {loadout} from './props.js?v=en15'
 import {voiceFor, recorded, playRecorded, stopRecorded} from './voices.js'
-import {play as sfx} from './sfx.js'
+import {play as sfx} from './sfx.js?v=en15'
 import {guidance} from './guidance.js'
 import * as T from 'three'
 
@@ -12,12 +13,17 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
  }
  const objective=make('div','mission'),wheel=make('div','kit'),aim=make('div','reticle')
  wheel.hidden=objective.hidden=aim.hidden=true
+ const missionHead=make('div','missionHead',objective)
+ missionHead.innerHTML='<i class="m-diamond">◆</i><span>Main Mission</span>'
  const goalText=make('div','nextGoal',objective)
  const route=make('div','route',objective),arrow=make('span','bearing',route),label=make('span','destination',route)
  arrow.textContent='➤'
  const guide=guidance(W,w,stations)
+ const kitPreview=make('div','kitPreview',wheel)
  const title=make('strong','kitTitle',wheel)
- const items=['Hands','Pistol ∞','Cricket bat','Chappal ∞','Torch','Reset cast','AK-47 ∞','SMG ∞','Carbine ∞','Shotgun ∞']
+ const kitSub=make('span','kitSub',wheel)
+ const items=['Hands','Pistol','Cricket Bat','Chappal','Torch','Reset Cast','Assault Rifle','SMG','Carbine','Shotgun']
+ const itemMeta=['Unarmed','15 / ∞','Melee','∞ Throw','Light','Reset','30 / ∞','32 / ∞','30 / ∞','8 / ∞']
  let tool=0,stage=0,round=1,actionTime=0,flashTime=0
  let elapsed=0,finished=false,best=Infinity,record=false
  try{best=Number(localStorage.getItem('uthandi.best'))||Infinity}catch{}
@@ -73,7 +79,7 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
     options:[{label:'Run another relay',run:()=>{round++;stage=0;elapsed=0;finished=false;check.done=false}},{label:'Free roam',run:()=>{}}]}
  }
  const kit=loadout(scene),equipment=kit.root
- const lamp=new T.SpotLight(0xffebce,38,12,.32,.52)
+ const lamp=new T.SpotLight(0xffebce,0,12,.32,.52)
  scene.add(lamp,lamp.target)
  const projectile=sandals(scene,kit.shoe,W,npcs,target=>{
    resolveHit(target,false,false,3)
@@ -82,19 +88,36 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
  const loadoutLabel=make('div','heldItem')
  loadoutLabel.hidden=true
  let pending=null,hitTime=0,held=false,released=false,lastBloom=0
+ function renderWeaponCard(i){
+   loadoutLabel.innerHTML='<div class="w-sil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg></div><div class="w-row"><span class="w-name">'+items[i]+'</span><b class="w-ammo">'+itemMeta[i]+'</b></div>'
+ }
  function equip(i){
    if(tool!==i){pending=null;w.action=null;actionTime=flashTime=0}
    held=released=false
    if(i!==tool&&ranged(i))sfx('draw')
    tool=i;w.armed=ranged(i)||i===3;w.weaponKind=i>=6?'rifle':i===1?'pistol':null
    if(!ranged(i))w.ads=false
-   loadoutLabel.textContent=items[i]+(i===3?'   /   Throw':i>=6&&i<=8?'   /   RMB Aim · Hold J to fire':ranged(i)?'   /   RMB Aim · J to fire':'')
+   renderWeaponCard(i)
    const control=document.querySelector('#steps button')
-   if(control)control.textContent=i===3?'Throw':ranged(i)?'Fire':'Attack'
+   if(control&&!control.dataset.auto)control.textContent=i===3?'Throw':ranged(i)?'Fire':'Attack'
  }
  const home=new WeakMap()
+ function disarm(){
+   release();equip(0);projectile.clear();kit.clearEffects()
+   pending=null;w.action=null;w.recoil=w.bloom=flashTime=actionTime=hitTime=0
+   equipment.visible=false;lamp.intensity=0
+   for(const fx of [...fxPool,...sparkPool,...drops])fx.visible=false
+ }
  function reset(){
+   disarm()
    ctx.crowd?.reset()
+   ctx.powers?.reset()
+   // Keep a solid surface below the player. The street directly beneath
+   // a tower is inside its collision hull and cannot be a reset position.
+   const roof=W.roofAt?.(w.x,w.z),ground=W.floor(w.x,w.z)
+   w.air=w.roof=roof!=null&&ground+(w.air||0)>=roof-.001?roof-ground:0
+   w.vy=0;game.keys.clear()
+   for(const m of marks)m.visible=false
    ctx.traffic?.patrol.reset()
    for(const stain of stains)stain.visible=false
    for(const n of npcs.values()){
@@ -113,6 +136,7 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
  function close(i=tool){
    if(ctx.combat.bout&&!ctx.combat.bout.result&&i!==5)i=0
    if(i===5){reset();ctx.resetCombat();i=0}
+   if(i||(arguments.length&&ctx.powers?.mode==='storm'))ctx.powers?.weaponMode()
    equip(i);wheel.hidden=true;document.getElementById('menu').style.visibility=''
    ctx.ui().command('play')
  }
@@ -131,19 +155,30 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    'M1 10h6V8h11v5H7v-3m12 0 3-2v7l-4-3M9 13l-1 5h3l1-5M11 8V5h5v3',
    'M1 8h16l5-1v7l-6-3H1zM6 11v3h7v-3'
  ]
+ const images={1:'pistol',6:'ak47',7:'smg',8:'carbine',9:'shotgun'}
+ const thumbnail=i=>'<img draggable="false" alt="" src="./assets/weapons/'+images[i]+'.png">'
+ function setKitPreview(i){
+   wheel.style.setProperty('--sector',i*36-18+'deg')
+   kitPreview.innerHTML=images[i]?thumbnail(i):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'
+   title.textContent=items[i]
+   kitSub.textContent=itemMeta[i]
+ }
  items.forEach((name,i)=>{
    const b=make('button','kit'+i,wheel),a=i*2*Math.PI/items.length
    b.style.left=(50+39*Math.sin(a))+'%';b.style.top=(50-36*Math.cos(a))+'%'
-   b.onpointerenter=b.onfocus=()=>title.textContent=name
-   b.onpointerleave=()=>title.textContent=items[tool]
-   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="'+paths[i]+'"/></svg>'+((i+1)%10)+'  '+name;b.onclick=()=>close(i)
+   b.onpointerenter=b.onfocus=()=>setKitPreview(i)
+   b.setAttribute('aria-label',name)
+   b.innerHTML=(images[i]?thumbnail(i):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="'+paths[i]+'"/></svg>')+'<span>'+((i+1)%10)+' · '+name+'</span>';b.onclick=()=>close(i)
  })
+ const kitLegend=make('div','kitLegend',wheel)
+ kitLegend.innerHTML='<span><kbd>Q</kbd>Weapon</span><span><kbd>1–0</kbd>Select</span><span><kbd>Esc</kbd>Close</span>'
+ renderWeaponCard(0)
  function open(){
    if(!wheel.hidden){close();return}
    if(game.frozen||game.driving||ctx.uiMode()!=='play')return
    ctx.ui().pause('root');document.getElementById('menu').style.visibility='hidden'
    items.forEach((_,i)=>wheel.querySelector('#kit'+i).setAttribute('aria-pressed',String(i===tool)))
-   title.textContent=items[tool];wheel.hidden=false
+   setKitPreview(tool);wheel.hidden=false
  }
  function impact(gun,kick,hit){
    if(!gun&&hit)sfx(kick?'kick':tool===2?'bat':'punch')
@@ -217,37 +252,40 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
  const marks=Array.from({length:18},()=>{const m=new T.Mesh(markGeo,markMat);m.visible=false;scene.add(m);return m})
  let markNext=0
  const segA=new T.Vector3(),segB=new T.Vector3(),onRay=new T.Vector3(),onSeg=new T.Vector3()
+ const _ray=new T.Ray(),_hitPt=new T.Vector3(),_impLook=new T.Vector3(),_impSpk=new T.Vector3()
+ const _shOrig=new T.Vector3(),_shBase=new T.Vector3(),_shMuz=new T.Vector3(),_shDir=new T.Vector3(),_shRight=new T.Vector3(),_shUp=new T.Vector3(),_worldUp=new T.Vector3(0,1,0)
  function castRay(origin,dir,maxRange){
-   const ray=new T.Ray(origin,dir)
+   _ray.set(origin,dir)
    let target=null,head=false,dist=maxRange
    const base=W.floor(w.x,w.z)
    for(const n of npcs.values()){
      if(n.dead)continue
      if(ctx.combat.bout&&!ctx.combat.bout.result&&ctx.combat.bout.n!==n)continue
      const p=n.person.group.position
-     if(Math.abs(base-p.y)>.94)continue
-     segA.set(p.x,p.y+.24,p.z);segB.set(p.x,p.y+1.66,p.z)
-     if(ray.distanceSqToSegment(segA,segB,onRay,onSeg)>.2*.2)continue
+     if(!w.flying&&Math.abs(base-p.y)>42)continue
+     segA.set(p.x,p.y+.20,p.z);segB.set(p.x,p.y+1.72,p.z)
+     if(_ray.distanceSqToSegment(segA,segB,onRay,onSeg)>.28*.28)continue
      const t=onRay.distanceTo(origin)
      if(t<dist){dist=t;target=n;head=onSeg.y>p.y+1.44}
    }
-   // Wall distance from the same camera ray, not the player root. Samples right
-   // next to the target do not count: equipment can wrap an NPC's body.
+   // Fast adaptive wall march so 220m shots stay crisp with zero frame drops.
    const tc=target?.person.group.position
-   let wall=maxRange
-   for(let l=.35;l<maxRange;l+=.16){
+   let wall=Math.min(maxRange,dist)
+   for(let l=.35;l<wall;l+=(l<24?.24:.75)){
      const px=origin.x+dir.x*l,py=origin.y+dir.y*l,pz=origin.z+dir.z*l
      if(!W.blocked(px,pz,.03,py-W.floor(px,pz)))continue
      if(tc&&Math.hypot(px-tc.x,pz-tc.z)<1.0)continue
      wall=l;break
    }
    if(wall<dist){target=null;head=false;dist=wall}
-   return {target,head,dist,point:origin.clone().addScaledVector(dir,dist)}
+   const cruiser=ctx.traffic?.patrol?.trace?.(_ray,dist)
+   if(cruiser){target=null;dist=cruiser.distance}
+   return {unit:cruiser?.unit,target,head,dist,point:_hitPt.copy(origin).addScaledVector(dir,dist)}
  }
  function spawnImpact(point,dir){
    const m=marks[markNext++%marks.length]
    m.position.copy(point).addScaledVector(dir,-.012)
-   m.lookAt(point.clone().add(dir))
+   m.lookAt(_impLook.copy(point).add(dir))
    m.rotation.z=Math.random()*Math.PI
    m.scale.setScalar(.55+Math.random()*.8)
    m.visible=true
@@ -256,35 +294,39 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
      s.visible=true;s.life=.14+Math.random()*.2
      s.position.copy(point)
      const ang=Math.random()*Math.PI*2,spd=2+Math.random()*4
-     s.v.copy(dir).multiplyScalar(-1.2-Math.random()*1.6).add(new T.Vector3(Math.cos(ang)*spd,.6+Math.random()*2.2,Math.sin(ang)*spd))
+     _impSpk.set(Math.cos(ang)*spd,.6+Math.random()*2.2,Math.sin(ang)*spd)
+     s.v.copy(dir).multiplyScalar(-1.2-Math.random()*1.6).add(_impSpk)
      s.lookAt(s.position.x+s.v.x,s.position.y+s.v.y,s.position.z+s.v.z)
      s.scale.set(.7,.7,.5+Math.random()*.7)
    }
  }
  function shoot(){
-   const origin=cam.position.clone(),baseDir=cam.getWorldDirection(new T.Vector3())
-   const muzzle=kit.muzzleWorld(new T.Vector3())
+   _shOrig.copy(cam.position);cam.getWorldDirection(_shBase)
+   kit.muzzleWorld(_shMuz)
    const pellets=tool===9?7:1
    const spread=(GUN_SPREAD[tool]??.008)*(1+(w.bloom||0)*1.8)
    const hits=new Map()
    for(let i=0;i<pellets;i++){
-     const dir=baseDir.clone()
+     _shDir.copy(_shBase)
      if(pellets>1||spread>0){
-       const right=new T.Vector3().crossVectors(dir,new T.Vector3(0,1,0))
-       if(right.lengthSq()<1e-6)right.set(1,0,0)
-       right.normalize()
-       const up=new T.Vector3().crossVectors(right,dir).normalize()
+       _shRight.crossVectors(_shDir,_worldUp)
+       if(_shRight.lengthSq()<1e-6)_shRight.set(1,0,0)
+       _shRight.normalize()
+       _shUp.crossVectors(_shRight,_shDir).normalize()
        const ang=Math.random()*Math.PI*2,rad=Math.sqrt(Math.random())*spread
-       dir.addScaledVector(right,Math.cos(ang)*rad).addScaledVector(up,Math.sin(ang)*rad).normalize()
+       _shDir.addScaledVector(_shRight,Math.cos(ang)*rad).addScaledVector(_shUp,Math.sin(ang)*rad).normalize()
      }
-     const hit=castRay(origin,dir,tool===9?14:34)
-     kit.spawnTracer(muzzle,hit.point)
+     const hit=castRay(_shOrig,_shDir,tool===9?85:tool===1?220:180)
+     kit.spawnTracer(_shMuz,hit.point)
      if(hit.target){
        const rec=hits.get(hit.target)||{dmg:0,head:false}
-       rec.dmg+=(tool===9?20:tool===1?100:([55,34,65,100][tool-6]??55))*(hit.head?1.8:1)
+       rec.dmg+=(tool===9?65:tool===1?240:([180,150,200,240][tool-6]??180))*(hit.head?1.8:1)
        rec.head||=hit.head
        hits.set(hit.target,rec)
-     }else spawnImpact(hit.point,dir)
+     }else{
+       if(hit.unit)ctx.traffic.patrol.damage(hit.unit,tool===9?60:tool===1?120:110)
+       spawnImpact(hit.point,_shDir)
+     }
    }
    for(const [n,rec] of hits)resolveHit(n,true,false,tool,{damage:Math.round(rec.dmg),head:rec.head})
    w.recoil=(w.recoil||0)+(GUN_KICK[tool]??.01)
@@ -294,21 +336,24 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
  // area, including the head, independently of the standing root.
  function settleCorpse(n){
    const p=n.person,g=p.group,pos=g.position,floor=W.floor(pos.x,pos.z)
-   const others=[...npcs.values()].filter(o=>o!==n&&o.dead&&o.landing)
+   const others=[]
+   for(const o of npcs.values()){
+     if(o!==n&&o.dead&&o.landing&&Math.abs(o.corpseY-floor)<.6&&Math.hypot(o.person.group.position.x-pos.x,o.person.group.position.z-pos.z)<6)others.push(o)
+   }
    let best=null,score=-Infinity
-   for(let ring=0;ring<=8&&score<1.62;ring++){
-     const count=ring?ring*8:1
+   for(let ring=0;ring<=4&&score<1.25;ring++){
+     const count=ring?ring*6:1
      for(let j=0;j<count;j++){
-       const x=pos.x+ring*.44*Math.cos(j*6.283/count),z=pos.z+ring*.44*Math.sin(j*6.283/count)
+       const x=pos.x+ring*.48*Math.cos(j*6.283/count),z=pos.z+ring*.48*Math.sin(j*6.283/count)
        if(Math.abs(W.floor(x,z)-floor)>.09||W.blocked(x,z,.24))continue
-       for(let k=0;k<8;k++){
+       for(let k=0;k<8;k+=2){
          const yaw=p.yaw+k*Math.PI/4,dx=-Math.sin(yaw),dz=-Math.cos(yaw)
          const cx=x+.66*dx,cz=z+.66*dz
-         if([.6,1.35].some(d=>W.blocked(x+d*dx,z+d*dz,.33)||Math.abs(W.floor(x+d*dx,z+d*dz)-floor)>.09))continue
+         if(W.blocked(x+.6*dx,z+.6*dz,.33)||W.blocked(x+1.35*dx,z+1.35*dz,.33)||Math.abs(W.floor(x+1.35*dx,z+1.35*dz)-floor)>.09)continue
          let free=1.8
          for(const o of others){
            const q=o.person.group.position
-           if(Math.abs(o.corpseY-floor)<.6)free=Math.min(free,Math.hypot(q.x-x,q.z-z),Math.hypot(o.landing.x-cx,o.landing.z-cz))
+           free=Math.min(free,Math.hypot(q.x-x,q.z-z),Math.hypot(o.landing.x-cx,o.landing.z-cz))
          }
          const value=free-ring*.04-Math.min(k,8-k)*.03
          if(value>score){best={x,z,cx,cz,yaw};score=value}
@@ -335,15 +380,16 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    }
  }
  function strike(gun,kick){
-   let target,range=gun?(tool===9?13:32):!kick&&tool===2?2.45:1.8
-   const dir=cam.getWorldDirection(new T.Vector3()),base=W.floor(w.x,w.z)
+   let target,range=gun?(tool===9?85:180):!kick&&tool===2?2.45:1.8
+   cam.getWorldDirection(_shDir);const base=W.floor(w.x,w.z)
+   if(gun)_ray.set(cam.position,_shDir)
    for(const n of npcs.values()){
      const p=n.person.group.position,dx=p.x-w.x,dz=p.z-w.z,d=Math.hypot(dx,dz)
      if(ctx.combat.bout&&!ctx.combat.bout.result&&ctx.combat.bout.n!==n)continue
      if(n.dead||d>range||Math.abs(base-p.y)>.94)continue
      if(gun){
-       const ray=new T.Ray(cam.position,dir)
-       if(ray.distanceSqToSegment(p.clone().add(new T.Vector3(0,.23,0)),p.clone().add(new T.Vector3(0,1.64,0)))>.18)continue
+       segA.set(p.x,p.y+.23,p.z);segB.set(p.x,p.y+1.64,p.z)
+       if(_ray.distanceSqToSegment(segA,segB)>.18)continue
      }else if(-dx*Math.sin(w.yaw)-dz*Math.cos(w.yaw)<d*.4)continue
      // Target-aware obstruction: the target's own machine may wrap its body,
      // so collision samples next to the target do not count. Walls and other
@@ -364,21 +410,21 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    const base=pos?W.floor(pos.x,pos.z):W.floor(w.x,w.z)
    const range=pos?Math.hypot(pos.x-w.x,pos.z-w.z):0
    if(source===3&&!kick)sfx('chappal')
-   else impact(gun,kick,!!target)
-   if(target&&!ctx.combat.bout)ctx.traffic?.patrol.report(gun)
-   if(target){hitTime=.18;spawnFx(target,gun,opts.head)}
+   else if(!opts.electric)impact(gun,kick,!!target)
+   if(target&&!ctx.combat.bout&&!opts.silent)ctx.traffic?.patrol.report(gun,!!target.isPolice)
+   if(target){hitTime=.18;if(!opts.electric)spawnFx(target,gun,opts.head)}
    if(!target&&!gun)return
    let runner=0
    // Radius-based emotion & reaction contagion: gunfire startles 38m, melee 15m
    const alertRadius=gun?38:(target?Math.max(15,range+2):15)
-   for(const n of npcs.values()){
+   for(const n of opts.electric&&opts.silent?[target]:npcs.values()){
      const p=n.person,pos=p.group.position
-     if(n.dead||Math.abs(pos.y-base)>1.1||Math.hypot(pos.x-w.x,pos.z-w.z)>alertRadius)continue
+     if(n.dead||n!==target&&(Math.abs(pos.y-base)>1.1||Math.hypot(pos.x-w.x,pos.z-w.z)>alertRadius))continue
      if(n!==target&&((ctx.combat.bout&&!ctx.combat.bout.result)||n.panic>0||n.fight))continue
      stop(p,true);p.clearPose();n.spotFor=null
      n.goal=n.path=n.station=null;n.state='idle';n.stun=0
      if(n===target){
-       const damage=opts.damage??(gun?([55,34,65,100][source-6]??100):kick?50:source===2?65:source===3?20:35)
+       const damage=opts.damage??(gun?([180,150,200,240][source-6]??200):kick?50:source===2?65:source===3?20:35)
        n.hp=Math.max(0,n.hp-damage)
      }
      if(n===target&&n.hp===0){
@@ -387,12 +433,12 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
        p.play('Death',.08)
        if(p.actions.Death){p.current.setLoop(T.LoopOnce,1);p.current.clampWhenFinished=true}else p.group.rotation.x=-Math.PI/2
        settleCorpse(n)
-       if(gun&&!ctx.combat.bout){
+       if(gun&&!opts.electric&&!ctx.combat.bout){
          const m=stains[stainIndex++%stains.length]
          m.visible=true;m.age=0;m.scale.setScalar(.01)
          m.position.set(n.landing.x,n.corpseY+.014,n.landing.z)
        }
-       if(!ctx.combat.bout)for(const m of drops){
+       if(!opts.electric&&!ctx.combat.bout)for(const m of drops){
          m.visible=true;m.position.copy(pos);m.position.y+=1.08
          m.v.set(Math.random()*3-1.5,Math.random()*2,Math.random()*3-1.5);m.life=.44
        }
@@ -420,11 +466,14 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
        }
      }
    }
-   if(target&&!ctx.combat.bout)ctx.notice(target.dead?(target.id==='receptionist'?'Tools → Reset cast to restart the relay':target.person.name.split(' ')[0]+' · Down'):target.person.name.split(' ')[0]+' · '+target.hp+' HP')
+   if(target&&!opts.electric&&!ctx.combat.bout)ctx.notice(target.dead?(target.id==='receptionist'?'Restore People · Backspace':target.person.name.split(' ')[0]+' · Down'):target.person.name.split(' ')[0]+' · '+target.hp+' HP')
  }
  function key(code){
+   // Powers may claim the attack key (shield throw, heat vision) first.
+   if(ctx.powers?.wheelVisible||ctx.combat.down>0)return
+   if(code==='KeyJ'&&ctx.powers?.handleAttackKey?.())return
    if(code==='KeyQ')open()
-   if(code==='KeyT'&&!game.frozen&&!game.driving){projectile.clear();equip(0);ctx.startBout()}
+   if(code==='KeyT'&&!game.frozen&&!game.driving){ctx.powers?.weaponMode();projectile.clear();equip(0);ctx.startBout()}
    if(code==='KeyJ'){
      held=ctx.uiMode()==='play'&&!game.frozen&&!game.driving&&tool>=6&&tool<=8
      attack()
@@ -433,6 +482,7 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    if(code==='KeyB'){ctx.settings.speech=!ctx.settings.speech;stopRecorded();window.speechSynthesis?.cancel();ctx.notice(!ctx.settings.speech?'Voices off':'Voices on')}
  }
  window.addEventListener('keydown',e=>{
+   if(ctx.powers?.wheelVisible||/^(INPUT|TEXTAREA)$/.test(e.target?.tagName))return
    if(!wheel.hidden){
      e.stopImmediatePropagation();e.preventDefault()
      if(!e.repeat&&['Escape','KeyQ'].includes(e.code))close()
@@ -443,20 +493,25 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    if(e.button===2&&ranged(tool)&&ctx.uiMode()==='play'&&!game.driving&&!game.frozen)w.ads=true
    if(document.pointerLockElement&&e.button===0)key('KeyJ')
  })
- function release(){held=false;w.ads=false}
+ function release(){held=false;w.ads=false;ctx.powers?.releaseAttack()}
  window.addEventListener('keyup',e=>{if(e.code==='KeyJ')release()})
  for(const event of ['mouseup','blur'])window.addEventListener(event,release)
  document.addEventListener('pointerlockchange',release)
+ const syncRestore=installRestore(ctx,W,npcs,home,()=>{
+   for(const stain of stains)stain.visible=false
+   for(const drop of drops)drop.visible=false
+ })
  function tick(dt){
+   syncRestore()
    groundFalls()
    for(const m of stains)if(m.visible&&m.age<2){
      m.age+=dt;m.scale.setScalar(1-Math.exp(-2*m.age))
    }
    const active=ctx.uiMode()==='play'&&!game.driving
-   objective.hidden=!active||Math.hypot(w.x-40,w.z+280)>75
+   objective.hidden=!active||w.flying||!!w.roof||Math.hypot(w.x-40,w.z+280)>75
    if(!ctx.combat.bout&&stage>0&&!finished&&!npcs.get('receptionist')?.dead&&ctx.uiMode()==='play')elapsed+=dt
    const desk=npcs.get('receptionist')
-   const recovery=ctx.fightCue()||(desk?.dead?'Relay paused · Tools → Reset cast':desk?.panic>0?'Wait for Aisha to return to reception':'')
+   const recovery=ctx.fightCue()||(desk?.dead?'Relay paused · Restore People (Backspace)':desk?.panic>0?'Wait for Aisha to return to reception':'')
    const text=recovery||(ctx.settings.playerName?ctx.settings.playerName+'   /   ':'')+'RELAY  '+String(round).padStart(2,'0')+(stage?'  ·  '+format(elapsed):'')+'   /   '+(finished?'Finished · Talk to Aisha to replay':goals[stage])
    if(goalText.textContent!==text)goalText.textContent=text
    route.hidden=!!recovery||game.frozen||objective.hidden||!ctx.settings.guidance
@@ -501,8 +556,8 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    for(const m of drops)if(m.visible){m.position.addScaledVector(m.v,dt);m.v.y-=9*dt;m.life-=dt;m.visible=m.life>0}
    const kick=w.action==='Kick_Right',first=!people.player.group.visible
    equipment.visible=active&&!game.frozen&&people.player.loaded&&(first?!!w.action||!!tool:!!tool&&!kick)
-   lamp.visible=equipment.visible&&tool===4&&!kick
-   if(!equipment.visible)return
+   lamp.intensity=equipment.visible&&tool===4&&!kick?38:0
+   if(!equipment.visible){kit.syncLight();return}
    const phase=w.action?1-Math.max(0,actionTime)/w.actionDuration:0
    const recoil=w.action==='Gun_Shoot'?Math.max(0,1-phase*1.9):0
    const swing=w.action&&!recoil&&w.action!=='Gun_Shoot'?Math.sin(Math.PI*phase):0
@@ -535,9 +590,13 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
      }
    }
    if(recoil)equipment.rotateX((ads?.06:tool>=6?.11:.19)*recoil)
+   kit.syncLight()
    lamp.position.copy(equipment.position);lamp.target.position.set(0,0,-6).applyQuaternion(cam.quaternion).add(cam.position)
  }
- return {tick,key,release,speak,reception,finish,language,stopSpeech(){stopRecorded();window.speechSynthesis?.cancel()},
+ return {tick,key,release,disarm,
+   holster(){const slot=tool;release();equip(0);return slot},
+   restore(slot){if(!tool&&!ctx.combat.down&&!game.driving&&!game.frozen)equip(slot)},
+   hit:resolveHit,speak,reception,finish,language,stopSpeech(){stopRecorded();window.speechSynthesis?.cancel()},
    translate(){return null},checkIn:()=>advance(1,'You are on the relay. Ten seconds by the windows, then three reps.'),
    getGoal:()=>stage===0?{x:28.5,z:-276.1,label:'Reception'}:stage===1?{x:52.2,z:-280,label:'Cardio'}:stage===2?{x:43.5,z:-278.5,label:'Strength'}:{x:28.5,z:-276.1,label:'Aisha'}}
 }

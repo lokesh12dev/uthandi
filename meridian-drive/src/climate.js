@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {makeSky} from './sky.js?v=en3'
-import {E} from './ground.js'
+import {E} from './ground.js?v=en15'
 import {PI,rand} from './atlas.js'
 
 export const skies=[
@@ -39,11 +39,17 @@ function rainfall(scene){
  scene.add(rain)
  return {rain,clock}
 }
-export async function climate(scene,renderer){
- const load=new HDRLoader()
- const maps=await Promise.all(['kloofendal_overcast_puresky','sky','qwantani_dusk_2_puresky'].map(async file=>{
-   const t=await load.loadAsync(E(file+'.hdr'));t.mapping=T.EquirectangularReflectionMapping;return t
- }))
+export async function climate(scene,renderer,initial=0){
+ const files=['kloofendal_overcast_puresky','sky','qwantani_dusk_2_puresky']
+ const pending=[],maps=[]
+ function panorama(id){
+   return pending[id]??=new HDRLoader().loadAsync(E(files[id]+'.hdr')).then(texture=>{
+     texture.mapping=T.EquirectangularReflectionMapping
+     maps[id]=texture
+     return texture
+   })
+ }
+ const first=await panorama(skies[initial].file)
  const sun=new T.DirectionalLight(),fill=new T.HemisphereLight(0xe5f0ff,0x918779)
  const fog=new T.FogExp2(),dome=makeSky(scene,maps)
  const {rain,clock}=rainfall(scene)
@@ -60,6 +66,12 @@ export async function climate(scene,renderer){
    current=i
    params=skies[i]
    const p=params
+   if(!maps[p.file]){
+     maps[p.file]=first
+     panorama(p.file).then(texture=>{
+       if(params.file===p.file){scene.environment=texture;dome.select(params,current)}
+     }).catch(error=>{pending[p.file]=maps[p.file]=null;console.warn('Weather panorama unavailable',error)})
+   }
    scene.environment=maps[p.file]
    scene.environmentRotation.y=p.angle
    scene.backgroundIntensity=p.sky;scene.environmentIntensity=p.env
@@ -71,7 +83,7 @@ export async function climate(scene,renderer){
    rain.visible=p.rain>0
    return p
  }
- select(0)
+ select(initial)
  const right=new T.Vector3(),up=new T.Vector3(),focus=new T.Vector3()
  return {select,sun,get index(){return current},update(pos,t,ev,camera){
   dome.update(t)
@@ -96,6 +108,10 @@ export function makeProbe(renderer,scene,bmw,arch,ground){
  const probe=new T.CubeCamera(.27,295,target)
  probe.coordinateSystem=renderer.coordinateSystem;probe.updateCoordinateSystem()
  bmw.setReflection(target.texture)
+ // Exclude the BMW body from its reflection without removing the headlight.
+ // A changing light count otherwise builds a second family of scene shaders.
+ const body=[]
+ bmw.root.traverse(o=>{if(o.isMesh||o.isSprite||o.isLine)body.push(o)})
  let face=0,last=-99,lastX=0,lastZ=0
  const hidden=[]
  function sample(full,time,quality){
@@ -105,7 +121,7 @@ export function makeProbe(renderer,scene,bmw,arch,ground){
    last=time;lastX=pt.x;lastZ=pt.z
    probe.position.copy(pt);probe.position.y+=1.05
    probe.updateMatrixWorld(true)
-   bmw.root.visible=false
+   for(const o of body)if(o.visible){hidden.push(o);o.visible=false}
    arch.setProbe(null,probe.position)
    ground.mirrorOn.value=0
    for(const o of scene.children){

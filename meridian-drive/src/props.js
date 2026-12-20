@@ -85,19 +85,19 @@ export function loadout(scene){
  // Keep the light permanently in the scene graph with intensity 0 when idle:
  // toggling light visibility recompiles every lit shader mid-firefight.
  const flare=new T.PointLight(0xffa44a,0,6)
- flash.add(flare)
+ scene.add(flare)
  flash.visible=true
- for(const o of flash.children)if(o!==flare)o.visible=false
+ for(const o of flash.children)o.visible=false
 
  // Brass shell casing ejection pool + golden tracer beam pool
  const shellGeo=new T.CylinderGeometry(.0055,.0055,.024,10)
  const shellMat=new T.MeshStandardMaterial({color:0xe5be52,metalness:.88,roughness:.24})
  const shells=Array.from({length:18},()=>{
-   const m=new T.Mesh(shellGeo,shellMat);m.visible=false;m.life=0;m.v=new T.Vector3();scene.add(m);return m
+   const m=new T.Mesh(shellGeo,shellMat);m.visible=false;m.life=0;m.v=new T.Vector3();m.spin=new T.Vector3();scene.add(m);return m
  })
- const tracerGeo=new T.BoxGeometry(.012,.012,1)
- const tracerMat=new T.MeshBasicMaterial({color:0xffe48a,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending})
- const tracers=Array.from({length:10},()=>{
+ const tracerGeo=new T.BoxGeometry(.018,.018,1)
+ const tracerMat=new T.MeshBasicMaterial({color:0xffeb99,transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending})
+ const tracers=Array.from({length:16},()=>{
    const m=new T.Mesh(tracerGeo,tracerMat);m.visible=false;m.life=0;scene.add(m);return m
  })
  let shCursor=0,trCursor=0
@@ -197,6 +197,7 @@ export function loadout(scene){
    return out.set(m[0],m[1],m[2]).applyMatrix4(root.matrixWorld)
  }
  let lastTool=0
+ const _shRight=new T.Vector3(),_shUp=new T.Vector3()
  function spawnShell(tool){
    const key=SLOT_FILES[tool]
    if(!key)return
@@ -204,18 +205,18 @@ export function loadout(scene){
    const s=shells[shCursor++%shells.length]
    s.visible=true;s.life=1.2;s.bounced=false
    s.position.set(e[0],e[1],e[2]).applyMatrix4(root.matrixWorld)
-   const right=new T.Vector3(1,0,0).applyQuaternion(root.quaternion)
-   const up=new T.Vector3(0,1,0).applyQuaternion(root.quaternion)
-   s.v.copy(right).multiplyScalar(1.9+Math.random()*.9).addScaledVector(up,1.8+Math.random()*.7)
-   s.spin=new T.Vector3(12+Math.random()*8,10,8)
+   _shRight.set(1,0,0).applyQuaternion(root.quaternion)
+   _shUp.set(0,1,0).applyQuaternion(root.quaternion)
+   s.v.copy(_shRight).multiplyScalar(1.9+Math.random()*.9).addScaledVector(_shUp,1.8+Math.random()*.7)
+   s.spin.set(12+Math.random()*8,10,8)
  }
  function spawnTracer(from,to){
    const tr=tracers[trCursor++%tracers.length]
    const d=to.distanceTo(from)
    if(d<.4)return
-   tr.visible=true;tr.life=.065
+   tr.visible=true;tr.life=.095
    tr.position.lerpVectors(from,to,.5)
-   tr.scale.set(1,1,Math.min(d,16))
+   tr.scale.set(1,1,Math.min(d,180))
    tr.lookAt(to)
  }
  function tickFx(dt,groundY){
@@ -227,11 +228,13 @@ export function loadout(scene){
      if(s.life<=0)s.visible=false
    }
    for(const tr of tracers)if(tr.visible){
-     tr.life-=dt;tr.material.opacity=Math.max(0,tr.life/.065);if(tr.life<=0)tr.visible=false
+     tr.life-=dt;tr.material.opacity=Math.max(0,tr.life/.095);if(tr.life<=0)tr.visible=false
    }
  }
  return {
    root,shoe,ready,muzzleWorld,spawnShell,spawnTracer,tickFx,
+   syncLight(){if(!root.visible)flare.intensity=0;else if(flare.intensity)flash.getWorldPosition(flare.position)},
+   clearEffects(){flare.intensity=0;for(const fx of shells){fx.visible=false;fx.life=0}for(const fx of tracers){fx.visible=false;fx.life=0}},
    update(tool,first,kick,recoil,fire,released){
      lastTool=tool
      items.forEach((g,i)=>g.visible=tool===i&&!kick&&!released)
@@ -255,7 +258,7 @@ export function loadout(scene){
      triggerFinger.rotation.y=isGun?(0.06+0.42*recoil):0.18
      flash.position.set(info.muzzle[0],info.muzzle[1],info.muzzle[2])
      const lit=fire&&isGun
-     for(const o of flash.children)if(o!==flare)o.visible=lit
+     for(const o of flash.children)o.visible=lit
      flare.intensity=lit?6.2:0
      if(lit){
        glow.scale.setScalar((tool===9?.62:.34)*(.82+.36*Math.random()))

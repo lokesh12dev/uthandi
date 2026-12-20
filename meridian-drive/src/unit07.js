@@ -58,15 +58,20 @@ function buildPeakedCap(cloth,patent,brass){
   return cap
 }
 
-export async function loadCruiser(group){
-  const {scene}=await new GLTFLoader().loadAsync(new URL('../assets/traffic/interceptor.glb',import.meta.url).href)
+let interceptor
+export async function loadCruiser(group,number='07'){
+  interceptor??=new GLTFLoader().loadAsync(new URL('../assets/traffic/interceptor.glb',import.meta.url).href)
+    .catch(error=>{interceptor=null;throw error})
+  const scene=(await interceptor).scene.clone(true)
   scene.rotation.y=Math.PI
   scene.scale.setScalar(.96)
-  const wheels=[],lamps=[]
+  const wheels=[],lamps=[],paint=new Map()
   scene.traverse(o=>{
     if(!o.isMesh)return
     o.castShadow=true;o.receiveShadow=true
-    const m=o.material
+    const original=o.material
+    if(!paint.has(original))paint.set(original,original.clone())
+    const m=o.material=paint.get(original)
     if(m.name.startsWith('Paint ')){
       m.color.setHex(m.name.includes('Paint 1')?0x0d2038:0xc2ced8)
       m.metalness=.48;m.roughness=.22;m.clearcoat=1
@@ -94,7 +99,7 @@ export async function loadCruiser(group){
   for(const side of [-1,1]){
     const foot=new T.Mesh(new T.BoxGeometry(.09,.03,.16),metal)
     foot.position.set(side*.39,1.106,.08);group.add(foot)
-    const panel=label('POLICE  07',1.16,.185,'',true)
+    const panel=label('POLICE  '+number,1.16,.185,'',true)
     panel.rotation.y=side*Math.PI/2;panel.position.set(side*1.074,.622,-.115)
     group.add(panel)
     const cover=new T.Mesh(new T.BoxGeometry(.48,.058,.205),bezel)
@@ -106,9 +111,19 @@ export async function loadCruiser(group){
   }
   const shade=new T.Mesh(new T.CircleGeometry(1,36),new T.MeshBasicMaterial({color:0x09101a,transparent:true,opacity:.42,depthWrite:false}))
   shade.rotation.x=-Math.PI/2;shade.scale.set(1.03,2.21,1);shade.position.y=.015;group.add(shade)
-  return (roll,steer,time)=>{
+  const finishes=[...paint.values()].map(m=>[m,m.color.clone(),m.roughness,m.emissiveIntensity])
+  let burnt=false
+  return (roll,steer,time,wreck=false)=>{
+    if(burnt!==wreck){
+      burnt=wreck
+      for(const [m,color,rough,light] of finishes){
+        m.color.copy(color).multiplyScalar(wreck?.09:1)
+        m.roughness=wreck?.94:rough
+        m.emissiveIntensity=wreck?0:light
+      }
+    }
     for(const {pivot,front} of wheels)pivot.rotation.set(-roll,front?steer:0,0,'YXZ')
-    lamps.forEach((l,i)=>l.material.emissiveIntensity=(Math.floor(time*5)%2===(i>>2))?3.2:.18)
+    lamps.forEach((l,i)=>l.material.emissiveIntensity=wreck?0:(Math.floor(time*5)%2===(i>>2))?3.2:.18)
   }
 }
 

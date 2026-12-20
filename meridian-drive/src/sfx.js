@@ -23,7 +23,9 @@ function ensure(){
   ctx=new AC({latencyHint:'interactive'})
   preload(ctx)
   master=ctx.createGain();master.gain.value=muted?0:volume
-  master.connect(ctx.destination)
+  const rumble=ctx.createBiquadFilter()
+  rumble.type='highpass';rumble.frequency.value=42;rumble.Q.value=.7
+  master.connect(rumble);rumble.connect(ctx.destination)
   // Peak control when automatic fire overlaps impacts and tails.
   const limiter=ctx.createDynamicsCompressor()
   limiter.threshold.value=-4;limiter.knee.value=3;limiter.ratio.value=16
@@ -38,14 +40,22 @@ function ensure(){
 function out(name='ui'){return channels[name]||master}
 function variation(v=1){return 1+(Math.random()-.5)*.16*v}
 // Filtered noise burst.
+const noiseBuffers=new Map()
 function noise(dur,{freq=1200,q=.7,type='lowpass',gain=.12,decay=7,delay=0}={}){
  const c=ensure();if(!c)return
  const t0=c.currentTime+delay
- const buf=c.createBuffer(1,Math.max(1,Math.round(c.sampleRate*dur)),c.sampleRate),data=buf.getChannelData(0)
+ const key=dur+'/'+decay
+ let buf=noiseBuffers.get(key)
+ if(!buf){
+ const fresh=c.createBuffer(1,Math.max(1,Math.round(c.sampleRate*dur)),c.sampleRate),data=fresh.getChannelData(0)
  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.exp(-decay*i/data.length)
+ buf=fresh;noiseBuffers.set(key,buf)
+ }
  const src=c.createBufferSource(),f=c.createBiquadFilter(),gn=c.createGain()
  f.type=type;f.frequency.value=freq*variation();f.Q.value=q
- gn.gain.value=gain*variation(.5)
+ gn.gain.setValueAtTime(0,t0)
+ gn.gain.linearRampToValueAtTime(gain*variation(.5),t0+.003)
+ gn.gain.setTargetAtTime(0,t0+dur*.84,dur*.035)
  src.buffer=buf;src.connect(f);f.connect(gn);gn.connect(out('combat'))
  src.start(t0)
 }
@@ -74,9 +84,52 @@ function report(){
  noise(.36,{freq:1700,gain:.7,decay:8})
  tone(196,42,.22,{gain:.6})
 }
+// A single band-limited airflow loop crossfades continuously with speed.
+let wind=null
+export function flightSound(speed=null){
+ if(!wind&&speed===null)return
+ const c=ctx
+ if(!c)return
+ if(!wind){
+   const buf=c.createBuffer(1,2*c.sampleRate,c.sampleRate)
+   const values=buf.getChannelData(0)
+   for(let i=0;i<values.length;i++)values[i]=Math.random()*2-1
+   const source=c.createBufferSource(),band=c.createBiquadFilter(),level=c.createGain()
+   source.buffer=buf;source.loop=true
+   band.type='bandpass';band.Q.value=.72;level.gain.value=0
+   source.connect(band);band.connect(level);level.connect(out('ambience'))
+   source.start();wind={source,band,level,step:-2}
+ }
+ const step=speed===null?-1:Math.round(Math.min(1,Math.max(0,speed)/26)*24)
+ if(wind.step===step)return
+ wind.step=step
+ const k=Math.max(step,0)/24,t=c.currentTime
+ wind.band.frequency.setTargetAtTime(475+k*1400,t,.11)
+ wind.level.gain.setTargetAtTime(step<0?0:.29+.63*k,t,step<0?.035:.09)
+}
+window.addEventListener('blur',()=>flightSound(null))
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flightSound(null)})
 const BANK={
+ lift:()=>{tone(130,510,.38,{gain:.096});noise(.54,{freq:1620,gain:.22,decay:3})},
+ crush:()=>{tone(165,56,.32,{gain:.31});noise(.31,{freq:1550,gain:.43,decay:5});noise(.53,{freq:3900,gain:.12,delay:.075})},
+ phase:()=>{tone(830,255,.31,{gain:.09});tone(370,750,.26,{gain:.07,delay:.05})},
+ mend:()=>{[392,494,587].forEach((f,i)=>tone(f,f,.32,{gain:.063,delay:i*.08}))},
+ windup:()=>{tone(92,520,.24,{type:'triangle',gain:.14});noise(.22,{freq:1250,gain:.13,decay:2})},
+ hurl:()=>{noise(.36,{freq:1650,gain:.38,decay:4});tone(310,48,.30,{gain:.19})},
+ whirl:()=>{noise(.20,{freq:740,gain:.20,decay:4});tone(168,78,.15,{type:'triangle',gain:.08})},
+ thunder:()=>{noise(.10,{freq:5400,gain:.48,decay:7});noise(.72,{freq:420,gain:.36,decay:3.5,delay:.025});tone(108,28,.62,{gain:.36});tone(240,62,.18,{type:'sawtooth',gain:.09})},
+ parry:()=>{noise(.08,{freq:5800,gain:.20});tone(1620,1240,.42,{gain:.14});tone(588,480,.48,{gain:.11})},
+ catchHammer:()=>{tone(112,44,.16,{gain:.26});tone(940,860,.25,{gain:.08});noise(.13,{freq:860,gain:.28})},
  gun:report,
- ...Object.fromEntries(['pistol','rifle','smg','carbine','shotgun'].map(name=>[name,()=>sample(name,report)])),
+ beam:()=>{tone(218,195,.19,{type:'triangle',gain:.065});tone(895,750,.16,{gain:.03});noise(.14,{freq:3500,gain:.046,decay:2})},
+ ricochet:()=>{tone(1640,480,.20,{gain:.09});tone(980,740,.22,{gain:.06});noise(.09,{freq:4800,gain:.09})},
+ ...Object.fromEntries(['pistol','rifle','smg','carbine','shotgun'].map(name=>[name,()=>{
+   sample(name,report)
+   const heavy=name==='shotgun'||name==='rifle'
+   tone(heavy?108:150,44,.13,{gain:heavy?.17:.085})
+   noise(.1,{freq:2700,gain:.05,delay:.061,decay:8})
+   noise(.26,{freq:860,gain:.045,delay:.12,decay:6})
+ }])),
  draw:()=>sample('draw',()=>noise(.1,{gain:.22})),
  swing:()=>sample('swing',()=>noise(.14,{gain:.16})),
  fall:()=>sample('fall',()=>tone(118,42,.32,{gain:.42})),
@@ -85,6 +138,10 @@ const BANK={
  bat:()=>sample('impact',()=>tone(270,60,.15,{gain:.49}),.71),
  chappal:()=>sample('chappal',()=>{noise(.08,{freq:3800,type:'highpass',gain:.12,decay:12});tone(430,90,.06,{gain:.1})}),
  hit:()=>{tone(90,55,.05,{gain:.1});noise(.04,{freq:2000,gain:.05,decay:16})},
+ // superhero powers
+ whoosh:()=>{noise(.3,{freq:900,q:.6,gain:.16,decay:4});tone(120,42,.26,{type:'sine',gain:.09})},
+ boom:()=>{tone(70,26,.5,{type:'sine',gain:.5});noise(.42,{freq:260,gain:.34,decay:5});noise(.18,{freq:3400,gain:.12,decay:14})},
+ charge:()=>{for(let i=0;i<4;i++)tone(180+i*90,260+i*120,.18,{type:'triangle',gain:.05,delay:i*.07});noise(.4,{freq:1600,gain:.05,decay:3})},
  // equipment
  plates:()=>sample('plates',()=>{for(const [i,f] of [820,1180,1560].entries())tone(f,f*.62,.05,{gain:.05,delay:i*.028,channel:'equipment'});noise(.06,{freq:2400,type:'bandpass',q:1.4,gain:.07,decay:20})}),
  treadmill:()=>sample('treadmill',()=>{for(let i=0;i<4;i++)noise(.05,{freq:260,gain:.04,decay:10,delay:i*.08});tone(96,72,.3,{type:'triangle',gain:.035,channel:'equipment'})}),
@@ -115,8 +172,8 @@ export function play(name,opts={}){
 }
 export function setVolume(v){
  volume=Math.max(0,Math.min(1,v))
- if(master)master.gain.value=muted?0:volume
+ if(master)master.gain.setTargetAtTime(muted?0:volume,ctx.currentTime,.025)
 }
-export function mute(on){muted=on;if(master)master.gain.value=on?0:volume}
+export function mute(on){muted=on;if(master)master.gain.setTargetAtTime(on?0:volume,ctx.currentTime,.025)}
 export const channelLevels=()=>Object.fromEntries(Object.entries(channels).map(([k,g])=>[k,g.gain.value]))
 export const soundNames=Object.keys(BANK)

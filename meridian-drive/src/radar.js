@@ -25,7 +25,13 @@ export function createRadar(api) {
 
   const size = 264
   const R = size * 0.5
-  let lastT = 0
+  const bgGrad = ctx.createRadialGradient(R, R, 8, R, R, R)
+  bgGrad.addColorStop(0, '#122029')
+  bgGrad.addColorStop(1, '#091117')
+  const coneGrad = ctx.createRadialGradient(0, 0, 4, 0, -24, 54)
+  coneGrad.addColorStop(0, 'rgba(255,255,255,0.22)')
+  coneGrad.addColorStop(1, 'rgba(255,255,255,0)')
+  let lastT = -1, lastHeat
 
   // Landmark footprints for instant spatial clarity
   const LANDMARKS = [
@@ -37,7 +43,9 @@ export function createRadar(api) {
   function update(dt, now, visible) {
     wrap.hidden = !visible
     if (!visible) return
-    lastT = now
+    const heat=api.traffic?.patrol?.heatState
+    if(heat===lastHeat&&now>=lastT&&now-lastT<1/24)return
+    lastHeat=heat;lastT=now
 
     const me = g.driving ? g.car : g.walk
     const px = me.x, pz = me.z
@@ -59,10 +67,7 @@ export function createRadar(api) {
     ctx.clip()
 
     // Deep slate oceanic radar background
-    const bg = ctx.createRadialGradient(R, R, 8, R, R, R)
-    bg.addColorStop(0, '#122029')
-    bg.addColorStop(1, '#091117')
-    ctx.fillStyle = bg
+    ctx.fillStyle = bgGrad
     ctx.fillRect(0, 0, size, size)
 
     // Subtle concentric range grid rings
@@ -129,6 +134,15 @@ export function createRadar(api) {
       ctx.strokeRect(X - rw * 0.5, Z - rd * 0.5, rw, rd)
     }
 
+    const patrol=api.traffic?.patrol
+    for(const unit of patrol?.units||[]){
+      if(unit.hp===0)continue
+      ctx.save();ctx.translate(wx(unit.x),wz(unit.z));ctx.rotate(-unit.yaw)
+      ctx.fillStyle=patrol.heatState!=='spotted'?'#ffc951':Math.sin(now*17)>0?'#ff4659':'#468dff'
+      ctx.strokeStyle='#fff';ctx.lineWidth=1.5
+      ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(7,7);ctx.lineTo(0,4);ctx.lineTo(-7,7);ctx.closePath()
+      ctx.fill();ctx.stroke();ctx.restore()
+    }
     // Live NPC crowd dots (neutral white / gym mint / fighting flashing crimson!)
     const npcs = api.gym?.npcs
     if (npcs) {
@@ -214,10 +228,7 @@ export function createRadar(api) {
     ctx.restore()
     ctx.save()
     ctx.translate(R, R)
-    const cone = ctx.createRadialGradient(0, 0, 4, 0, -24, 54)
-    cone.addColorStop(0, 'rgba(255,255,255,0.22)')
-    cone.addColorStop(1, 'rgba(255,255,255,0)')
-    ctx.fillStyle = cone
+    ctx.fillStyle = coneGrad
     ctx.beginPath()
     ctx.moveTo(0, 0)
     ctx.arc(0, 0, 56, -PI * 0.72, -PI * 0.28)
@@ -281,6 +292,7 @@ export function createRadar(api) {
     // Slight combat threat flash around bezel when any NPC is attacking!
     const fighting = api.gym?.combat?.attackers > 0
     wrap.classList.toggle('alert', fighting)
+    wrap.classList.toggle('wanted', api.traffic?.patrol?.heatState==='spotted')
     aimPip.hidden = true
   }
 

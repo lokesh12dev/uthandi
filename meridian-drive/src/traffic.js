@@ -1,4 +1,4 @@
-import {createPatrol} from './patrol.js?v=en6'
+import {createPatrol} from './patrol.js?v=en15'
 // Traffic vehicle meshes and wheel hardware. See assets/traffic/CREDITS.txt.
 import * as T from 'three'
 import {bend,outer,mainWidth,avenues,streets,rand} from './atlas.js'
@@ -572,7 +572,8 @@ async function loadBody(name,type,far=false){
 export async function createTraffic(scene,world){
   const data=await Promise.all([loadBody('altezza',0),loadBody('altezza-far',0,true),loadBody('mpv',1),loadBody('suv',2)])
   const fleetState=commuterFleet(world),patrol=createPatrol(scene,world,fleetState.blocked)
-  await patrol.ready
+  // Stream the detailed cruiser while the player enters the district.
+  patrol.ready.catch(error=>console.warn('Cruiser model unavailable',error))
   const material=surface(),batches=[]
   function add(g,count,name){
     const b=batch(scene,g,material,count,'Traffic / '+name)

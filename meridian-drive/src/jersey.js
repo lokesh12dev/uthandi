@@ -33,6 +33,12 @@ export function printJersey(material){
    shader.uniforms.jerseyCrest={value:frontNum}
    shader.vertexShader='varying vec3 jerseyPos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n jerseyPos = position;')
    shader.fragmentShader='varying vec3 jerseyPos; uniform sampler2D jerseyPrint; uniform sampler2D jerseyCrest;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+     // Knit detail fades below pixel resolution to avoid shimmer.
+     vec2 thread=jerseyPos.xy*vec2(730.,1010.);
+     float detail=1.-smoothstep(1.,3.,length(fwidth(thread)));
+     diffuseColor.rgb*=1.+detail*.052*sin(thread.x)*cos(thread.y);
+     float side=smoothstep(.13,.21,abs(jerseyPos.x))*(1.-smoothstep(1.25,1.39,jerseyPos.y));
+     diffuseColor.rgb*=1.-.24*side;
      // Back bold number 7
      vec2 backUV = vec2(-jerseyPos.x, jerseyPos.y - 1.31) / 0.275 + 0.5;
      float backIn = step(0.0, backUV.x) * step(backUV.x, 1.0) * step(0.0, backUV.y) * step(backUV.y, 1.0) * step(jerseyPos.z, -0.02);

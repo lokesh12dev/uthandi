@@ -1,9 +1,10 @@
+import {cruiserDamage} from './cruiser-damage.js?v=en15'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {roadInfo} from './atlas.js'
-import {Person} from './people.js?v=en6'
-import {loadCruiser,uniform} from './unit07.js?v=en6'
-import {play as sfx} from './sfx.js'
+import {Person} from './people.js?v=en15'
+import {loadCruiser,uniform} from './unit07.js?v=en15'
+import {play as sfx} from './sfx.js?v=en15'
 
 // Rotating roster of distinct uniformed ECR Police officers (Rocketbox faces, zero crowd repeats).
 const SQUAD = [
@@ -17,7 +18,7 @@ const SQUAD = [
 
 export function createPatrol(scene, world, trafficBlocked = () => false) {
   // Primary cruiser (Unit 07) + backup interceptor (Unit 11) spawned at high wanted level
-  const units = [0, 1].map(idx => {
+  const units = [0, 1, 2].map(idx => {
     const trim = new T.Group()
     trim.visible = false
     scene.add(trim)
@@ -30,17 +31,19 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
     }
   })
 
-  const ready = Promise.all(units.map(u => loadCruiser(u.trim).then(fn => { u.animate = fn })))
+  const ready = Promise.all(units.map(u => loadCruiser(u.trim,['07','11','15'][u.idx]).then(fn => { u.animate = fn })))
 
   // --- Police gear & ranged combat FX (all pooled, zero per-shot allocation) ---
   const gearLoader = new GLTFLoader()
-  let pistolTemplate = null
+  let pistolTemplate = null,carbineTemplate=null
+  gearLoader.loadAsync(new URL('../assets/weapons/carbine.glb',import.meta.url).href)
+    .then(g=>{carbineTemplate=g.scene}).catch(()=>{})
   gearLoader.loadAsync(new URL('../assets/weapons/pistol.glb', import.meta.url).href)
     .then(g => { pistolTemplate = g.scene }).catch(() => {})
   const tracerMat = new T.MeshBasicMaterial({ color: 0xffd06a, transparent: true, opacity: .9, depthWrite: false, blending: T.AdditiveBlending })
   const tracers = Array.from({ length: 12 }, () => {
     const m = new T.Mesh(new T.BoxGeometry(.012, .012, 1), tracerMat)
-    m.visible = false; m.life = 0; scene.add(m); return m
+    m.name='PatrolFX tracer';m.visible = false; m.life = 0; scene.add(m); return m
   })
   let tracerNext = 0
   const flashTex = (() => {
@@ -51,7 +54,7 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
   })()
   const flashes = Array.from({ length: 8 }, () => {
     const s = new T.Sprite(new T.SpriteMaterial({ map: flashTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true }))
-    s.visible = false; s.life = 0; scene.add(s); return s
+    s.name='PatrolFX flash';s.visible = false; s.life = 0; scene.add(s); return s
   })
   let flashNext = 0
   function spawnTracer(from, to) {
@@ -81,26 +84,51 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
     ground.rotation.x = -Math.PI / 2; ground.visible = false; scene.add(ground)
     const lamp = new T.Sprite(new T.SpriteMaterial({ map: softTex, color: 0xff2233, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending }))
     lamp.scale.setScalar(1.6); lamp.visible = false; scene.add(lamp)
+    ground.name='PatrolFX ground';lamp.name='PatrolFX beacon'
     return { ground, lamp }
   })
 
+  const hull=cruiserDamage(units,beacons,softTex,report)
   let time = 0, level = 0, roster = null, nextRosterIdx = 0, spawnCount = 0
   const officers = []       // live & fallen deployed officers tracked for backup replacement
   let backupTimer = 0       // countdown before spawning replacement when an officer goes down
-
-  function targetCount() {
-    return level <= 0 ? 0 : level === 1 ? 1 : level === 2 ? 2 : 4
+  // Fairness: only 1-2 officers may fire at once. The rest flank or reposition.
+  const firing = new Set()
+  const tokenLimit = () => level>=4?2:level>=2?1:0
+  const lastKnown={x:0,z:0}
+  let lost=0,scan=0,seen=true
+  const duration=()=>6+level*1.2
+  const heatState=()=>!level?'clear':lost<.5?'spotted':lost<3?'searching':'evading'
+  const targetCount=()=>level
+  function hasSight(pos,target,air){
+    const d=Math.hypot(pos.x-target.x,pos.z-target.z)
+    if(d>110||air>35)return false
+    const y=world.floor(pos.x,pos.z)+1.5,end=world.floor(target.x,target.z)+1.3+air
+    for(let l=.7;l<d-.35;l+=.65){
+      const f=l/d,x=pos.x+(target.x-pos.x)*f,z=pos.z+(target.z-pos.z)*f
+      if(world.blocked(x,z,.05,y+(end-y)*f-world.floor(x,z)))return false
+    }
+    return true
   }
-
   function reset() {
-    level = time = backupTimer = 0
+    level = time = backupTimer = lost = scan = 0;seen=true
+    firing.clear()
+    for (const b of beacons) b.lamp.visible = b.ground.visible = false
+    for (const fx of [...tracers,...flashes]) { fx.visible = false; fx.life = 0 }
     for (const u of units) {
+      hull.reset(u)
       u.trim.visible = false
-      u.speed = u.stalled = u.reverse = 0
+      u.speed = u.stalled = u.reverse = u.passSide = 0
       u.trail.length = 0; u.previous = null; u.awaySpeed = 0
     }
     for (const o of officers) {
       o.person.group.visible = false
+      o.person.group.removeFromParent()
+      if(o.gunRoot){
+        o.gunRoot.visible=false
+        o.gunRoot.removeFromParent()
+        o.glint?.material.dispose()
+      }
       roster?.delete(o.id)
     }
     officers.length = 0
@@ -116,7 +144,8 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
       id,
       isCrowd: true,
       isPolice: true,
-      role: template.role,
+      role: officers.length?'armed':template.role,
+      tactical: level>=4&&officers.length>=3,
       persona: { skill: 0.92, temper: 'angry' },
       person: p,
       rng: Math.random,
@@ -142,7 +171,7 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
       p.group.visible = false
       scene.add(p.group)
       rec.loaded = true
-      if (template.role === 'melee') attachBaton(rec)
+      if (rec.role === 'melee') attachBaton(rec)
     })
     return rec
   }
@@ -165,18 +194,25 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
   function attachGun(rec) {
     if (rec.gunRoot || !pistolTemplate) return
     const root = new T.Group()
-    const inner = pistolTemplate.clone(true)
+    rec.longGun=!!(rec.tactical&&carbineTemplate)
+    const inner = (rec.longGun?carbineTemplate:pistolTemplate).clone(true)
     // Weapons are authored grip-origin facing -Z; lookAt orients +Z.
     inner.rotation.y = Math.PI
     root.add(inner)
+    // Red aim glint during the telegraph, hidden while firing.
+    const glint = new T.Sprite(new T.SpriteMaterial({ map: softTex, color: 0xff2a2a, transparent: true, opacity: .95, depthWrite: false, blending: T.AdditiveBlending }))
+    glint.scale.setScalar(.22); glint.position.set(0,rec.longGun?.0721:.0439,rec.longGun?.556:.1792); glint.visible = false
+    root.add(glint)
+    rec.glint = glint
     scene.add(root)
     rec.gunRoot = root
   }
 
-  function report(gun) {
-    level = Math.min(3, level + (gun ? 2 : 1))
+  function report(gun,police=false) {
+    lost=scan=0;seen=true
+    level=Math.min(5,Math.max(police?3:gun?2:1,level+1))
     time = 30 + level * 10
-    if (level === 1) sfx('siren')
+    if (!officers.length) sfx('siren')
     if (!officers.some(o => o.id === 'patrol07')) spawnOfficerRecord('patrol07')
     const alive = officers.filter(o => !o.dead).length
     for (let k = alive; k < targetCount(); k++) spawnOfficerRecord()
@@ -189,7 +225,12 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
         const d = Math.hypot(target.x - x, target.z - z)
         if (d < minD || d >= best || world.blocked(x, z, 1) || trafficBlocked(x, z, 2.1)) continue
         if (units.some(o => o !== u && o.trim.visible && Math.hypot(o.unit.x - x, o.unit.z - z) < 18)) continue
-        best = d; bx = x; bz = z
+        // Prefer a road behind a moving target. An oncoming spawn remains
+        // available where the map has no usable approach from the rear.
+        const ahead=Number.isFinite(target.yaw)&&Number.isFinite(target.speed)&&target.engine&&
+          (target.x-x)*Math.sin(target.yaw)+(target.z-z)*Math.cos(target.yaw)>0
+        const score=d+(ahead?85:0)
+        if(score<best){best=score;bx=x;bz=z}
       }
     }
     if (!isFinite(best)) return false
@@ -221,11 +262,33 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
       for (let i = u.trail.length - 1; i > 0; i--) {
         if (Math.hypot(u.trail[i].x - unit.x, u.trail[i].z - unit.z) < 6) { u.trail.splice(0, i + 1); break }
       }
-      const goal = u.trail[0] || target
+      let goal=u.trail[0]||target
+      if(game.driving&&u.trail.length>1){
+        // Follow a point ahead of the nearest breadcrumb, avoiding steering
+        // oscillation as the lead car crosses a lane line.
+        const b=u.trail[1],mix=Math.min(.85,u.speed/32)
+        goal={x:goal.x+(b.x-goal.x)*mix,z:goal.z+(b.z-goal.z)*mix}
+      }
+      // Meet an oncoming player in an adjacent lane. Hold the offset
+      // until the BMW has passed so the cruiser cannot cut across its nose.
+      if(game.driving&&seen&&Number.isFinite(game.car.yaw)){
+        const s=Math.sin(game.car.yaw),c=Math.cos(game.car.yaw)
+        const dx=unit.x-target.x,dz=unit.z-target.z
+        const ahead=-dx*s-dz*c,lateral=dx*c-dz*s
+        if(ahead>0&&ahead<46&&Math.abs(lateral)<7&&Math.cos(unit.yaw-game.car.yaw)<-.35){
+          u.passSide ||= Math.abs(lateral)>.45?Math.sign(lateral):(u.idx%2?1:-1)
+        }
+        if(ahead< -5||distance>55)u.passSide=0
+        if(u.passSide){
+          const offset=u.passSide*4.6
+          goal={x:target.x+c*offset+s*9,z:target.z-s*offset+c*9}
+          u.trail.length=0
+        }
+      }else u.passSide=0
       const delta = Math.atan2(unit.x - goal.x, unit.z - goal.z) - unit.yaw
       const turn = Math.atan2(Math.sin(delta), Math.cos(delta))
       const curb = !game.driving && distance < 17 && roadInfo(unit.x, unit.z) > -2.45 && roadInfo(target.x, target.z) > 0
-      const stop = game.driving ? (u.idx ? 9.5 : 5.3) : curb ? distance : (u.idx ? 6.8 : 4.3)
+      const stop = u.passSide?2:game.driving ? (u.idx ? 9.5 : 5.3) : curb ? distance : (u.idx ? 6.8 : 4.3)
       const gap = distance - stop - u.awaySpeed * 0.54
       const closing = gap > 0 ? Math.sqrt(gap * 25) : gap * 2
       const next = u.trail[1] || target
@@ -240,7 +303,9 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
         }
         return true
       }
-      const look = 3 + u.speed * 0.46
+      // Look through a bend and slow before the stopping distance exceeds visibility.
+      const look = 3 + u.speed*.23 + u.speed*u.speed/44
+      if(u.unit.hp<120)desired=Math.min(desired,12)
       let aim = T.MathUtils.clamp(turn, -0.55, 0.55)
       if (!clear(unit.yaw + aim, look)) {
         const free = [0.42, -0.42, 0.8, -0.8, 1.2, -1.2].filter(a => clear(unit.yaw + a, look))
@@ -296,18 +361,29 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
     roster = npcs
     if (ctx.combat.down > 0) { reset(); return }
     const target = game.driving ? game.car : game.walk
+    if(seen&&scan===0){lastKnown.x=target.x;lastKnown.z=target.z}
 
     // Spawn Unit 07 immediately, and Unit 11 backup cruiser at wanted level 3!
-    if (!units[0].trim.visible && placeUnitOnRoad(units[0], target, 38)) {
+    if (seen && !units[0].trim.visible && placeUnitOnRoad(units[0], target, 38)) {
       ctx.notice('ECR Police · Unit 07 responding')
     }
-    if (level >= 3 && !units[1].trim.visible && placeUnitOnRoad(units[1], target, 46)) {
+    if (seen && level >= 3 && !units[1].trim.visible && placeUnitOnRoad(units[1], target, 46)) {
       ctx.notice('ECR Police · Unit 11 backup dispatched')
     }
 
-    const primaryDist = units[0].trim.visible ? Math.hypot(units[0].unit.x - target.x, units[0].unit.z - target.z) : Infinity
-    time = primaryDist < 45 ? Math.max(12, time - dt) : time - dt * (primaryDist > 105 ? 4 : 1)
-    if (time <= 0) { reset(); return }
+    if(seen&&level===5&&!units[2].trim.visible)placeUnitOnRoad(units[2],target,58)
+    scan-=dt
+    if(scan<=0){
+      scan=.18
+      const air=game.driving?0:game.walk.air||0
+      seen=units.some(u=>u.trim.visible&&u.unit.hp>0&&hasSight(u.unit,target,air))||
+        officers.some(o=>o.deployed&&!o.dead&&hasSight(o.person.group.position,target,air))
+    }
+    if(ctx.powers?.invisible)seen=false
+    if(seen){lastKnown.x=target.x;lastKnown.z=target.z}
+    lost=seen?0:lost+dt
+    time-=dt
+    if(lost>=duration()){reset();ctx.notice('Pursuit cleared');sfx('uiOpen');return}
 
     // Monitor fallen officers and dispatch live replacements automatically!
     let liveCount = 0
@@ -329,21 +405,20 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
       }
     }
 
-    // Update cruisers: Unit 07 holds stationary while primary officer (patrol07) is on foot
-    const primaryOfficer = officers.find(o => o.id === 'patrol07' && !o.dead)
-    const primaryDeployed = primaryOfficer && npcs.has(primaryOfficer.id)
-    tickUnit(units[0], dt, game, target, primaryDeployed, ctx)
-    if (units[1].trim.visible) {
-      // Only Unit 11's own crew stops Unit 11; Unit 07's officers must not park it.
-      const anyBackupOut = officers.some(o => officers.indexOf(o) % 2 === 1 && !o.dead && npcs.has(o.id))
-      tickUnit(units[1], dt, game, target, anyBackupOut && !game.driving, ctx)
+    const live=units.filter(u=>u.trim.visible&&u.unit.hp>0)
+    const hostOf=i=>live[i%live.length]||units[0]
+    for(const u of units)if(u.trim.visible){
+      hull.update(u,dt,time)
+      if(!u.unit.hp)continue
+      const parked=officers.some((o,i)=>hostOf(i)===u&&!o.dead&&npcs.has(o.id))
+      tickUnit(u,dt,game,lastKnown,parked,ctx)
     }
 
     // Deploy, return, and coordinate every active officer
     officers.forEach((officer, idx) => {
       if (!officer.loaded) return
       const p = officer.person
-      const host = units[idx % 2].trim.visible ? units[idx % 2] : units[0]
+      const host = hostOf(idx)
       const u = host.unit
       const sideSign = idx % 2 === 0 ? 1 : -1
       const offset = 1.45 + Math.floor(idx / 2) * 1.15
@@ -352,7 +427,7 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
       const distToHost = Math.hypot(u.x - target.x, u.z - target.z)
       const deployed = npcs.has(officer.id)
 
-      if (!officer.dead && !deployed && host.trim.visible && distToHost < 26 && host.speed < 1.0 && !game.driving) {
+      if (seen && u.hp>0 && !officer.dead && !deployed && host.trim.visible && distToHost < 26 && host.speed < 1.0 && !game.driving) {
         // If one door is against a curb or wall, try the other side, then the
         // nose and tail, so an armed officer is never stuck in the cruiser.
         if (world.blocked(doorX, doorZ, 0.35)) {
@@ -373,8 +448,12 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
           npcs.set(officer.id, officer)
         }
       }
+      if (officer.gunRoot && (!p.group.visible || game.driving || officer.dead)) officer.gunRoot.visible=false
       if (!p.group.visible) return
 
+      if (officer.dead||game.driving||officer.stun>0||!officer.fight){
+        firing.delete(officer);officer.aimT=officer.burst=0
+      }
       if (!officer.dead && game.driving) {
         officer.fight = null
         const pos = p.group.position, dx = doorX - pos.x, dz = doorZ - pos.z, d = Math.hypot(dx, dz)
@@ -392,8 +471,11 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
 
       if (!officer.dead) {
         const pos = p.group.position
-        const playerInside = !game.driving && game.walk.x > 25.8 && game.walk.z > -288.2 && game.walk.z < -271.8
-        if (officer.stun > 0) officer.stun -= dt
+        const playerInside = !game.driving && !game.walk.flying && game.walk.x<54 && game.walk.x > 25.8 && game.walk.z > -288.2 && game.walk.z < -271.8
+        if(!seen){
+          officer.fight=null;officer.aimT=officer.burst=0;firing.delete(officer)
+          p.play('Idle')
+        }else if (officer.stun > 0) officer.stun -= dt
         else if (playerInside) {
           officer.fight = null
           const hx = 24.4 - (idx % 2) * 0.9, hz = Math.max(-282.5, Math.min(-277.5, game.walk.z)) + (idx - 0.5) * 0.9
@@ -412,11 +494,11 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
             const handled = officer.role === 'armed' && rangedTick(officer, dt, game, ctx)
             if (!handled) ctx.patrolCombat(officer, dt, performance.now() / 1000, game.walk)
           }
-          if (pos.x > 25.2 && pos.z > -288.4 && pos.z < -271.6) { pos.x = 25.2; pos.y = world.floor(pos.x, pos.z) }
+          if (pos.x > 25.2 && pos.x < 54 && pos.z > -288.4 && pos.z < -271.6) { pos.x = 25.2; pos.y = world.floor(pos.x, pos.z) }
         }
       }
       if (!officer.dead || officer.fall) p.update(dt)
-      placeGun(officer, game.walk)
+      if(level && ctx.combat.down<=0)placeGun(officer, game.walk)
     })
   }
 
@@ -439,19 +521,21 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
     o.gunRoot.visible = true
     p.boneWorld('Wrist.R', _wrist)
     o.gunRoot.position.copy(_wrist)
-    if (o.fight) _look.set(player.x, _wrist.y + .12, player.z)
+    if (o.fight) _look.set(player.x,world.floor(player.x,player.z)+1.35+(player.air||0),player.z)
     else _look.set(_wrist.x - Math.sin(p.yaw) * 3, _wrist.y, _wrist.z - Math.cos(p.yaw) * 3)
     o.gunRoot.lookAt(_look)
+    if (o.glint) o.glint.visible = !o.dead && !!o.fight && o.aimT > 0 && o.burst <= 0
   }
   // Armed officers hold a standoff distance, strafe a flank arc, telegraph an
   // aim, then fire a short burst. Fair: visible windup, bounded accuracy.
   function rangedTick(o, dt, game, ctx) {
     const p = o.person, pos = p.group.position, pl = game.walk
     const dx = pl.x - pos.x, dz = pl.z - pos.z, d = Math.hypot(dx, dz)
-    if (d < 3.4 || d > 24) return false
+    if (d > 24) {firing.delete(o);o.aimT=o.burst=0;return false}
     if (o.stun > 0) { o.stun -= dt; p.play('HitRecieve', .06); return true }
     p.yaw = Math.atan2(dx, dz); p.group.rotation.y = p.yaw
-    const push = (8.5 - d) * .5, perpX = -dz / d, perpZ = dx / d
+    if(d<.01)return true
+    const push = (d - 8.5) * .5, perpX = -dz / d, perpZ = dx / d
     const mx = dx / d * push + perpX * o.strafe * .9, mz = dz / d * push + perpZ * o.strafe * .9
     const ml = Math.hypot(mx, mz)
     if (ml > 1e-3) {
@@ -462,40 +546,75 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
     o.cool -= dt
     if (o.burst > 0) {
       o.fireT -= dt
-      if (o.fireT <= 0) { o.fireT = .17; o.burst--; policeShot(o, ctx, pl) }
+      if (o.fireT <= 0) {
+        o.fireT = .19; o.burst--
+        policeShot(o, ctx, pl)
+        if (o.burst <= 0) firing.delete(o)
+      }
     } else {
-      o.aimT += dt
-      p.play('Idle_Gun_Pointing', .12)
-      if (o.cool <= 0 && o.aimT > .5) { o.burst = 2 + (Math.random() < .5 ? 1 : 0); o.fireT = .12; o.aimT = 0; o.cool = 1.15 + Math.random() * .9 }
+      if(o.cool<=0&&firing.size<tokenLimit()&&d>=3.4){
+        if(!o.aimT)sfx('draw')
+        o.aimT+=dt
+      }else o.aimT=0
+      p.play(o.longGun?'Idle_Rifle_Aim':'Idle_Gun_Pointing', .12)
+      if (o.glint) o.glint.visible = o.aimT > 0
+      // Long, readable telegraph and a hard firing budget.
+      if (o.cool <= 0 && o.aimT >= [0,0,.95,.85,.78,.72][level] && firing.size < tokenLimit()) {
+        firing.add(o)
+        o.burst = 2 + (Math.random() < .5 ? 1 : 0)
+        o.fireT = .12; o.aimT = 0; o.cool = 1.5 + Math.random() * 1.1
+        if (o.glint) o.glint.visible = false
+      }
     }
     return true
   }
+  const _shotMuzzle = new T.Vector3(), _shotChest = new T.Vector3(), _shotBack = new T.Vector3(), _shotPoint = new T.Vector3()
   function policeShot(o, ctx, pl) {
     const p = o.person
-    const muzzle = p.boneWorld('Wrist.R', new T.Vector3())
-    muzzle.y += .06
-    const chest = new T.Vector3(pl.x, world.floor(pl.x, pl.z) + 1.35, pl.z)
+    const muzzle = o.glint ? o.glint.getWorldPosition(_shotMuzzle) : p.boneWorld('Wrist.R', _shotMuzzle)
+    const chest = _shotChest.set(pl.x, world.floor(pl.x, pl.z) + 1.35 + (pl.air || 0), pl.z)
     const d = muzzle.distanceTo(chest)
     let clear = true
     for (let l = .4; l < d - .2; l += .3) {
       const f = l / d
       const px = muzzle.x + (chest.x - muzzle.x) * f, pz = muzzle.z + (chest.z - muzzle.z) * f
       const py = muzzle.y + (chest.y - muzzle.y) * f
-      if (world.blocked(px, pz, .05, py - world.floor(px, pz))) { clear = false; break }
+      const height=py-world.floor(px,pz)
+      if(world.blocked(px,pz,.05,height)||height<1.28&&blocked(px,pz,.02)){clear=false;chest.set(px,py,pz);break}
     }
-    const hit = clear && Math.random() < .62
-    const point = chest.clone()
-    if (!hit) {
+    // Vibranium & Dynamo guard: bullets inside the forward cone ricochet back into the officer.
+    if (clear && ctx.powers?.shieldBlocks?.(o)) {
+      _shotBack.set(o.person.group.position.x, o.person.group.position.y + 1.2, o.person.group.position.z)
+      const guard = ctx.powers.shieldMesh.position
+      spawnTracer(muzzle, guard)
+      spawnTracer(guard, _shotBack)
+      spawnFlash(guard)
+      sfx(o.longGun ? 'carbine' : 'pistol')
+      ctx.powers.onDeflect()
+      o.stun = Math.max(o.stun || 0, 1.1)
+      p.play('HitRecieve', .05)
+      ctx.hitNpc?.(o, true, false, 6, { damage: 180, silent: true })
+      return
+    }
+    // Dynamic accuracy: movement, altitude and range all matter.
+    const speed = Math.abs(pl.speed || 0), alt = Math.max(0, pl.air || 0)
+    let acc = .26+.02*level
+    acc *= speed > 5.1 ? .15 : speed > 3 ? .28 : speed > 1 ? .5 : speed > .2 ? .72 : 1
+    if (alt > 2) acc *= alt > 14 ? .12 : .3
+    acc *= Math.max(.55, Math.min(1.1, 1.2 - d / 34))
+    const hit = clear && Math.random() < acc
+    const point = _shotPoint.copy(chest)
+    if (clear&&!hit) {
       point.x += (Math.random() - .5) * 1.6
       point.y += (Math.random() - .5) * .9
       point.z += (Math.random() - .5) * 1.6
     }
     spawnTracer(muzzle, point)
     spawnFlash(muzzle)
-    sfx('pistol')
-    p.play('Gun_Shoot', .04)
+    sfx(o.longGun?'carbine':'pistol')
+    p.play(o.longGun?'Rifle_Shoot':'Gun_Shoot', .04)
     if (p.current) p.current.reset().setLoop(T.LoopOnce, 1).play()
-    if (hit) ctx.hurtPlayer?.(7)
+    if (hit) ctx.hurtPlayer?.(5)
   }
 
   function blocked(x, z, r = 0.35) {
@@ -508,9 +627,13 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
   }
 
   return {
-    blocked, ready, tick, report, reset,
-    get vehicle() { return units[0].trim.visible ? units[0].unit : null },
+    blocked, ready, tick, report, reset, trace:hull.trace, damage:hull.damage,
+    get vehicle() { return units.find(u=>u.trim.visible&&u.unit.hp>0)?.unit||null },
     get level() { return level },
+    get stars() { return level },
+    get heatState(){return heatState()},
+    get cooldownProgress(){return level?Math.max(0,1-lost/duration()):0},
+    get firingCount(){return firing.size},
     get activeOfficers() { return officers.filter(o => !o.dead) },
     get units() { return units.filter(u => u.trim.visible).map(u => u.unit) },
   }

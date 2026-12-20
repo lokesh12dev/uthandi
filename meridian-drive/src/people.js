@@ -1,4 +1,4 @@
-import {printJersey} from './jersey.js?v=en6'
+import {printJersey} from './jersey.js?v=en15'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle,drift,smooth} from './atlas.js'
@@ -15,7 +15,7 @@ const loader=new GLTFLoader()
 const streetAssets=new Map()
 let moves
 async function streetClips(hips){
- moves??=fetch(new URL('../assets/people/metro/action.json?v=en6',import.meta.url)).then(r=>r.json())
+ moves??=fetch(new URL('../assets/people/metro/action.json?v=en15',import.meta.url)).then(r=>r.json())
  return (await moves).map(({name,times,hips:offsets,rotations})=>{
    const tracks=Object.entries(rotations).map(([key,values])=>new T.QuaternionKeyframeTrack(key+'.quaternion',times,values))
    const base=hips.position.toArray()
@@ -43,7 +43,8 @@ async function loadPerson(url){
  return {scene,animations:asset.animations}
 }
 const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
-const _a=V3(),_b=V3(),_c=V3(),_q=new T.Quaternion(),_q2=new T.Quaternion(),_qp=new T.Quaternion()
+const _a=V3(),_b=V3(),_c=V3(),_ikS=V3(),_ikE0=V3(),_ikT=V3(),_ikE=V3(),_ikAx=V3(),_ikDes=V3(),_ikSh=V3(),_ikLoc=V3()
+const _q=new T.Quaternion(),_q2=new T.Quaternion(),_qp=new T.Quaternion()
 
 // Sculpt an athletic V-taper silhouette around each limb's bind-pose axis.
 // Uses soft envelopes so delts/biceps/lats stay smooth and the collar stays flat.
@@ -170,6 +171,16 @@ export class Person{
        }
      }
      for(const [alias,bone] of Object.entries({Hips:'Hips',Abdomen:'Spine',Chest:'Spine2',Torso:'Spine1',Head:'Head',Neck:'Neck'}))this.bones[alias]=this.bones['mixamorig'+bone]
+     if(this.name==='You'){
+       // Luca bind mesh measured near (±.033, 1.663, .119) metres.
+       this.eyeAnchors=[-.032,.032].map(x=>{
+         const anchor=new T.Object3D()
+         anchor.name=x>0?'eyeL':'eyeR'
+         anchor.position.copy(this.bones.Head.worldToLocal(V3(x,1.681,.122)))
+         this.bones.Head.add(anchor)
+         return anchor
+       })
+     }
      gltf.animations=[...gltf.animations,...await streetClips(this.bones.Hips)]
      this.model.traverse(o=>{
        if(!o.isMesh)return
@@ -184,7 +195,7 @@ export class Person{
        if(this.name==='You'){
          fitAthlete(o)
          if(o.name==='Body'||o.name==='Skin_tee'){
-           o.material.color.multiply(new T.Color(0.92,0.84,0.77))
+           o.material.color.multiply(new T.Color(0.86,0.78,0.72))
            o.material.roughness=0.66
          }
          if(/hair/i.test(o.name))o.material.color.multiply(new T.Color(0.68,0.62,0.58))
@@ -302,30 +313,31 @@ export class Person{
   else bone.quaternion.copy(_q)
  }
  aimTwoBone(rootName,midName,endName,target,poleDir){
-  const S=this.bones[rootName]?.getWorldPosition(V3()),E0=this.bones[midName]?.getWorldPosition(V3())
-  if(!S||!E0)return
+  const rb=this.bones[rootName],mb=this.bones[midName]
+  if(!rb||!mb)return
+  rb.getWorldPosition(_ikS);mb.getWorldPosition(_ikE0)
   const L1=this.segLen.get(rootName)||.3,L2=this.segLen.get(midName)||.28
-  _a.copy(target).sub(S);let dist=_a.length();_a.normalize()
+  _a.copy(target).sub(_ikS);let dist=_a.length();_a.normalize()
   dist=clamp(dist,abs(L1-L2)+.02,L1+L2-.015)
-  const T=S.clone().addScaledVector(_a,dist)
+  _ikT.copy(_ikS).addScaledVector(_a,dist)
   const cosA=clamp((L1*L1+dist*dist-L2*L2)/(2*L1*dist),-1,1)
   const h=L1*Math.sqrt(Math.max(0,1-cosA*cosA))
   _b.copy(poleDir).addScaledVector(_a,-poleDir.dot(_a))
   if(_b.lengthSq()<1e-6)_b.set(0,-1,0).addScaledVector(_a,-_a.y)
   _b.normalize()
-  const E=S.clone().addScaledVector(_a,L1*cosA).addScaledVector(_b,h)
-  this.aimBone(rootName,midName,E)
+  _ikE.copy(_ikS).addScaledVector(_a,L1*cosA).addScaledVector(_b,h)
+  this.aimBone(rootName,midName,_ikE)
   const rest=this.restFoot.get(endName)
-  if(!rest)this.aimBone(midName,endName,T)
+  if(!rest)this.aimBone(midName,endName,_ikT)
   else{
     // These rigs export independent ankle controls alongside the body.
     const shin=this.bones[midName],foot=this.bones[endName]
     const current=shin.getWorldQuaternion(_q2)
-    const axis=rest.axis.clone().applyQuaternion(current)
-    const desired=T.clone().sub(shin.getWorldPosition(V3())).normalize()
-    _q.setFromUnitVectors(axis,desired).multiply(current)
+    _ikAx.copy(rest.axis).applyQuaternion(current)
+    _ikDes.copy(_ikT).sub(shin.getWorldPosition(_ikSh)).normalize()
+    _q.setFromUnitVectors(_ikAx,_ikDes).multiply(current)
     shin.quaternion.copy(shin.parent.getWorldQuaternion(_qp).invert().multiply(_q))
-    foot.position.copy(foot.parent.worldToLocal(T.clone()))
+    foot.position.copy(foot.parent.worldToLocal(_ikLoc.copy(_ikT)))
   }
  }
  // person facing direction in world space (from group yaw + calibrated local forward)
@@ -487,20 +499,43 @@ export function createPeople(scene,W,ctx){
   else if((loco==='Walk'||loco==='Run'||loco==='Sprint')&&sp<.18)loco='Idle'
   return loco
  }
+ const _aoFwd=V3(),_aoRight=V3(),_aoChest=V3(),_aoDir=V3(),_aoTgt=V3(),_aoPole=V3(),_aoWrist=V3(),_aoSup=V3()
  function aimOverlay(p){
   const walk=ctx.game.walk
-  const fwd=V3(-sin(walk.yaw),0,-cos(walk.yaw)),right=V3(cos(walk.yaw),0,-sin(walk.yaw))
-  const chest=p.boneWorld('Chest',V3())
-  const dir=fwd.clone().multiplyScalar(cos(walk.pitch)).setY(sin(walk.pitch))
-  const target=chest.clone().addScaledVector(dir,14).addScaledVector(right,.08)
-  p.aimTwoBone('UpperArm.R','LowerArm.R','Wrist.R',target,right.clone().multiplyScalar(.75).add(V3(0,-1,0)))
-  const wrist=p.boneWorld('Wrist.R',V3())
-  const support=wrist.clone().addScaledVector(fwd,.24).addScaledVector(V3(0,1,0),-.015).addScaledVector(right,-.04)
-  p.aimTwoBone('UpperArm.L','LowerArm.L','Wrist.L',support,right.clone().multiplyScalar(-.75).add(V3(0,-1,0)))
+  _aoFwd.set(-sin(walk.yaw),0,-cos(walk.yaw));_aoRight.set(cos(walk.yaw),0,-sin(walk.yaw))
+  p.boneWorld('Chest',_aoChest)
+  _aoDir.copy(_aoFwd).multiplyScalar(cos(walk.pitch)).setY(sin(walk.pitch))
+  _aoTgt.copy(_aoChest).addScaledVector(_aoDir,14).addScaledVector(_aoRight,.08)
+  _aoPole.copy(_aoRight).multiplyScalar(.75);_aoPole.y-=1
+  p.aimTwoBone('UpperArm.R','LowerArm.R','Wrist.R',_aoTgt,_aoPole)
+  p.boneWorld('Wrist.R',_aoWrist)
+  _aoSup.copy(_aoWrist).addScaledVector(_aoFwd,.24).addScaledVector(_aoRight,-.04);_aoSup.y-=.015
+  _aoPole.copy(_aoRight).multiplyScalar(-.75);_aoPole.y-=1
+  p.aimTwoBone('UpperArm.L','LowerArm.L','Wrist.L',_aoSup,_aoPole)
  }
+ let breath=0,lean=0,turn=0,corrected=false
+ const chestBase=new T.Quaternion(),neckBase=new T.Quaternion()
+ function athleticMotion(p){
+   // Small corrections on top of the locomotion clip, always relative to
+   // mixer output. Keep the eyes up as the chest leans into acceleration.
+   const torso=p.bones.Torso,neck=p.bones.Neck
+   if(!torso||!neck)return
+   chestBase.copy(torso.quaternion);neckBase.copy(neck.quaternion);corrected=true
+   torso.rotateX(lean+.009*Math.sin(breath))
+   torso.rotateZ(turn)
+   neck.rotateX(-lean*.7)
+ }
+ function airborneAim(p){p.poseOverride(p);aimOverlay(p)}
  function updatePlayer(dt){
   const g=ctx.game,walk=g.walk
   if(!player.loaded)return
+  // Three skips writes on constant tracks. Undo our previous offsets so
+  // the breathing correction cannot accumulate over long idle periods.
+  if(corrected){
+    player.bones.Torso.quaternion.copy(chestBase)
+    player.bones.Neck.quaternion.copy(neckBase)
+    corrected=false
+  }
   if(g.driving){player.group.visible=false;prevWalk.init=false;return}
   const show=thirdPerson||exerciseActive
   player.group.visible=show
@@ -513,11 +548,14 @@ export function createPeople(scene,W,ctx){
    const vx=walk.x-prevWalk.x,vz=walk.z-prevWalk.z
    if(Math.hypot(vx,vz)>0.002&&dt>0)targetYaw=Math.atan2(vx,vz)
   }
-  if(targetYaw===undefined)targetYaw=walk.yaw+PI
+  if(targetYaw===undefined||walk.flying)targetYaw=walk.yaw+PI
   player.yaw+=angle(player.yaw,targetYaw)*min(1,dt*10)
   player.group.rotation.set(0,player.yaw,0)
   prevWalk.x=walk.x;prevWalk.z=walk.z;prevWalk.init=true
   const sp=max(0,walk.speed||0),state=locoStep(sp)
+  breath+=dt*(1.7+sp*.35)
+  lean=drift(lean,.115*clamp((sp-2)/4.4),7,dt)
+  turn=drift(turn,clamp(angle(player.yaw,targetYaw),-.28,.28)*clamp(sp/5)*.47,7,dt)
   const armed=!!walk.armed,rifle=walk.weaponKind==='rifle'
   const strike=walk.action&&player.actions[walk.action]
   if(strike){
@@ -545,7 +583,8 @@ export function createPeople(scene,W,ctx){
    else{
     player.play(state==='Walk'?'Walk':'Run',.19)
     const natural=state==='Walk'?(player.walkRate||1.35)*player.height:3.62*player.height
-    locoScale=drift(locoScale,clamp(sp/natural,.75,state==='Sprint'?1.45:1.15),6,dt)
+    const maxScale=walk.flash?2.85:state==='Sprint'?1.45:1.15
+    locoScale=drift(locoScale,clamp(sp/natural,.75,maxScale),walk.flash?12:6,dt)
     player.speedScale=locoScale
    }
   }
@@ -556,6 +595,9 @@ export function createPeople(scene,W,ctx){
    player.speedScale=player.current.getClip().duration/walk.actionDuration
   }
   if(player.current)player.current.timeScale=player.speedScale
+  // Superpowers own the full pose while active (flight, shield, laser...).
+  if(player.poseOverride)player.overlay=walk.armed&&walk.flying?airborneAim:player.poseOverride
+  else if(!armed&&!strike&&(!walk.air||walk.roof))player.overlay=athleticMotion
  }
  const camTarget=V3(),camGoal=V3()
  let camPull=1,camDist=3.6,camFov=55,camInit=false,armedPull=1
@@ -565,16 +607,18 @@ export function createPeople(scene,W,ctx){
   if(g.driving||!thirdPerson||ctx.uiMode()==="intro")return
   const walk=g.walk
   camGoal.set(walk.x,W.floor(walk.x,walk.z)+1.43+(walk.air||0),walk.z)
-  if(!camInit){camTarget.copy(camGoal);camInit=true}
+  if(!camInit||camTarget.distanceToSquared(camGoal)>100){camTarget.copy(camGoal);camInit=true}
   camTarget.lerp(camGoal,1-Math.exp(-16*dt))
   // Hold C while unarmed for a close front view. Leave movement and aim untouched.
-  const portrait=g.keys?.has('KeyC')&&!walk.armed&&!walk.action
+  const portrait=g.keys?.has('KeyC')&&!walk.flying&&!walk.armed&&!walk.action
   const yaw=walk.yaw+(portrait?PI:0),pitch=walk.pitch+(walk.recoil||0)
   const fwd=_v.set(-sin(yaw),0,-cos(yaw))
   // Wide smooth entrance bulge instead of the old hard x=23 distance snap.
   const entry=Math.exp(-(((walk.x-18)/12)**2)-(((walk.z+280)/14)**2))
-  const wantDist=portrait?1.46:walk.ads?1.08:3.6+.55*entry
-  camDist=drift(camDist,wantDist,walk.ads?14:4.2,dt)
+  const fly=walk.flying?clamp((walk.speed||0)/24):0
+  const tossing=ctx.powers?.mode==='storm'&&ctx.powers.storm.phase!=='ready'
+  const wantDist=portrait?1.46:tossing?5.3:walk.ads?1.08:walk.flying?4.3+1.5*fly:3.6+.55*entry
+  camDist=drift(camDist,wantDist,walk.ads?14:walk.flying?3.2:4.2,dt)
   const dist=camDist
   const eye=_v2.copy(camTarget).addScaledVector(fwd,-dist*cos(pitch*.7))
   eye.y=camTarget.y+(portrait?.14:walk.ads?.2:1.1)-dist*sin(pitch*.7)*.9
@@ -590,9 +634,9 @@ export function createPeople(scene,W,ctx){
   }
   if(d<camPull||d-camPull>.06)camPull=drift(camPull,d,d<camPull?18:4,dt)
   const cam=ctx.camera
-  if(camPull<.14){player.group.visible=false;cam.position.copy(camTarget);cam.position.y+=.17;cam.rotation.set(pitch,yaw,0,'YXZ');return}
+  if(camPull<.14&&!walk.flying){player.group.visible=false;cam.position.copy(camTarget);cam.position.y+=.17;cam.rotation.set(pitch,yaw,0,'YXZ');return}
   cam.position.lerpVectors(camTarget,eye,camPull)
-  if(walk.x>26&&walk.x<54&&walk.z>-288&&walk.z<-272){
+  if(!walk.air&&!walk.flying&&walk.x>26&&walk.x<54&&walk.z>-288&&walk.z<-272){
    const ceil=6.72
    if(cam.position.y>ceil)cam.position.y=drift(cam.position.y,ceil,12,dt)
   }
@@ -600,28 +644,29 @@ export function createPeople(scene,W,ctx){
   if(cam.position.y<fy)cam.position.y=fy
   cam.lookAt(camTarget.x+fwd.x*1.5,camTarget.y+.12+1.5*sin(pitch),camTarget.z+fwd.z*1.5)
   if(portrait)cam.lookAt(camTarget.x,camTarget.y-.065,camTarget.z)
-  if(walk.armed){
+  if(walk.armed||walk.beaming){
    // Shoulder camera with real wall collision, damped boom, no clipping.
-   const right=V3(cos(yaw),0,-sin(yaw))
+   _aoRight.set(cos(yaw),0,-sin(yaw))
    const shoulder=walk.ads?0.92:1.45,side=walk.ads?0.36:0.5
-   const want=V3(camTarget.x-fwd.x*shoulder+right.x*side,
-     camTarget.y+(walk.ads?.14:.18),camTarget.z-fwd.z*shoulder+right.z*side)
+   _aoTgt.set(camTarget.x-fwd.x*shoulder+_aoRight.x*side,
+     camTarget.y+(walk.ads?.14:.18),camTarget.z-fwd.z*shoulder+_aoRight.z*side)
    let f=1
    for(let s=1;s<=12;s++){
     const t=s/12
-    const px=camTarget.x+(want.x-camTarget.x)*t,pz=camTarget.z+(want.z-camTarget.z)*t
-    const py=camTarget.y+(want.y-camTarget.y)*t
+    const px=camTarget.x+(_aoTgt.x-camTarget.x)*t,pz=camTarget.z+(_aoTgt.z-camTarget.z)*t
+    const py=camTarget.y+(_aoTgt.y-camTarget.y)*t
     if(W.blocked(px,pz,.2,py-W.floor(px,pz))){f=(s-1)/12;break}
    }
    armedPull=f<armedPull?f:drift(armedPull,f,5,dt)
-   cam.position.lerpVectors(camTarget,want,armedPull)
+   cam.position.lerpVectors(camTarget,_aoTgt,armedPull)
    cam.rotation.set(pitch,yaw,0,'YXZ')
   }
-  const wantFov=walk.ads?42:portrait?48:loco==='Sprint'?62:loco==='Run'?58:55
-  camFov=drift(camFov,wantFov,10,dt)
+  const flashBoost=walk.flash?clamp((walk.speed||0)/24,0,1)*16:0
+  const wantFov=walk.ads?42:portrait?48:tossing?64:walk.flying?55+14*fly:walk.flash?58+flashBoost:loco==='Sprint'?62:loco==='Run'?58:55
+  camFov=drift(camFov,wantFov,walk.flying?4.5:10,dt)
   if(Math.abs(cam.fov-camFov)>.05){cam.fov=camFov;cam.updateProjectionMatrix()}
  }
- function update(dt){
+ function update(dt,worldDt=dt){
    if(player.jerseys&&player.selected!==ctx.settings?.jersey){
       player.selected=ctx.settings.jersey
       for(const material of player.jerseys)material.color.setHex([0xe54a24,0x244987,0xf0b422,0x20212b][player.selected]??0xe54a24)
@@ -630,21 +675,22 @@ export function createPeople(scene,W,ctx){
    const view=ctx.game.driving?ctx.game.car:ctx.game.walk
    for(const p of persons.values()){
      const pos=p.group.position
-     p.elapsed=(p.elapsed||0)+dt
-     const distant=p!==player&&Math.hypot(pos.x-view.x,pos.z-view.z)>26
+     p.elapsed=(p.elapsed||0)+(p===player?dt:worldDt)
+     const distant=p!==player&&(!p.group.visible||view.roof||view.air>9||Math.hypot(pos.x-view.x,pos.z-view.z)>26)
      if(distant&&p.elapsed<.12)continue
      p.update(p.elapsed)
      p.elapsed=0
    }
-   const air=ctx.game.walk.air||0
-   if(air>0&&player.loaded&&player.group.visible&&!exerciseActive&&!ctx.game.walk.action){
+   const air=(ctx.game.walk.air||0)-(ctx.game.walk.roof||0)
+   if(air>0&&!ctx.game.walk.flying&&player.loaded&&player.group.visible&&!exerciseActive&&!ctx.game.walk.action){
      const tuck=clamp(air/.52)
-     const pole=V3(0,.45,1).applyQuaternion(player.group.quaternion)
+     _aoPole.set(0,.45,1).applyQuaternion(player.group.quaternion)
      for(const side of ['L','R']){
        const end='Foot.'+side
-       const target=player.group.localToWorld(V3(side==='L'?.14:-.14,.14+tuck*(side==='L'?.3:.155),tuck*(side==='L'?.26:-.22)))
-       const ankle=player.boneWorld(end,V3()).lerp(target,tuck)
-       player.aimTwoBone('UpperLeg.'+side,'LowerLeg.'+side,end,ankle,pole)
+       _aoTgt.set(side==='L'?.14:-.14,.14+tuck*(side==='L'?.3:.155),tuck*(side==='L'?.26:-.22))
+       player.group.localToWorld(_aoTgt)
+       player.boneWorld(end,_aoWrist).lerp(_aoTgt,tuck)
+       player.aimTwoBone('UpperLeg.'+side,'LowerLeg.'+side,end,_aoWrist,_aoPole)
      }
    }
    updateCamera(dt)
