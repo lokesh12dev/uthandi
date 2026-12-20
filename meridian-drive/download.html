@@ -16,7 +16,7 @@
  *{box-sizing:border-box}
  html{background:#050e13}
  body{margin:0;min-height:100dvh;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#050e13;overflow-x:hidden}
- body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,#03101733,#04101796 30%,#050e13 92%),url("assets/stream/cover.webp") 54% 18%/cover no-repeat;opacity:.9}
+ body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,#03101733,#04101796 30%,#050e13 92%),url("assets/stream/gta6-intro.webp") 54% 18%/cover no-repeat;opacity:.9}
  body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 80% at 50% 0,#8cf5d21a,transparent 60%)}
  a{color:var(--mint)}
  .wrap{width:min(1020px,100%);margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 22px max(34px,env(safe-area-inset-bottom))}
@@ -75,33 +75,34 @@
 
  <main>
   <section class="hero">
-   <p class="eyebrow">Free · Full 3D · Android &amp; iPhone</p>
+   <p class="eyebrow">Ultra HDR Engine · v1.2 · Every Mobile &amp; Desktop</p>
    <h1>The Last Set<span>Uthandi · East Coast Road</span></h1>
-   <p class="lede">Train at Body Mechanics, drive the BMW down ECR and take flight over the coast. The Android APK is the complete game in one file - world, characters, textures and sound - and it runs without a connection.</p>
+   <p class="lede">Train at Body Mechanics, drive the BMW down ECR, unleash Flash speed, Shield boomerang, Storm Hammer and Fly over the coast — now with the 4-tier Ultra HDR graphics engine. Works on any Android phone, iPhone, iPad, Mac, Windows or Chromebook.</p>
    <div class="actions">
-    <button class="btn primary" id="getApp">Download APK ▸</button>
-    <a class="btn ghost" href="./" id="playNow">Play in browser</a>
+    <button class="btn primary" id="getApp">Download for Any Device ▸</button>
+    <a class="btn ghost" href="./" id="playNow">Play Now in Browser</a>
    </div>
    <div class="chips" id="chips">
-    <span class="chip" id="chipAndroid"><b>●</b> Android · APK or app</span>
-    <span class="chip" id="chipIos"><b>●</b> iPhone · Safari</span>
-    <span class="chip"><b>●</b> No store · No account</span>
+    <span class="chip" id="chipAndroid"><b>●</b> Any Android (8.0–16) · Universal APK</span>
+    <span class="chip" id="chipIos"><b>●</b> Any iPhone / iPad · Safari App</span>
+    <span class="chip" id="chipDesktop"><b>●</b> Windows / Mac · Instant Play</span>
+    <span class="chip"><b>●</b> Free · No Account</span>
    </div>
   </section>
 
   <section class="grid" id="get">
    <article class="card">
-    <span class="tag mint">Android</span>
-    <h2>Download the complete game</h2>
-    <p class="sub">One APK, about 206 MB. Everything is inside it.</p>
-    <a class="btn primary" id="downloadApk" href="https://github.com/lokesh12dev/uthandi/releases/download/forge-v2/Forge-Uthandi-full.apk" download="Forge-Uthandi-full.apk">Download APK · 206 MB</a>
-    <button class="btn ghost" id="getAndroid">Install from browser instead</button>
+    <span class="tag mint">Any Android Phone (8.0 – 16)</span>
+    <h2>Universal Android App (v1.2)</h2>
+    <p class="sub">Signed universal APK (444 KB). Works on Samsung, OnePlus, Oppo, Realme, Vivo, Xiaomi, Pixel &amp; more — always stays on the latest Ultra build.</p>
+    <a class="btn primary" id="downloadApk" href="forge.apk" download="Forge-Uthandi-v1.2.apk">Download Android APK · v1.2</a>
+    <button class="btn ghost" id="getAndroid">Install directly from Chrome</button>
     <ol>
-     <li>Tap <b>Download APK</b>. The file comes from the GitHub release.</li>
-     <li>Open the downloaded file. Allow installs from this source once if Android asks.</li>
-     <li>Tap <b>Install</b>, then open <b>Forge</b>. It runs offline.</li>
+     <li>Tap <b>Download Android APK</b> (downloads in 1 second).</li>
+     <li>Open <b>Forge-Uthandi-v1.2.apk</b> and allow installs from your browser once if asked.</li>
+     <li>Tap <b>Install</b>, then launch <b>Forge</b> full screen in landscape.</li>
     </ol>
-    <p class="small">The browser install adds a lighter home-screen app that streams the world. Both play the same game.</p>
+    <p class="small">Upgrading from an older test APK? Uninstall the old Forge app first, then install v1.2 cleanly.</p>
    </article>
 
    <article class="card">
@@ -116,6 +117,17 @@
      <li>Open <b>Forge</b> from your home screen.</li>
     </ol>
     <p class="small">iOS does not let a website install itself, so this one step is done from Share. It is the same full game.</p>
+   </article>
+
+   <article class="card wide">
+    <span class="tag mint">Windows · Mac · Chromebook</span>
+    <h2>Play or Install on Desktop</h2>
+    <p class="sub">Full Ultra HDR 2.0× Retina graphics, 2K soft shadows, mouse + keyboard controls, zero downloads required.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px">
+     <a class="btn primary" style="width:auto;flex:1 1 220px;margin:0" href="./">Launch Ultra Game ▸</a>
+     <button class="btn ghost" id="getDesktop" style="width:auto;flex:1 1 220px;margin:0">Install Desktop App</button>
+    </div>
+    <p class="small">Runs directly in Chrome, Edge, Brave, Safari or Firefox with hardware WebGL 2 acceleration.</p>
    </article>
 
    <article class="card wide">
@@ -181,9 +193,14 @@
   if(iosSafari){openIos();return true}
   openMenu();return true
  }
- getApp.onclick=()=>{if(ios)install();else apk.click()}
+ const getDesktop=document.getElementById('getDesktop')
+ if(android)getApp.textContent='Download Android APK (v1.2) ▸'
+ else if(ios)getApp.textContent='Install on iPhone / iPad ▸'
+ else getApp.textContent='Play Ultra Game Now ▸'
+ getApp.onclick=()=>{if(android)apk.click();else if(ios)install();else location.href='./'}
  getAndroid.onclick=install
  getIos.onclick=openIos
+ if(getDesktop)getDesktop.onclick=install
  document.getElementById('sheetClose').onclick=()=>{sheet.hidden=true}
  sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true})
  if(standalone){getApp.textContent='Open the game ▸';getApp.onclick=()=>{location.href='./'}}
