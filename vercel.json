@@ -88,6 +88,11 @@
       "permanent": false
     },
     {
+      "source": "/mac",
+      "destination": "https://github.com/lokesh12dev/uthandi/releases/latest/download/Forge-Uthandi-Mac.zip",
+      "permanent": false
+    },
+    {
       "source": "/forge.apk",
       "destination": "https://github.com/lokesh12dev/uthandi/releases/latest/download/Forge-Uthandi.apk",
       "permanent": false

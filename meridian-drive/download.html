@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101217">
-<title>Forge Uthandi — The Last Set | Play online or download for Android</title>
-<meta name="description" content="Download the complete offline Android game. Train at Body Mechanics, take the wheel or fly over Chennai’s East Coast Road.">
+<title>Forge Uthandi — The Last Set | Downloads for Mac and Android</title>
+<meta name="description" content="Download the full offline game for Mac or Android. Train at Body Mechanics, take the wheel or fly over Chennai’s East Coast Road.">
 <link rel="icon" href="/icons/favicon-32.png">
 <link rel="preload" as="image" href="/assets/stream/coast.webp">
 <link rel="preload" as="font" type="font/ttf" crossorigin href="/assets/fonts/barlow2.ttf">
@@ -82,6 +82,29 @@ details p{font-size:14px;margin:12px 0 0}details a{text-decoration:underline}
  main{padding-block:9px;justify-content:center}
  .download{padding-block:9px}details{margin-top:6px}
 }
+.actions,.platforms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:460px}
+.actions .download{justify-content:flex-start;gap:10px;padding:14px 13px;font-size:17px;line-height:1.25}
+.download small{display:block;font-size:11px;font-weight:600;margin-top:3px;opacity:.82}
+#downloadMac{background:linear-gradient(105deg,#c4f9e8,#82e6ce);color:#062f2a}
+.meta{max-width:460px;margin-top:10px;letter-spacing:.07em;font-size:10px}
+.platforms{margin-top:12px}
+@media(max-width:520px),(max-height:420px){
+ .actions,.platforms{gap:7px}
+ .actions .download{font-size:clamp(12px,3.5vw,15px);padding:12px 8px;gap:6px}
+ .actions .download svg{width:17px;flex:none}
+ .download small{font-size:clamp(9px,2.5vw,10px)}
+ .meta{font-size:9px;margin-top:6px}
+ .platforms{margin-top:8px}
+}
+@media(max-width:399px){
+ .actions .download{justify-content:center;text-align:center}
+ .actions .download svg{display:none}
+}
+@media(max-height:320px) and (orientation:landscape){
+ main{justify-content:flex-start}h1{font-size:12vmin;margin:3px 0 6px}
+ .actions .download,.platforms a{padding-block:6px}
+ .stamp{display:none}
+}
 @media(prefers-reduced-motion:reduce){main:before{animation:none}.download{transition:none}}
 </style>
 </head>
@@ -94,14 +117,16 @@ details p{font-size:14px;margin:12px 0 0}details a{text-decoration:underline}
  <section>
   <div class="stamp">Uthandi &nbsp; / &nbsp; Chennai</div>
   <h1>THE LAST<span>SET</span></h1>
-  <p>Train at Body Mechanics, race down East Coast Road or take flight over Uthandi. Play offline on Android.</p>
+  <p>Train at Body Mechanics, race down East Coast Road or take flight over Uthandi. Play offline on Mac or Android.</p>
   <div class="actions">
    <a class="download" id="downloadApk" href="https://github.com/lokesh12dev/uthandi/releases/latest/download/Forge-Uthandi.apk">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>
-    Download APK
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg><span>Download APK<small>Android 8+ · 218 MiB</small></span>
    </a>
-   <div class="meta">Version 2.1.3 · 218 MiB &nbsp; <br> Android 8.0+</div>
+   <a class="download" id="downloadMac" href="https://github.com/lokesh12dev/uthandi/releases/latest/download/Forge-Uthandi-Mac.zip">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg><span>Download for Mac<small>macOS 14+ · 220 MiB ZIP</small></span>
+   </a>
   </div>
+  <div class="meta">Version 2.1.3 · Mac app is not notarized</div>
   <div class="platforms" id="play" role="group" aria-label="Play in browser">
    <a id="playMobile" href="/play.html?controls=mobile">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.4"/><path d="M11 18.5h2"/></svg>
@@ -113,9 +138,10 @@ details p{font-size:14px;margin:12px 0 0}details a{text-decoration:underline}
    </a>
   </div>
   <details><summary>Installation and compatibility</summary>
-   <p>Open <strong>Forge-Uthandi.apk</strong> from Downloads and review the Android install prompt. To update, install over your existing copy. Keep enough free space for the installer and game.</p>
+   <p><strong>Mac</strong> · Unzip Forge-Uthandi-Mac.zip and move Forge Uthandi to Applications. Supports Apple silicon and Intel Macs with macOS 14 or newer. This build is locally signed and has no Apple notarization. If macOS blocks it, use Mac &amp; desktop above to play online. <a href="https://github.com/lokesh12dev/uthandi/releases/latest/download/Forge-Uthandi-Mac.zip.sha256">Mac checksum</a></p>
+   <p><strong>Android</strong> · Open <strong>Forge-Uthandi.apk</strong> from Downloads and review the Android install prompt. To update, install over your existing copy. Keep enough free space for the installer and game.</p>
    <p>Requires a recent Android System WebView and WebGL 2. Start with Smooth in Settings. Ultra adds shadows and atmospheric lighting on faster devices.</p>
-   <p>Choose Mobile for touch controls or Mac &amp; desktop for keyboard and mouse. You can also <a href="https://github.com/lokesh12dev/uthandi/releases/latest/download/Forge-Uthandi.apk.sha256">download the SHA-256 checksum</a>.</p>
+   <p>Choose Mobile for touch controls or Mac &amp; desktop for keyboard and mouse. You can also <a href="https://github.com/lokesh12dev/uthandi/releases/latest/download/Forge-Uthandi.apk.sha256">download the APK checksum</a>.</p>
   </details>
  </section>
  <footer><span>Offline edition</span><a href="/credits.html">Game credits ↗</a></footer>

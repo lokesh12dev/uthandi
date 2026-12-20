@@ -1,7 +1,8 @@
 // Build the browser and APK independently so neither can inherit stale downloads.
 import {cpSync, mkdirSync, existsSync, rmSync, readFileSync, writeFileSync} from 'node:fs'
-const app=process.argv.includes('--android')
-const out=app?'outputs/android-content':'public'
+const mac=process.argv.includes('--mac')
+const app=mac||process.argv.includes('--android')
+const out=mac?'outputs/macos/game':app?'outputs/android-content':'public'
 rmSync(out,{recursive:true,force:true})
 mkdirSync(out,{recursive:true})
 function include(path){
