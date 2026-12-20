@@ -1,3 +1,4 @@
+import {modelData} from './model-data.js'
 import * as T from 'three'
 import {fieldCover} from './meadow-cover.js?v=forge5'
 import {field,roadInfo} from './atlas.js'
@@ -24,9 +25,7 @@ function random(seed){
 const axis=a=>new V(Math.cos(a),0,Math.sin(a))
 
 async function readTree(name){
-  const res=await fetch(asset(name+'.tree'))
-  if(!res.ok)throw new Error('Forest asset unavailable: '+name)
-  const raw=await res.arrayBuffer()
+  const raw=await modelData(asset(name+'.tree'))
   const [tag,n,k]=new Uint32Array(raw,0,3)
   if(tag!==827605586||12+n*48+k*2!==raw.byteLength)throw new Error('Invalid tree: '+name)
   const data=new Float32Array(raw,12,n*12)

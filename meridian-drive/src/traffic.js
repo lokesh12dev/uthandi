@@ -1,3 +1,4 @@
+import {modelData} from './model-data.js'
 import {createPatrol} from './patrol.js?v=forge5'
 // Traffic vehicle meshes and wheel hardware. See assets/traffic/CREDITS.txt.
 import * as T from 'three'
@@ -564,9 +565,8 @@ function commuterFleet(world){
 
 
 async function loadBody(name,type,far=false){
-  const response=await fetch(new URL('../assets/traffic/'+name+'.bin',import.meta.url))
-  if(!response.ok)throw new Error('Could not load traffic: '+name)
-  return importedBody(await response.arrayBuffer(),type,far)
+  const data=await modelData(new URL('../assets/traffic/'+name+'.bin',import.meta.url))
+  return importedBody(data,type,far)
 }
 
 export async function createTraffic(scene,world){

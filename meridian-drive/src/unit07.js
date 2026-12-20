@@ -1,3 +1,4 @@
+import {modelData} from './model-data.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
@@ -61,12 +62,8 @@ function buildPeakedCap(cloth,patent,brass){
 const touch=matchMedia('(pointer:coarse)').matches
 let interceptor
 export async function loadCruiser(group,number='07'){
-  interceptor??=fetch(new URL(touch?'../assets/stream/traffic/interceptor-mobile.bin':'../assets/stream/traffic/interceptor-v2.bin',import.meta.url),{priority:'low'})
-    .then(async response=>{
-      if(!response.ok)throw Error('Cruiser download '+response.status)
-      const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-      return new GLTFLoader().parseAsync(data,'')
-    })
+  interceptor??=modelData(new URL(touch?'../assets/stream/traffic/interceptor-mobile.bin':'../assets/stream/traffic/interceptor-v2.bin',import.meta.url),{gzip:true,background:true})
+    .then(data=>new GLTFLoader().parseAsync(data,''))
     .catch(error=>{interceptor=null;throw error})
   const scene=(await interceptor).scene.clone(true)
   scene.rotation.y=Math.PI

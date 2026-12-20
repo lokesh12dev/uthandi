@@ -1,3 +1,4 @@
+import {modelData} from './model-data.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
@@ -488,9 +489,7 @@ function configure(model,probe){
 }
 
 export async function createBMW(scene){
-  const response=await fetch(new URL('../assets/stream/m8-v2.bin',import.meta.url))
-  if(!response.ok)throw Error('BMW M8 · HTTP '+response.status)
-  const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  const data=await modelData(new URL('../assets/stream/m8-v2.bin',import.meta.url),{gzip:true})
   if(data.byteLength<20||new DataView(data).getUint32(8,true)!==data.byteLength)throw Error('BMW M8 · incomplete download')
   const gltf=await new GLTFLoader().parseAsync(data,'')
   const root=at(scene,new T.Group())
@@ -507,9 +506,7 @@ export async function createBMW(scene){
   let parked
   if(matchMedia('(pointer:coarse)').matches){
     try{
-      const res=await fetch(new URL('../assets/stream/m8-park.bin',import.meta.url))
-      if(!res.ok)throw Error('Parked car HTTP '+res.status)
-      const bytes=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      const bytes=await modelData(new URL('../assets/stream/m8-park.bin',import.meta.url),{gzip:true})
       const lod=(await new GLTFLoader().parseAsync(bytes,'')).scene
       lod.traverse(o=>{
         if(!o.isMesh)return

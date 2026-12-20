@@ -1,3 +1,4 @@
+import {modelData} from './model-data.js'
 import {printJersey} from './jersey.js?v=forge5'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -27,9 +28,9 @@ const streetLoader=new GLTFLoader().register(parser=>({
 const streetAssets=new Map()
 async function decodeActor(url){
  if(!url.includes('/metro/'))return loader.loadAsync(url)
- const response=await fetch(url.replace('/people/','/stream/')+'.bin')
- if(!response.ok)throw Error('Actor download failed '+response.status)
- const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+ const data=await modelData(url.replace('/people/','/stream/')+'.bin',{
+   gzip:true,background:!url.endsWith('/lucaalt.glb')
+ })
  return (phone&&!url.endsWith('/lucaalt.glb')?streetLoader:loader).parseAsync(data,'')
 }
 let moves
