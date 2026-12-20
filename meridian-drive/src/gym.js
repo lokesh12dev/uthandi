@@ -1,18 +1,18 @@
 import {clubRadio} from './radio.js?v=en3'
 import {dressClub} from './club.js?v=en7'
-import {createStreetCrowd} from './crowd.js?v=en16'
+import {createStreetCrowd} from './crowd.js?v=en17'
 import {loadPBRMaterial, placePH, waitAssetsReady} from './assets3d.js'
 import {makeEquipmentBuilders} from './equipment.js'
 import {ATHLETES} from './relay-cast.js'
 import {TOPICS,opening,SPEAKERS,topicLabel} from './dialogue.js?v=en3'
-import {play as sfx,setVolume} from './sfx.js?v=en16'
+import {play as sfx,setVolume} from './sfx.js?v=en17'
 import {loadRecorded} from './voices.js'
-import {chapter} from './chapter.js?v=en16'
-import {createPowers} from './powers.js?v=en16'
+import {chapter} from './chapter.js?v=en17'
+import {createPowers} from './powers.js?v=en17'
 import * as T from 'three'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle} from './atlas.js'
-import {E} from './ground.js?v=en16'
-import {Person,createPeople,CAST,makeDumbbell,makeBarbell} from './people.js?v=en16'
+import {E} from './ground.js?v=en17'
+import {Person,createPeople,CAST,makeDumbbell,makeBarbell} from './people.js?v=en17'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Body Mechanics destination inside the Forge world.
@@ -170,8 +170,11 @@ wall(34,-284.55,.35,2.1,3.62);wall(34,-276.85,.35,8.9,3.62)
 // ---------- procedural canvas textures ----------
 function seeded(seed){let x=seed|0;return()=>((x=(Math.imul(x,1664525)+1013904223)>>>0)/4294967296)}
 function canvasTex(w,h,draw,rx=1,ry=1){
- const c=document.createElement('canvas');c.width=w;c.height=h
- draw(c.getContext('2d'),w,h)
+ const c=document.createElement('canvas')
+ const scale=matchMedia('(pointer:coarse)').matches?Math.min(1,768/Math.max(w,h)):1
+ c.width=Math.ceil(w*scale);c.height=Math.ceil(h*scale)
+ const pen=c.getContext('2d');pen.scale(scale,scale)
+ draw(pen,w,h)
  const t=new T.CanvasTexture(c)
  t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4
  return t
@@ -1986,7 +1989,7 @@ window.addEventListener('keydown',e=>{
  }
  const radioTick=clubRadio(g,ctx,box,plane,darkMetal)
  const updateBoard=dressClub(g,{box,plane,cyl,canvasTex,printMaterial,trimYellow,darkMetal,timber,glassMat,W})
- const crowd=createStreetCrowd(scene,W,npcs,{activeCount:24})
+ const crowd=createStreetCrowd(scene,W,npcs,{activeCount:matchMedia('(pointer:coarse)').matches?12:24})
  ctx.crowd=crowd
  // Small interior props are not visible through two sets of walls. Preserve
  // exterior furniture, signage, structural meshes and all collision geometry.
@@ -1994,13 +1997,13 @@ window.addEventListener('keydown',e=>{
  function detailVisibility(view){
    const eye=ctx.camera.position
    const above=eye.y>7.7&&eye.x>26&&eye.x<54&&Math.abs(eye.z+280)<8
-   const nearGym=(view.x-40)**2+(view.z+280)**2<65**2
+   const nearGym=(view.x-40)**2+(view.z+280)**2<26**2&&eye.y<10
    // The solid deck occludes the whole exercise floor when viewed
    // from inside its footprint. Keep physics and schedules running.
    for(const st of stations)st.group.visible=!above&&nearGym
    for(const o of details){
      const {x,z}=o.position
-     const span=Math.abs(z+280)<9?34:29
+     const span=Math.abs(z+280)<9?19:21
      o.visible=!(above&&Math.abs(z+280)<8)&&(view.x-x)**2+(view.z-z)**2<span*span
    }
  }
@@ -2153,7 +2156,7 @@ window.addEventListener('keydown',e=>{
        const gp=n.person.group.position,cp=ctx.camera.position
        const dist=Math.hypot(playerPos.x-gp.x,playerPos.z-gp.z)
        const camDist=Math.hypot(cp.x-gp.x,cp.y-(gp.y+1.45),cp.z-gp.z)
-       n.person.group.visible=n.isPolice||(n.isCrowd||dist<68)&&(ctx.game.driving||camDist>0.78)
+       n.person.group.visible=n.isPolice||(n.isCrowd?camDist<58:dist<27&&cp.y<10)&&(ctx.game.driving||camDist>0.78)
        continue
      }
      const a=ctx.camera.position,b=people.player.group.position

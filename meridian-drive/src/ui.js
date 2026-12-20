@@ -1,7 +1,7 @@
 import {mouseLook} from './mouse.js'
-import {skies} from './climate.js?v=en16'
+import {skies} from './climate.js?v=en17'
 import {depots,spot,clamp,PI} from './atlas.js'
-import {createRadar} from './radar.js?v=en16'
+import {createRadar} from './radar.js?v=en17'
 const icons={
  play:'M4 12h15m-6-6 6 6-6 6',
  pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
@@ -115,6 +115,7 @@ export function hud(api){
   }
  }
  function resume(){
+  document.getElementById('launch')?.remove()
   if(!api.qa){audio.start();audio.volume(s.volume);audio.pause(false)}
   mode='play';hold=0;dirty=true;menu.hidden=true;info.hidden=hide
   g.keys.clear();api.refresh()
@@ -141,9 +142,13 @@ export function hud(api){
     return
   }
   if(id==='mobile'||id==='desktop'){
-    if(id==='mobile')api.enableTouch()
+    if(id==='mobile'){
+      if(!window.quickStart)window.enterLandscape?.()
+      window.quickStart=false
+      api.enableTouch()
+    }
     Object.assign(g.car,{x:10,z:-286,yaw:0,speed:0})
-    g.setWalk(7,-280,-PI/2,.34)
+    g.setWalk(7,-280,-PI/2,id==='mobile'?-.08:.34)
     resume()
   }
   if(id==='play')resume()

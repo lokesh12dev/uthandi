@@ -1,8 +1,8 @@
-import {stormKit} from './storm.js?v=en16'
-import {ribbon} from './powers-fx.js?v=en16'
+import {stormKit} from './storm.js?v=en17'
+import {ribbon} from './powers-fx.js?v=en17'
 import * as T from 'three'
 import {clamp,sin,cos,PI,drift} from './atlas.js'
-import {play as sfx,flightSound} from './sfx.js?v=en16'
+import {play as sfx,flightSound} from './sfx.js?v=en17'
 
 const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const lerp=(a,b,f)=>a+(b-a)*f
@@ -105,7 +105,7 @@ export function createPowers(scene,W,ctx,people){
  function previewPower(p){
   const item=p||POWER_LIST.find(x=>x.id===state.mode)||POWER_LIST[8]
   title.textContent=item.name
-  hint.textContent=item.hint
+  hint.textContent=document.documentElement.classList.contains('touch-play')?'Tap a power':item.hint
   iconEl.innerHTML=art(item)
   ringEl.style.setProperty('--focus',item.color)
   for(const b of ringEl.querySelectorAll('button'))b.classList.toggle('preview',b.dataset.power===item.id)
@@ -971,7 +971,7 @@ export function createPowers(scene,W,ctx,people){
    if(id==='timeslow')setTimeSlow(!state.timeSlow)
    if(id==='slam')startSlam()
    if(id==='thunder')castThunder()
-   if(state.mode!=='off')ctx.notice(POWER_LIST.find(p=>p.id===id).hint)
+   if(state.mode!=='off'){const item=POWER_LIST.find(p=>p.id===id);ctx.notice(document.documentElement.classList.contains('touch-play')?item.name:item.hint)}
  }
  function handleAttackKey(){
    if(!canAct())return false

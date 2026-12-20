@@ -1,4 +1,4 @@
-import {printJersey} from './jersey.js?v=en16'
+import {printJersey} from './jersey.js?v=en17'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle,drift,smooth} from './atlas.js'
@@ -13,9 +13,16 @@ const loader=new GLTFLoader()
 // Share immutable glTF geometry and animation data. Each instance needs
 // its own skeleton because a regular Object3D clone retains bone links.
 const streetAssets=new Map()
+async function decodeActor(url){
+ if(!url.includes('/metro/'))return loader.loadAsync(url)
+ const response=await fetch(url.replace('/people/','/stream/')+'.bin')
+ if(!response.ok)throw Error('Actor download failed '+response.status)
+ const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+ return loader.parseAsync(data,'')
+}
 let moves
 async function streetClips(hips){
- moves??=fetch(new URL('../assets/people/metro/action.json?v=en16',import.meta.url)).then(r=>r.json())
+ moves??=fetch(new URL('../assets/people/metro/action.json?v=en17',import.meta.url)).then(r=>r.json())
  return (await moves).map(({name,times,hips:offsets,rotations})=>{
    const tracks=Object.entries(rotations).map(([key,values])=>new T.QuaternionKeyframeTrack(key+'.quaternion',times,values))
    const base=hips.position.toArray()
@@ -29,7 +36,7 @@ export function warmCast(cast){
  for(const person of cast){
    const url=new URL('../assets/people/'+person.file,import.meta.url).href
    if(streetAssets.has(url))continue
-   const asset=loader.loadAsync(url)
+   const asset=decodeActor(url)
    streetAssets.set(url,asset)
    asset.catch(()=>streetAssets.delete(url))
  }
@@ -37,7 +44,7 @@ export function warmCast(cast){
 async function loadPerson(url){
  if(!url.endsWith('.gltf')&&!url.includes('/metro/'))return loader.loadAsync(url)
  if(!streetAssets.has(url)){
-   streetAssets.set(url,loader.loadAsync(url).catch(e=>{streetAssets.delete(url);throw e}))
+   streetAssets.set(url,decodeActor(url).catch(e=>{streetAssets.delete(url);throw e}))
  }
  const asset=await streetAssets.get(url)
  const scene=asset.scene.clone(true),copies=new Map()
@@ -629,7 +636,7 @@ export function createPeople(scene,W,ctx){
   const entry=Math.exp(-(((walk.x-18)/12)**2)-(((walk.z+280)/14)**2))
   const fly=walk.flying?clamp((walk.speed||0)/24):0
   const tossing=ctx.powers?.mode==='storm'&&ctx.powers.storm.phase!=='ready'
-  const wantDist=portrait?1.46:tossing?5.3:slamming?4.6:walk.ads?1.08:walk.flying?4.3+1.5*fly:3.6+.55*entry
+  const wantDist=portrait?1.46:tossing?5.3:slamming?4.6:walk.ads?1.08:walk.flying?4.3+1.5*fly:(document.documentElement.classList.contains('touch-play')?4.45:3.6)+.55*entry
   camDist=drift(camDist,wantDist,walk.ads?14:walk.flying?3.2:4.2,dt)
   const dist=camDist
   const eye=_v2.copy(camTarget).addScaledVector(fwd,-dist*cos(pitch*.7))

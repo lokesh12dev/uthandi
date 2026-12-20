@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {makeSky} from './sky.js?v=en3'
-import {E} from './ground.js?v=en16'
+import {E} from './ground.js?v=en17'
 import {PI,rand} from './atlas.js'
 
 export const skies=[
@@ -143,5 +143,5 @@ export function makeProbe(renderer,scene,bmw,arch,ground){
    hidden.length=0;bmw.root.visible=true
       arch.setProbe(target.texture,probe.position)
  }
- return {sample,get warming(){return remaining>0}}
+ return {sample,enable(on){bmw.setReflection(on?target.texture:null);if(!on)arch.setProbe(null,probe.position)},get warming(){return remaining>0}}
 }

@@ -1089,7 +1089,7 @@ export async function createArchitecture(scene,world){
  const eye=new T.Vector2()
  const updateFootings=foundations(scene,world.buildings,world,eye)
  const loader=new T.TextureLoader()
- const [stone,atlas]=await Promise.all(['env/concrete.jpg','architecture/facades.png?v=en3'].map(file=>
+ const [stone,atlas]=await Promise.all(['stream/concrete.jpg.webp','architecture/facades.png?v=en3'].map(file=>
    loader.loadAsync(new URL('../assets/'+file,import.meta.url).href)))
  atlas.colorSpace=T.SRGBColorSpace
  atlas.anisotropy=4

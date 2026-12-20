@@ -325,7 +325,7 @@ function animate(material,mode,uniforms,depth=false){
       // Stagger the hand-off in world space. The same tree has the same
       // offset in both representations, regardless of its yaw or scale.
       float stagger=9.*fract(dot(root.xz,vec2(.1347,.2931)));
-      treeMix=smoothstep(59.+stagger,102.+stagger,radius);
+      treeMix=smoothstep(29.+stagger,52.+stagger,radius);
       float sway=max(0.,nodeHeight-.42);
       drift=breeze*(sway*.019*smoothstep(0.,7.,sway));
       ${!far?`
@@ -349,7 +349,7 @@ function animate(material,mode,uniforms,depth=false){
       float flutter=sin(floraTime*5.52-phase*3.7+3.*nodeHeight+dot(limb,vec2(3.41,.85)));
       float flex=nodeHeight*min(1.,bending*1.2)*${mode==='hedge'?'.068':mode==='scrub'?'.128':'.235'};
       drift=(breeze+windPressure*flutter*vec2(.29,.13))*flex;
-      ${mode==='hedge'?'':`transformed.y-=(.18+bending)*smoothstep(${mode==='grass'?'36.,58.':mode==='bloom'?'29.,44.':mode==='scrub'?'32.,54.':'27.,51.'},radius);`}
+      ${mode==='hedge'?'':`transformed.y-=(.18+bending)*smoothstep(${mode==='grass'?'21.,33.':mode==='bloom'?'19.,30.':mode==='scrub'?'20.,31.':'17.,28.'},radius);`}
       `}
       transformed.x+=dot(drift,xAxis)/dot(xAxis,xAxis);
       transformed.z+=dot(drift,zAxis)/dot(zAxis,zAxis);
@@ -474,7 +474,7 @@ function grove(scene,world,maps,models,uniforms){
   const rng=random(98374),cells=new Map(),horizon=new Map()
   // 111 m is the last possible native silhouette. The extra 8 m preloads
   // the next trees before crossing a cache boundary, even on the freeway.
-  const range=119,stepLimit=7
+  const range=69,stepLimit=6
   const batches=[]
   const sets=species.map(({name},id)=>{
     const [wood,crown]=models[id]
@@ -586,7 +586,7 @@ function grove(scene,world,maps,models,uniforms){
       for(const t of entries){
         const dx=t.x-x,dz=t.z-z,d2=dx*dx+dz*dz
         if(d2>range*range)continue
-        const sector=d2<78*78?0:Math.abs(dx)>Math.abs(dz)?(dx<0?1:2):(dz<0?3:4)
+        const sector=d2<38*38?0:Math.abs(dx)>Math.abs(dz)?(dx<0?1:2):(dz<0?3:4)
         matrix.makeRotationY(t.a).scale(scl.set(t.w,t.h,t.w)).setPosition(t.x,t.y,t.z)
         const [trunk,leaves]=sets[t.id][sector]
         tint.setRGB(.82+.14*t.r,.87+.12*t.g,.87+.19*t.b);stamp(trunk)
@@ -807,7 +807,7 @@ function meadows(scene,world,maps,uniforms){
     instances(scene,grass,blades,5500,'Meadow / near grass',true,true)
   ]
   const cells=new Map(),tile=12
-  const range=[65**2,61**2,61**2,61**2,51**2,51**2]
+  const range=[38**2,34**2,34**2,34**2,32**2,32**2]
   function seed(i,j){
     const rng=random(128491+Math.imul(i,374761393)+Math.imul(j,668265263))
     const block=spare.pop()||{data:new Float32Array(10240)}
@@ -904,11 +904,11 @@ function meadows(scene,world,maps,uniforms){
     if(a!==previousA||b!==previousB){
       previousA=a;previousB=b;queue.length=0
       for(const [id,o] of cells){
-        if(Math.abs(o.i-a)>8||Math.abs(o.j-b)>8){spare.push(o);cells.delete(id)}
+        if(Math.abs(o.i-a)>6||Math.abs(o.j-b)>6){spare.push(o);cells.delete(id)}
       }
       for(let i=a-7;i<=a+7;i++)for(let j=b-7;j<=b+7;j++){
         const distance=((i+.5)*tile-x)**2+((j+.5)*tile-z)**2
-        if(distance<96*96&&!cells.has(key(i,j)))queue.push({i,j,distance})
+        if(distance<66*66&&!cells.has(key(i,j)))queue.push({i,j,distance})
       }
       queue.sort((p,q)=>q.distance-p.distance)
     }
@@ -922,7 +922,7 @@ function meadows(scene,world,maps,uniforms){
     permanent.update(x,z)
     for(const m of sets)m.count=0
     for(let i=a-6;i<=a+6;i++)for(let j=b-6;j<=b+6;j++){
-      if(((i+.5)*tile-x)**2+((j+.5)*tile-z)**2>74*74)continue
+      if(((i+.5)*tile-x)**2+((j+.5)*tile-z)**2>49*49)continue
       const {data:d,count}=get(i,j)
       for(let k=0;k<count;k+=10){
         const d2=(d[k]-x)**2+(d[k+1]-z)**2

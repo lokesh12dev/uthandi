@@ -60,7 +60,12 @@ function buildPeakedCap(cloth,patent,brass){
 
 let interceptor
 export async function loadCruiser(group,number='07'){
-  interceptor??=new GLTFLoader().loadAsync(new URL('../assets/traffic/interceptor.glb',import.meta.url).href)
+  interceptor??=fetch(new URL('../assets/stream/traffic/interceptor.bin',import.meta.url),{priority:'low'})
+    .then(async response=>{
+      if(!response.ok)throw Error('Cruiser download '+response.status)
+      const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      return new GLTFLoader().parseAsync(data,'')
+    })
     .catch(error=>{interceptor=null;throw error})
   const scene=(await interceptor).scene.clone(true)
   scene.rotation.y=Math.PI

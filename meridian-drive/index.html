@@ -11,21 +11,47 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23081319'/%3E%3Cpath d='M9 26V6h15M9 16h11' fill='none' stroke='%23bcf5dc' stroke-width='4' stroke-linecap='square'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css?v=en3">
 <link rel="stylesheet" href="touch.css?v=en3">
-<link rel="preload" href="./assets/bmw/m8.bin" as="fetch" crossorigin fetchpriority="high">
-<link rel="preload" href="./assets/people/metro/lucaalt.glb" as="fetch" crossorigin>
-<link rel="preload" href="./assets/people/metro/action.json?v=en16" as="fetch" crossorigin>
+<link rel="preload" href="./assets/stream/m8.bin" as="fetch" crossorigin fetchpriority="high">
+<link rel="preload" href="./assets/stream/metro/lucaalt.glb.bin" as="fetch" crossorigin>
+<link rel="preload" href="./assets/people/metro/action.json?v=en17" as="fetch" crossorigin>
 <link rel="preload" as="image" href="./assets/power-art.webp" fetchpriority="low">
-<link rel="stylesheet" href="gym.css?v=en16">
+<link rel="stylesheet" href="gym.css?v=en17">
 <script type="importmap">
 {"imports":{"three":"./vendor/package/build/three.module.js","three/addons/":"./vendor/package/examples/jsm/"}}
 </script>
 <link rel="modulepreload" href="./vendor/package/build/three.module.js">
 <link rel="modulepreload" href="./vendor/package/examples/jsm/loaders/GLTFLoader.js">
-<link rel="modulepreload" href="./src/game.js?v=en16">
+<link rel="preload" href="./assets/stream/sky.hdr" as="fetch" crossorigin>
+<link rel="modulepreload" href="./src/game.js?v=en17">
 </head>
 <body style="margin:0;background:#111315;color:white">
 <canvas id="world" style="width:100vw;height:100vh;display:block"></canvas>
-<div id="app"><div class="load"><strong>THE LAST SET</strong><b></b><span id="stage">OPENING UTHANDI</span></div></div>
+<div id="app"></div><div id="launch" class="load"><strong>THE LAST SET</strong><b></b><span id="stage">OPENING UTHANDI</span><button id="quickPlay">▶ &nbsp; Play in landscape</button></div>
+<div id="rotateHint">Rotate your phone to play in landscape</div>
+<script>
+window.enterLandscape=async function(){
+ const root=document.documentElement
+ try{
+   if(!document.fullscreenElement&&document.fullscreenEnabled)await root.requestFullscreen({navigationUI:'hide'})
+ }catch{}
+ try{await screen.orientation?.lock?.('landscape')}catch{}
+}
+document.getElementById('quickPlay').onclick=function(){
+ window.quickStart=true
+ // A tap can arrive before the audio modules finish downloading.
+ if(!window.meridianApi){
+  try{
+   const Audio=window.AudioContext||window.webkitAudioContext
+   window.launchAudio=new Audio({latencyHint:'interactive'})
+   window.launchAudio.resume().catch(()=>{})
+  }catch{}
+ }
+ this.hidden=true
+ document.documentElement.classList.add('touch-play')
+ window.enterLandscape()
+ window.meridianApi?.ui?.command("mobile")
+}
+</script>
 <section id="failure" hidden role="alert" style="position:fixed;inset:0;z-index:1000;background:#111315;padding:8vh 7vw;overflow:auto;user-select:text;font:17px/1.5 'Segoe UI',sans-serif">
   <h2>Forge · Failed to start the game</h2>
   <p>Open the link in Chrome or Safari with WebGL 2 and hardware acceleration support. Check your internet connection and refresh the page.</p>
@@ -48,7 +74,7 @@ window.addEventListener('error',e=>fail(e.error||e.message+' '+e.filename+':'+e.
 window.addEventListener('unhandledrejection',e=>fail(e.reason))
 if(qa)console.error=(...args)=>fail('ERR '+args.join(' '))
 try{
-  const game=await import('./src/game.js?v=en16')
+  const game=await import('./src/game.js?v=en17')
   await game.start(qa)
   if(!qa&&failure.hidden)host?.postMessage('ready')
 }catch(error){fail(error)}

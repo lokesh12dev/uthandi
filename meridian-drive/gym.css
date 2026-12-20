@@ -489,3 +489,63 @@ html.touch-play #touchPad.driving #steps{display:none!important}
 #pwWheel #pwTitle{position:absolute;top:59%;width:100%;font-size:clamp(14px,4.1cqw,30px);text-shadow:0 2px 6px black}
 #pwWheel #pwHint{position:absolute;top:71%;left:13%;width:74%;margin:0;text-wrap:balance;font:600 clamp(9px,2.15cqw,15px)/1.24 system-ui;color:#f2f7ff}
 @media(max-width:540px){#pwWheel .pw-ring.pw-ring{width:94vw;max-width:calc(100dvh - 80px)}#pwWheel .pw-legend{gap:6px;font-size:9px;padding:5px}}
+
+/* Phone launch and safe-area HUD. Reserve the centre for aiming. */
+#quickPlay,#rotateHint{display:none}
+.load{background:linear-gradient(180deg,#06151a88,#041219df),url('assets/stream/cover.webp') center/cover,#071621}
+@media(pointer:coarse),(hover:none) and (any-pointer:coarse){
+ #quickPlay:not([hidden]){display:block;pointer-events:auto;background:#baf6db;color:#081e21;border-radius:5px;padding:15px 26px;font:800 16px Barlow,system-ui;letter-spacing:.035em;box-shadow:0 5px 22px #03161275}
+ .load{gap:clamp(12px,4vh,24px)}
+ .load strong{font-size:min(15vw,22dvh)}
+ .load span{font-size:11px}
+}
+@media(orientation:portrait){
+ html.touch-play #rotateHint{position:fixed;display:block;left:50%;top:18%;transform:translateX(-50%);padding:10px 16px;width:max-content;max-width:90vw;z-index:125;pointer-events:none;background:#081820eb;border-radius:8px;color:#d4fff4;font:600 13px system-ui}
+}
+html.touch-play #gtaRadar{left:var(--tl);top:var(--tt)}
+html.touch-play #gtaRadar .radarRing{width:clamp(74px,23dvh,110px);height:clamp(74px,23dvh,110px)}
+html.touch-play #gtaRadar .radarPlace,html.touch-play #missionHead{display:none}
+html.touch-play #touchPad .tc-top{left:calc(var(--tl) + clamp(74px,23dvh,110px) + 10px);gap:6px}
+html.touch-play #mission{left:50%!important;top:var(--tt)!important;right:auto!important;transform:translateX(-50%)!important;width:min(39vw,310px)!important;max-width:none!important;padding:5px 9px!important;text-align:center;pointer-events:none;backdrop-filter:none;border-radius:6px!important}
+html.touch-play #nextGoal{font:600 11px/1.2 system-ui;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.touch-play #route{font-size:10px;margin-top:2px}
+html.touch-play #restorePeople,html.touch-play body:has(#wanted:not([hidden])) #restorePeople{right:var(--tr);top:var(--tt);width:40px;height:40px}
+html.touch-play #openPhone{right:calc(var(--tr) + 46px)!important;top:var(--tt)!important;font-size:11px!important;height:39px;padding:5px 10px!important}
+html.touch-play #wanted{top:calc(var(--tt) + 44px);right:var(--tr);font-size:15px}
+html.touch-play #touchPad #stick{width:clamp(88px,28dvh,130px);left:calc(var(--tl) + 10px);bottom:calc(var(--tb) + 5px);backdrop-filter:none}
+html.touch-play #touchVitals{left:calc(var(--tl) + clamp(88px,28dvh,130px) + 20px);bottom:calc(var(--tb) + 6px)}
+html.touch-play #touchVitals .tv-bar{width:clamp(41px,8vw,76px)}
+html.touch-play #steps{transform-origin:right bottom}
+html.touch-play #touchPad #steps .tc-circle,html.touch-play #touchPad button{backdrop-filter:none!important}
+html.touch-play #note{top:19%;max-width:42vw;font-size:11px;text-align:center;pointer-events:none}
+html.touch-play body:has(#touchPad.driving) :is(#mission,#openPhone){display:none!important}
+html.touch-play body:has(#touchPad.driving) #readout{right:calc(var(--tr) + 50px)!important;top:var(--tt)!important}
+html.touch-play body:has(#touchPad.driving) #wanted{right:calc(var(--tr) + 156px)}
+@media(max-height:350px),(max-width:700px){
+ html.touch-play #touchPad #steps{transform:scale(.79);right:var(--tr)!important;bottom:var(--tb)!important}
+ html.touch-play #touchPad .tc-top button{width:36px;height:36px}
+ html.touch-play #mission{width:37vw!important}
+ html.touch-play #nextGoal{font-size:10px}
+ html.touch-play #touchPad .tc-pedals,html.touch-play #touchPad .tc-turn{transform:scale(.85);transform-origin:bottom right}
+ html.touch-play .spd-dial{width:70px;height:70px}
+}
+@media(max-width:600px){
+ html.touch-play #mission{top:calc(var(--tt) + 46px)!important;width:47vw!important}
+ html.touch-play #touchPad .tc-top{gap:3px}
+ html.touch-play #touchVitals{left:var(--tl);bottom:calc(var(--tb) + 135px)}
+}
+#launch{z-index:980;touch-action:manipulation}
+#launch #quickPlay{touch-action:manipulation}
+@media(pointer:coarse) and (orientation:portrait){
+ #launch strong{font-size:15vw}
+}
+html.touch-play #pwWheel .pw-legend,html.touch-play #pwWheel kbd,html.touch-play #kitLegend{display:none}
+html.touch-play #pwWheel,html.touch-play #kit{backdrop-filter:none;animation:none}
+html.touch-play #pwWheel .pw-ring.pw-ring,html.touch-play #kit{width:min(97dvh,96vw,620px)!important;max-width:none}
+html.touch-play #pwWheel #pwHint{font-size:clamp(9px,2.7cqw,14px);top:74%}
+html.touch-play #pwWheel #pwTitle{font-size:clamp(11px,4cqw,23px)}
+html.touch-play #gymCard,html.touch-play #gymCard.shopCard{max-height:90dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+html.touch-play #touchPad #steps .tc-circle span{font-size:10px}
+html.touch-play #touchPad #steps .tc-micro span{font-size:8px}
+html.touch-play #nextGoal{white-space:normal;line-height:1.15}
+html.touch-play #mission{background:#06111ce6!important}

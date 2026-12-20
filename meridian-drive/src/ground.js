@@ -1,9 +1,9 @@
 import * as T from 'three'
 import {PI,sin,cos,abs,max,min,floor,noise,smooth,field,lot,city,roadInfo,avenues,streets} from './atlas.js'
-export const E=n=>new URL('../assets/env/'+n,import.meta.url).href
+export const E=n=>new URL(/\.hdr$/.test(n)?'../assets/stream/'+n:'../assets/env/'+n,import.meta.url).href
 const textureLoader=new T.TextureLoader()
 export async function tile(path,normal=false){
- const t=await textureLoader.loadAsync(E(path))
+ const t=await textureLoader.loadAsync(/\.(jpg|png)$/.test(path)?new URL('../assets/stream/'+path+'.webp',import.meta.url).href:E(path))
  t.colorSpace=normal?T.NoColorSpace:T.SRGBColorSpace
  t.anisotropy=8
  t.wrapS=t.wrapT=T.RepeatWrapping
@@ -44,14 +44,17 @@ function valleys(scene,W,grass,rock,forest,windTime){
  const {nx,nz,step,heights}=W
  function patch(ix,iz,w,d){
   const p=[],u=[],c=[],idx=[]
-  for(let j=0;j<=d;j++)for(let i=0;i<=w;i++){
+  // Use every second terrain sample, keeping shared patch boundaries aligned.
+  const stride=(w%2||d%2)?1:2
+  const columns=w/stride+1
+  for(let j=0;j<=d;j+=stride)for(let i=0;i<=w;i+=stride){
     const x=(ix+i-(nx-1)*.5)*step,z=(iz+j-(nz-1)*.5)*step,y=heights[(iz+j)*nx+ix+i]
     const dry=noise(x*.012,z*.012),r=roadInfo(x,z)
     p.push(x,y-.035,z);u.push(x,z)
     const woods=(W.plant(x,z)>1?.35:0)
     c.push(min(1,.16*dry+woods+.53*smooth(35,151,y)+.46*(1-smooth(0,5,r))),(.53+.54*dry)*(1-.75*woods),field(x,z)?.9:0)
-    const a=i+j*(w+1)
-    if(i<w&&j<d)idx.push(a,a+w+1,a+1,a+1,a+w+1,a+w+2)
+    const a=(i+j*columns)/stride
+    if(i<w&&j<d)idx.push(a,a+columns,a+1,a+1,a+columns,a+columns+1)
   }
   const obj=slab(scene,p,c,u,idx,mat)
   obj.name='Valley'

@@ -165,7 +165,8 @@ export class Soundscape{
     if(!Context)return Promise.resolve(false)
     try{
       if(!this.ctx){
-        const ctx=this.ctx=new Context({latencyHint:'interactive'})
+        const ctx=this.ctx=globalThis.launchAudio||new Context({latencyHint:'interactive'})
+        delete globalThis.launchAudio
         this.output=ctx.createGain()
         this.output.gain.value=0
         this.output.connect(ctx.destination)

@@ -488,10 +488,10 @@ function configure(model,probe){
 }
 
 export async function createBMW(scene){
-  const response=await fetch(new URL('../assets/bmw/m8.bin',import.meta.url))
+  const response=await fetch(new URL('../assets/stream/m8.bin',import.meta.url))
   if(!response.ok)throw Error('BMW M8 · HTTP '+response.status)
   const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-  if(data.byteLength!==42831916)throw Error('BMW M8 · incomplete download')
+  if(data.byteLength!==11930568)throw Error('BMW M8 · incomplete download')
   const gltf=await new GLTFLoader().parseAsync(data,'')
   const root=at(scene,new T.Group())
   const mount=at(root,new T.Group(),0,.0373,0)
