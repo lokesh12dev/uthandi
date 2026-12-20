@@ -5,6 +5,23 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 const gltfLoader = new GLTFLoader()
 const texLoader = new T.TextureLoader()
 const glbCache = new Map()
+// Avoid a burst of simultaneous texture decodes, geometry merges and GPU
+// uploads while the hero and street are coming online on a small device.
+const phone=matchMedia('(pointer:coarse)').matches
+let slots=2
+const pending=[]
+async function scheduledModel(task){
+  if(!phone)return task()
+  if(slots>0)slots--
+  else await new Promise(resolve=>pending.push(resolve))
+  try{
+    await new Promise(resolve=>setTimeout(resolve,16))
+    return await task()
+  }finally{
+    if(pending.length)pending.shift()()
+    else slots++
+  }
+}
 const pbrCache = new Map()
 
 const ASSETS_ROOT = new URL('../assets/', import.meta.url).href
@@ -127,7 +144,7 @@ export function loadRawModel(relPath) {
     const bust = (relPath.includes('korean_fire_extinguisher_01') || relPath.includes('russian_food_cans_01')) ? '?v=en3' : ''
     const url = ASSETS_ROOT + relPath + bust
     const isCustom = relPath.startsWith('models/custom/')
-    const p = gltfLoader.loadAsync(url).then(gltf => {
+    const p = scheduledModel(()=>gltfLoader.loadAsync(url).then(gltf => {
       const root = gltf.scene
       root.traverse(o => {
         if (!o.isMesh) return
@@ -170,7 +187,7 @@ export function loadRawModel(relPath) {
       }
 
       return { root, box, size, center }
-    }).catch(err => {
+    })).catch(err => {
       console.warn('assets3d load failed:', relPath, err?.message || err)
       return null
     })

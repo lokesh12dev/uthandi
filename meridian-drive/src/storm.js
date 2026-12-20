@@ -1,7 +1,7 @@
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
-import {ribbon} from './powers-fx.js?v=en17'
-import {play} from './sfx.js?v=en17'
+import {ribbon} from './powers-fx.js?v=en18'
+import {play} from './sfx.js?v=en18'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const {sin,cos,PI}=Math

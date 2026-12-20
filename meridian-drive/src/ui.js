@@ -1,7 +1,7 @@
 import {mouseLook} from './mouse.js'
-import {skies} from './climate.js?v=en17'
+import {skies} from './climate.js?v=en18'
 import {depots,spot,clamp,PI} from './atlas.js'
-import {createRadar} from './radar.js?v=en17'
+import {createRadar} from './radar.js?v=en18'
 const icons={
  play:'M4 12h15m-6-6 6 6-6 6',
  pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
@@ -38,7 +38,7 @@ export function hud(api){
  const notice=text=>{note.textContent=text;hold=2.25;note.classList.add('up')}
  const mouse=mouseLook(api,()=>mode==='play',notice,()=>{releasedAt=performance.now();pause()})
  function open(p='root'){
-  dirty=true;page=p
+  dirty=true;page=p;panel.dataset.page=p
   radar.update(0,0,false)
   menu.hidden=false;info.hidden=true;get('fps').hidden=true;note.classList.remove('up')
   menu.classList.toggle('wide',p==='map')
@@ -46,7 +46,7 @@ export function hud(api){
   if(p==='root'){
    const init=mode==='intro'
    panel.innerHTML='<div class="eyebrow"><i></i>UTHANDI &nbsp; / &nbsp; ECR</div><h1>THE LAST <em>SET</em></h1><div class="sub">Body Mechanics &nbsp; / &nbsp; Team relay</div>'+
-     (init?row('desktop','Gym · Mac / Desktop','foot',key('Enter'),'primary')+row('mobile','Gym · Mobile','foot')+row('watch','Watch gym loop','play')+row('profile','My player','foot')+row('d1','Free drive','auto'):row('play','Continue','play',key('Enter'),'primary')+row('layout',document.documentElement.classList.contains('touch-play')?'Switch to desktop':'Switch to mobile','foot'))+
+     (init?row('desktop','Gym · Mac / Desktop','foot',key('Enter'),'primary')+row('mobile','Gym · Mobile','foot')+row('watch','Watch gym loop','play')+row('profile','My player','foot')+row('d1','Free drive','auto'):row('play','Continue','play',key('Enter'),'primary')+(document.documentElement.classList.contains('touch-play')?row('customHud','Edit controls','sliders')+row('profile','My player','foot'):row('layout','Switch to mobile','foot')))+
      row('map','Map','pin',init?'Uthandi':spot(g.position.x,g.position.z))+
      row('climate','Weather',s.weather,skies[s.weather].name)+
      row('settings','Settings','sliders')+
@@ -71,7 +71,7 @@ export function hud(api){
    const bar=(k,title,lo,hi)=>'<label><span>'+title+'</span><output>'+Math.round(s[k]*100)+'%</output><input aria-label="'+title+'" type="range" data-id="'+k+'" min="'+lo+'" max="'+hi+'" value="'+Math.round(s[k]*100)+'"></label>'
    panel.innerHTML=heading('FORGE','Settings')+'<div class="quality">'+['Low','High','Ultra'].map((t,i)=>'<button class="'+(s.quality===i?'active':'')+'" data-act="q'+i+'">'+t+'</button>').join('')+'</div>'+
     bar('ev','Brightness',60,165)+bar('sensitivity','Mouse sensitivity',15,190)+bar('blur','Blur',0,100)+bar('volume','Volume',0,100)+
-    row('speech','Spoken dialogue','sliders',s.speech?'On':'Off')+row('guidance','Direction arrow','pin',s.guidance?'On':'Off')+row('stats','Show FPS','sliders',s.showFps?'Yes':'No')+row('screen','Fullscreen','play',key('F11'))+row('customHud','Edit touch layout','sliders')+row('keys','Controls','auto')+row('credits','Credits','pin','M. Lokesh')
+    row('speech','Spoken dialogue','sliders',s.speech?'On':'Off')+row('guidance','Direction arrow','pin',s.guidance?'On':'Off')+row('stats','Show FPS','sliders',s.showFps?'Yes':'No')+row('screen','Fullscreen','play',key('F11'))+row('customHud','Edit touch layout','sliders')+(document.documentElement.classList.contains('touch-play')&&matchMedia('(any-pointer:fine)').matches?row('layout','Switch to desktop','foot'):'')+row('keys','Controls','auto')+row('credits','Credits','pin','M. Lokesh')
    for(const o of panel.querySelectorAll('input'))o.oninput=()=>{
     s[o.dataset.id]=o.value/100;o.previousElementSibling.value=o.value+'%';audio.volume(s.volume);dirty=true;save()
     if(o.dataset.id==='volume')try{window.dispatchEvent(new CustomEvent('volumechange',{detail:s.volume}))}catch{}
@@ -169,9 +169,10 @@ export function hud(api){
     const active=document.documentElement.classList.contains('touch-play')
     api.enableTouch(true)
     menu.hidden=true
+    const previousPage=page
     api.editLayout(save=>{
       api.enableTouch(active||save)
-      open('settings')
+      open(previousPage)
     })
     return
   }

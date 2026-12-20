@@ -1,4 +1,5 @@
-import {bindLayout} from './hud-layout.js'
+import {point,bounds} from './screen.js'
+import {bindLayout} from './hud-layout.js?v=en18'
 const paths={
  pause:'M8 5v14m8-14v14',
  camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 0-8 0 4 4 0 0 0 8 0',
@@ -91,9 +92,11 @@ export function installTouch(api){
   }
   function axis(e){
     if(e.pointerId!==pointer)return
-    const rect=stick.getBoundingClientRect(),r=rect.width*.34
-    let x=(e.clientX-rect.left-rect.width/2)/r,y=(e.clientY-rect.top-rect.height/2)/r
-    const d=Math.max(1,Math.hypot(x,y));x/=d;y/=d
+    const rect=bounds(stick),r=rect.width*.34
+    let x=(point(e).x-rect.left-rect.width/2)/r,y=(point(e).y-rect.top-rect.height/2)/r
+    const distance=Math.hypot(x,y)
+    const response=distance<.09?0:Math.min(1,(distance-.09)/.83)/distance
+    x*=response;y*=response
     stick.firstChild.style.transform='translate('+x*r+'px,'+y*r+'px)'
     if(g.driving)g.walk.steer=-x
     else{g.walk.forward=-y;g.walk.side=x}
@@ -128,17 +131,28 @@ export function installTouch(api){
 
   setBtn(toolsWheel,icon('tools'),'TOOLS')
 
+  let aim=null
   let ctxMode='melee',primaryHeld=null,arc1Held=null,arc2Held=null
   // Primary giant circular trigger (auto-adapts to weapon/power/flight)
   primary.onpointerdown=e=>{
     e.preventDefault();e.stopPropagation()
+    if(primaryHeld)return
     primary.setPointerCapture(e.pointerId)
+    if(ctxMode==='laser'||ctxMode==='gun')aim={id:e.pointerId,...point(e)}
     primary.classList.add('pressed')
     if(ctxMode==='laser'){primaryHeld='laser';api.powers?.setBeam(true);return}
     if(ctxMode==='fly'&&!g.walk.armed){primaryHeld='slam';api.powers?.select('slam',true);return}
     primaryHeld='attack';api.gym.story.key('KeyJ')
   }
+  primary.onpointermove=e=>{
+    if(!aim||e.pointerId!==aim.id||ui.mode!=='play')return
+    const {x,y}=point(e)
+    const gain=(g.walk.ads?650:1100)/Math.max(300,Math.min(innerWidth,innerHeight))
+    g.look((x-aim.x)*gain,(y-aim.y)*gain,api.time)
+    aim.x=x;aim.y=y
+  }
   primary.onlostpointercapture=()=>{
+    aim=null
     primary.classList.remove('pressed')
     if(primaryHeld==='laser')api.powers?.setBeam(false)
     else if(primaryHeld==='attack')api.gym.story.release()
@@ -336,6 +350,8 @@ export function installTouch(api){
     center()
     for(const id of holds.keys())release(id)
     drags.clear()
+    aim=null
+    if(primaryHeld==='attack')api.gym.story.release()
     primaryHeld=arc1Held=arc2Held=null
     for(const b of [primary,arc1,arc2,arc3])b.classList.remove('pressed')
     g.key('Space',false);g.key('ControlLeft',false);g.key('ShiftLeft',false)
@@ -371,12 +387,12 @@ export function installTouch(api){
     if(pad.hidden||ui.mode!=='play'||drags.size>=2)return
     e.preventDefault()
     view.setPointerCapture(e.pointerId)
-    drags.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    drags.set(e.pointerId,point(e))
   })
   view.addEventListener('pointermove',e=>{
     const a=drags.get(e.pointerId)
     if(!a||ui.mode!=='play')return
-    const x=e.clientX,y=e.clientY
+    const {x,y}=point(e)
     if(drags.size===2&&g.driving){
       const b=[...drags.values()].find(p=>p!==a)
       g.wheel((Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(x-b.x,y-b.y))*3)
@@ -390,6 +406,7 @@ export function installTouch(api){
     window.addEventListener(type,e=>release(e.pointerId),true)
   for(const node of [pad,view])node.addEventListener('contextmenu',e=>e.preventDefault())
   window.addEventListener('blur',reset)
+  window.addEventListener('resize',reset)
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){reset();if(ui.mode==='play')ui.pause()}
   })
@@ -427,7 +444,7 @@ export function installTouch(api){
     if(keys.length){
       for(const row of keys)row.remove()
       for(const [k,t] of [
-        ['Swipe','Look around'],['Two fingers','Change camera distance'],
+        ['Swipe','Look around'],['Drag on Fire','Aim while firing a gun or beam'],['Two fingers','Change camera distance'],
         ['Stick','Move · tap Pace to switch Walk/Run/Sprint'],
         ['Tools Circle','Open the weapon wheel'],
         ['Powers Circle','Open Superpowers radial wheel (Storm Hammer, Shield, Fly, Flash)'],

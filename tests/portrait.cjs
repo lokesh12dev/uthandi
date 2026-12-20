@@ -1,0 +1,76 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+const b=await chromium.launch({channel:'chrome',headless:false})
+try{
+const p=await b.newPage({viewport:{width:390,height:804},hasTouch:true,isMobile:true,deviceScaleFactor:2})
+const c=await p.context().newCDPSession(p)
+const errors=[]
+p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])})
+await p.addInitScript(()=>{document.addEventListener('fullscreenchange',()=>window.seenFull=!!document.fullscreenElement||window.seenFull)})
+const start=Date.now()
+await p.goto(process.env.GAME_URL||'http://127.0.0.1:8765/',{waitUntil:'commit'})
+await p.locator('#quickPlay').tap({timeout:45000})
+console.log('tap',Date.now()-start)
+const wait=fn=>p.waitForFunction(fn,null,{timeout:125000})
+await wait(()=>window.meridianApi?.gym.people.player.loaded&&meridianApi.ui.mode==='play')
+console.log('ready',Date.now()-start,await p.evaluate(()=>[!!window.seenFull,!!document.fullscreenElement]))
+await wait(()=>meridianApi.gym.people.loaded)
+console.log('cast',Date.now()-start)
+await p.waitForTimeout(900)
+const point=async id=>{const r=await p.locator(id).boundingBox();return {x:r.x+r.width/2,y:r.y+r.height/2,id:1}}
+async function hold(id){
+const pt=await point(id)
+const touch=(type,...touchPoints)=>c.send('Input.dispatchTouchEvent',{type,touchPoints})
+await touch('touchStart',pt)
+if(id==='#stick')await touch('touchMove',{...pt,x:pt.x+36})
+const sample=await p.evaluate(async()=>{
+ const a=meridianApi,base=a.game.position.clone()
+ let last=performance.now(),start=last,t=a.time,frames=[]
+ while(last-start<6000){
+ await new Promise(requestAnimationFrame);if(a.time===t)continue
+ const now=performance.now();frames.push(now-last);t=a.time;last=now
+ }
+ return {fps:1000*frames.length/(last-start),p95:frames.sort((a,b)=>a-b)[Math.floor(frames.length*.95)],max:frames.at(-1),moved:base.distanceTo(a.game.position),altitude:a.powers.altitude}
+})
+await touch('touchEnd')
+console.log(id,sample)
+assert(sample.moved>1||sample.altitude>3)
+}
+await p.screenshot({path:'work/portrait18.png',scale:'css'})
+assert(await p.evaluate(()=>meridianApi.camera.aspect>1))
+await hold('#stick')
+await p.locator('#tcPowerWheel').tap()
+await p.screenshot({path:'work/portrait-wheel18.png',scale:'css'})
+await p.locator('#pwWheel [data-power=fly]').tap()
+await wait(()=>meridianApi.powers.flying)
+await p.waitForTimeout(300)
+await p.screenshot({path:'work/portrait-fly18.png',scale:'css'})
+await hold('#tcArc3')
+await p.locator('#tcPrimary').tap()
+await wait(()=>!meridianApi.powers.flying)
+console.log('touch landing',errors)
+await p.locator('#tcToolsWheel').tap()
+await p.screenshot({path:'work/portrait-tools18.png',scale:'css'})
+await p.locator('#kit1').tap()
+await wait(()=>meridianApi.game.walk.weaponKind==='pistol')
+await p.waitForTimeout(350)
+const yaw=await p.evaluate(()=>meridianApi.game.walk.yaw)
+const pt=await point('#tcPrimary')
+const touch=(type,...touchPoints)=>c.send('Input.dispatchTouchEvent',{type,touchPoints})
+await touch('touchStart',pt)
+await touch('touchMove',{...pt,y:pt.y-48})
+await touch('touchEnd')
+assert(Math.abs(await p.evaluate(()=>meridianApi.game.walk.yaw)-yaw)>.04)
+await p.locator('.tc-pause').tap()
+await wait(()=>meridianApi.ui.mode==='pause')
+await p.screenshot({path:'work/portrait-menu18.png',scale:'css'})
+await p.locator('[data-act=settings]').tap()
+await p.locator('[data-act=customHud]').tap()
+await p.screenshot({path:'work/portrait-edit18.png',scale:'css'})
+await p.locator('[data-action=cancel]').tap()
+await p.setViewportSize({width:804,height:390})
+await wait(()=>meridianApi.camera.aspect>1.9)
+console.log('drag aim, menu, editor and resize passed',errors)
+assert.deepEqual(errors,[])
+}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

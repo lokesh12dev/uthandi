@@ -1,4 +1,5 @@
 // Store control centres in viewport coordinates. Keep CSS defaults until a control moves.
+import {viewport,point,bounds} from './screen.js'
 const key='forge.touch.layout.v1'
 function load(){
   try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}
@@ -12,10 +13,10 @@ export function bindLayout(pad){
     n.style.translate='';n.style.scale=''
     if(!data)return
     n.style.scale=clamp(data.s,.75,1.6)
-    const r=n.getBoundingClientRect()
+    const r=bounds(n)
     if(!r.width)return
-    const x=clamp(data.x*innerWidth,4+r.width/2,innerWidth-4-r.width/2)
-    const y=clamp(data.y*innerHeight,4+r.height/2,innerHeight-4-r.height/2)
+    const x=clamp(data.x*viewport().w,4+r.width/2,viewport().w-4-r.width/2)
+    const y=clamp(data.y*viewport().h,4+r.height/2,viewport().h-4-r.height/2)
     const k=r.width/n.offsetWidth/Number(n.style.scale)
     n.style.translate=(x-r.left-r.width/2)/k+'px '+(y-r.top-r.height/2)/k+'px'
   }
@@ -38,8 +39,8 @@ export function bindLayout(pad){
     function select(n){
       selected?.classList.remove('adjusting')
       selected=n;n.classList.add('adjusting')
-      const r=n.getBoundingClientRect()
-      const v=draft[id(n)]??={x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight,s:1}
+      const r=bounds(n)
+      const v=draft[id(n)]??={x:(r.left+r.width/2)/viewport().w,y:(r.top+r.height/2)/viewport().h,s:1}
       slider.value=Math.round(v.s*100);out.value=slider.value+'%'
     }
     apply()
@@ -57,14 +58,14 @@ export function bindLayout(pad){
       const n=nodes.find(o=>o.contains(e.target))
       if(!n||drag)return
       select(n)
-      const r=n.getBoundingClientRect()
-      drag={pointer:e.pointerId,x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2}
+      const r=bounds(n)
+      drag={pointer:e.pointerId,x:point(e).x-r.left-r.width/2,y:point(e).y-r.top-r.height/2}
       dialog.setPointerCapture(e.pointerId)
     })
     listen('pointermove',e=>{
       if(drag?.pointer!==e.pointerId)return
       const v=draft[id(selected)]
-      v.x=(e.clientX-drag.x)/innerWidth;v.y=(e.clientY-drag.y)/innerHeight
+      v.x=(point(e).x-drag.x)/viewport().w;v.y=(point(e).y-drag.y)/viewport().h
       place(selected,v)
     })
     listen('lostpointercapture',()=>{drag=null})

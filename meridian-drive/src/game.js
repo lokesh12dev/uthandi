@@ -1,26 +1,27 @@
-import {warmCast} from './people.js?v=en17'
+import {viewport} from './screen.js'
+import {warmCast} from './people.js?v=en18'
 import {ATHLETES} from './relay-cast.js'
 import {direct} from './tour.js'
 import * as T from 'three'
-import {installTouch} from './touch.js?v=en17'
+import {installTouch} from './touch.js?v=en18'
 const mobile=matchMedia('(pointer:coarse), (hover:none) and (any-pointer:coarse)').matches
 import {makeWorld,clamp} from './atlas.js'
-import {createArchitecture} from './architecture.js?v=en17'
-import {createGround} from './ground.js?v=en17'
+import {createArchitecture} from './architecture.js?v=en18'
+import {createGround} from './ground.js?v=en18'
 import {roadsides} from './streets.js?v=en3'
-import {climate,makeProbe,skies} from './climate.js?v=en17'
-import {createBMW} from './bmw.js?v=en17'
-import {createTraffic} from './traffic.js?v=en17'
-import {createFlora} from './flora.js?v=en17'
-import {Soundscape} from './sound.js?v=en17'
-import {controller} from './control.js?v=en17'
+import {climate,makeProbe,skies} from './climate.js?v=en18'
+import {createBMW} from './bmw.js?v=en18'
+import {createTraffic} from './traffic.js?v=en18'
+import {createFlora} from './flora.js?v=en18'
+import {Soundscape} from './sound.js?v=en18'
+import {controller} from './control.js?v=en18'
 import {makeExhaust} from './exhaust.js?v=en3'
 import {makeBrakes} from './brakes.js?v=en3'
 import {makeWake} from './wake.js'
 import {primeMap} from './prime.js'
 import {finish} from './finish.js?v=en7'
-import {hud} from './ui.js?v=en17'
-import {createGym,registerSite} from './gym.js?v=en17'
+import {hud} from './ui.js?v=en18'
+import {createGym,registerSite} from './gym.js?v=en18'
 
 export async function start(qa){
  // Select smaller texture sets before requests start, including imported club surfaces.
@@ -35,31 +36,52 @@ export async function start(qa){
     settings[key]=(key==='quality'||key==='weather')?Math.round(n):n
  }
  const canvas=document.getElementById('world')
+ canvas.addEventListener('webglcontextlost',event=>{
+   event.preventDefault()
+   const recovery=document.getElementById('graphicsRecovery')
+   recovery.hidden=false
+   window.meridianApi?.ui?.pause()
+ })
+ canvas.addEventListener('webglcontextrestored',()=>{
+   document.getElementById('graphicsRecovery').hidden=true
+   window.meridianApi?.refresh()
+ })
  const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:!!qa})
  renderer.toneMapping=T.ACESFilmicToneMapping
  renderer.shadowMap.enabled=!mobile||settings.quality>0;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(60,16/9,.155,6200)
- const stage=(t)=>{document.getElementById('stage').textContent=t}
+ const stage=(text,count)=>{
+   const el=document.getElementById('stage')
+   if(!el)return
+   el.textContent=text
+   if(count!=null)el.parentElement.style.setProperty('--ready',count/8)
+ }
  const audio=new Soundscape(),compose=finish(renderer)
  let scale=1,slow=0,fast=0
  const resize=()=>{
    renderer.shadowMap.enabled=!mobile||settings.quality>0
+   const {w,h}=viewport()
    const ratio=Math.min(window.devicePixelRatio,mobile?[1.15,1.32,1.55][settings.quality]:[.88,1,1.38][settings.quality],Math.sqrt((mobile?[.44e6,.78e6,1.55e6]:[1.1e6,2.08e6,3.69e6])[settings.quality]/(innerWidth*innerHeight)))
    renderer.setPixelRatio(ratio*scale)
-   renderer.setSize(innerWidth,innerHeight,false)
-   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
+   renderer.setSize(w,h,false)
+   camera.aspect=w/h;camera.updateProjectionMatrix()
  }
  resize();window.addEventListener('resize',resize)
  const normalCast=new URLSearchParams(location.search).get('cast')!=='studio'
  if(normalCast)warmCast(ATHLETES.slice(0,1))
- stage('Building East Coast Road')
+ stage('Building East Coast Road',0)
+ let complete=0
  const world=makeWorld();registerSite(world);const street=roadsides(scene,world)
- const [ground,arch,sky,car,flora,traffic]=await Promise.all([createGround(scene,world),createArchitecture(scene,world),climate(scene,renderer,settings.weather),createBMW(scene),createFlora(scene,world),createTraffic(scene,world)])
+ const [ground,arch,sky,car,flora,traffic]=await Promise.all([createGround(scene,world),createArchitecture(scene,world),climate(scene,renderer,settings.weather),createBMW(scene),createFlora(scene,world),createTraffic(scene,world)].map(async task=>{
+   const result=await task
+   stage('Loading Uthandi · '+(++complete)+' / 6',complete)
+   return result
+ }))
  if(normalCast)warmCast(ATHLETES.slice(1))
  const wake=makeWake(scene),exhaust=makeExhaust(scene,car,audio),brakes=makeBrakes(scene,car,world)
  const probe=makeProbe(renderer,scene,car,arch,ground)
  probe.enable(settings.quality>0)
- stage('Setting up lighting')
+ stage('Setting up lighting',7)
  let ui,weather=-1,t=0,full=true,frame=0,last=performance.now(),mark=last,ticks=0,fps=0
  const game=controller({world,bmw:car,traffic,camera,audio,settings,notice:s=>ui.notice(s)})
   const gym=createGym(scene,world,{game,traffic,audio,settings,camera,renderer,notice:s=>ui.notice(s),uiMode:()=>ui.mode,ui:()=>ui})
@@ -130,6 +152,7 @@ export async function start(qa){
  api.enableTouch=(enabled=true)=>{
    if(enabled&&!api.togglePad)api.togglePad=installTouch(api)
    api.togglePad?.(enabled)
+   resize()
    game.keys.clear()
  }
  // Initialise every cube face once before the first playable frame.
@@ -138,7 +161,7 @@ export async function start(qa){
  // after first paint without submitting all six scene passes in one frame.
  if(window.quickStart)ui.command('mobile')
  else if(!mobile)document.getElementById('launch').remove()
- else stage('Uthandi  ·  East Coast Road')
+ else stage('Uthandi  ·  East Coast Road',8)
  if(qa)probe.sample(true,0,settings.quality)
  draw(.016,true)
  if(qa){await (await import('../tools/qa.js')).inspect(api);return}
@@ -157,9 +180,9 @@ export async function start(qa){
      if(now-mark>750){
        fps=Math.round(ticks*1000/(now-mark));ticks=0;mark=now
        // Hysteresis keeps transitions and shader warmup from resizing every frame.
-       if(mode==='play'&&settings.quality<2&&innerWidth*innerHeight>220000){
-         slow=fps<46?slow+1:0;fast=fps>=55?fast+1:0
-         const nextScale=slow>=3?Math.max(.78,scale-.11):fast>=12?Math.min(1,scale+.12):scale
+       if(mode==='play'&&settings.quality<2&&innerWidth*innerHeight>150000){
+         slow=fps<52?slow+1:0;fast=fps>=55?fast+1:0
+         const nextScale=slow>=2?Math.max(.76,scale-.12):fast>=12?Math.min(1,scale+.12):scale
          if(nextScale!==scale){scale=nextScale;slow=fast=0;resize()}
        }else{
          slow=fast=0

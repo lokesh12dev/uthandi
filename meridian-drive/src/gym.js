@@ -1,18 +1,18 @@
 import {clubRadio} from './radio.js?v=en3'
 import {dressClub} from './club.js?v=en7'
-import {createStreetCrowd} from './crowd.js?v=en17'
+import {createStreetCrowd} from './crowd.js?v=en18'
 import {loadPBRMaterial, placePH, waitAssetsReady} from './assets3d.js'
 import {makeEquipmentBuilders} from './equipment.js'
 import {ATHLETES} from './relay-cast.js'
 import {TOPICS,opening,SPEAKERS,topicLabel} from './dialogue.js?v=en3'
-import {play as sfx,setVolume} from './sfx.js?v=en17'
+import {play as sfx,setVolume} from './sfx.js?v=en18'
 import {loadRecorded} from './voices.js'
-import {chapter} from './chapter.js?v=en17'
-import {createPowers} from './powers.js?v=en17'
+import {chapter} from './chapter.js?v=en18'
+import {createPowers} from './powers.js?v=en18'
 import * as T from 'three'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle} from './atlas.js'
-import {E} from './ground.js?v=en17'
-import {Person,createPeople,CAST,makeDumbbell,makeBarbell} from './people.js?v=en17'
+import {E} from './ground.js?v=en18'
+import {Person,createPeople,CAST,makeDumbbell,makeBarbell} from './people.js?v=en18'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Body Mechanics destination inside the Forge world.
@@ -2000,7 +2000,12 @@ window.addEventListener('keydown',e=>{
    const nearGym=(view.x-40)**2+(view.z+280)**2<26**2&&eye.y<10
    // The solid deck occludes the whole exercise floor when viewed
    // from inside its footprint. Keep physics and schedules running.
-   for(const st of stations)st.group.visible=!above&&nearGym
+   // Reveal individual stations by distance instead of submitting every
+   // piece of equipment on the same frame at the entrance.
+   for(const st of stations){
+     const p=st.group.position
+     st.group.visible=!above&&nearGym&&((view.x-p.x)**2+(view.z-p.z)**2<19**2||view.x>25)
+   }
    for(const o of details){
      const {x,z}=o.position
      const span=Math.abs(z+280)<9?19:21
