@@ -61,6 +61,27 @@ export async function climate(scene,renderer,initial=0){
  sun.shadow.normalBias=.03;sun.shadow.bias=-.00009;sun.shadow.radius=2
  const vector=new T.Vector3(-52,84,37)
  let current=-1,params=skies[0]
+ // Ultra uses the original 2K panorama for the sky and vehicle reflections.
+ // Keep the smaller prefiltered lighting source to bound GPU memory.
+ let ultra=false,detail=null,detailId=-1,revision=0
+ function refreshSky(){
+   const id=ultra?params.file:-1
+   if(id===detailId){
+     if(detail)dome.setPanorama(detail)
+     return
+   }
+   const request=++revision
+   detailId=id
+   dome.setPanorama(maps[params.file])
+   detail?.dispose();detail=null
+   if(id<0)return
+   const url=new URL('../assets/env/'+files[id]+'.hdr',import.meta.url)
+   new HDRLoader().loadAsync(url.href).then(texture=>{
+     if(request!==revision){texture.dispose();return}
+     detail=texture
+     dome.setPanorama(detail)
+   }).catch(e=>console.warn('Using standard panorama',e))
+ }
  function select(i){
    if(i===current)return
    current=i
@@ -69,7 +90,7 @@ export async function climate(scene,renderer,initial=0){
    if(!maps[p.file]){
      maps[p.file]=first
      panorama(p.file).then(texture=>{
-       if(params.file===p.file){scene.environment=texture;dome.select(params,current)}
+       if(params.file===p.file){scene.environment=texture;dome.select(params,current);refreshSky()}
      }).catch(error=>{pending[p.file]=maps[p.file]=null;console.warn('Weather panorama unavailable',error)})
    }
    scene.environment=maps[p.file]
@@ -80,12 +101,14 @@ export async function climate(scene,renderer,initial=0){
    fill.color.setHex(i===5?0x96c2ff:i===2?0xe8dbf9:0xe5f0ff)
    fill.groundColor.setHex(i===5?0x8194bc:0x928777)
    vector.copy(dome.select(p,i)).multiplyScalar(193)
+   refreshSky()
    rain.visible=p.rain>0
    return p
  }
  select(initial)
  const right=new T.Vector3(),up=new T.Vector3(),focus=new T.Vector3()
  function setQuality(q,isMob){
+  ultra=q===3;refreshSky()
   const sz=q>=3?(isMob?1536:2048):q===2?(isMob?1024:2048):q===1?(isMob?768:1024):512
   if(sun.shadow.mapSize.x!==sz){
     sun.shadow.mapSize.setScalar(sz)
@@ -138,7 +161,7 @@ export function makeProbe(renderer,scene,bmw,arch,ground){
        hidden.push(o);o.visible=false
      }
    }
-   const n=full?6:quality>=2?2:1
+   const n=full?6:quality>=2&&target.width>128?2:1
    for(let i=0;i<n;i++){
      target.texture.generateMipmaps=(i===n-1)
      renderer.setRenderTarget(target,face)

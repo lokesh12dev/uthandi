@@ -5,7 +5,7 @@ const out=app?'outputs/android-content':'public'
 rmSync(out,{recursive:true,force:true})
 mkdirSync(out,{recursive:true})
 function include(path){
-  return !path.endsWith('.DS_Store')&&!path.endsWith('/stream/m8.bin')&&!path.endsWith('/stream/traffic/interceptor.bin')&&!path.includes('/models/polyhaven')&&!/\/assets\/(?:bmw\/m8\.bin|people\/metro\/[^/]+\.glb|traffic\/interceptor\.glb|env\/[^/]+\.hdr)$/.test(path)&&!/\/people\/[^/]+\.(glb|gltf)$/.test(path)
+  return !path.endsWith('.DS_Store')&&!path.endsWith('/stream/m8.bin')&&!path.endsWith('/stream/traffic/interceptor.bin')&&!path.includes('/models/polyhaven')&&!/\/assets\/(?:bmw\/m8\.bin|people\/metro\/[^/]+\.glb|traffic\/interceptor\.glb)$/.test(path)&&!/\/people\/[^/]+\.(glb|gltf)$/.test(path)
 }
 for(const file of ['style.css','gym.css','touch.css','credits.html','LICENSE-three.txt','vendor','src','assets']){
   cpSync('meridian-drive/'+file,out+'/'+file,{recursive:true,filter:include})

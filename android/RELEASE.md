@@ -1,7 +1,8 @@
 **Download [Forge-Uthandi.apk](https://github.com/lokesh12dev/uthandi/releases/latest/download/Forge-Uthandi.apk)** for Android. This signed package includes the game, city, character models, music, video and controls. You can play offline after installation.
 
-### Changes in 2.1.1
+### Changes in 2.1.2
 
+- Ultra adds 2K HDR skies, live bodywork and glass reflections on compatible phones, a higher resolution ceiling and stronger contrast and detail. Smooth retains its lighter rendering path.
 - A one-handed double spin leads into the throw. The character reaches out to catch the returning hammer and absorbs the impact.
 - Storm Hammer distributes lightning strikes over successive pulses and batches impact sparks. Throw, parry and shield controls remain separate.
 - Mobile rendering shares bone animation data across clothing, uses lighter vehicle models and limits distant scenery. The full car model takes over up close and while driving.

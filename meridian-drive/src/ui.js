@@ -74,12 +74,12 @@ export function hud(api){
      'Adaptive resolution. Recommended for smoother movement.',
      'A sharper image with automatic resolution scaling.',
      'Higher resolution for phones with extra graphics capacity.',
-     'Live shadows, bloom and atmospheric lighting. Uses more battery.'
+     '2K skies, live car reflections, shadows and HDR bloom. Uses more battery.'
    ]:[
      'Direct rendering for lower graphics load.',
      'Balanced resolution and reflections.',
      'Contact shading, atmospheric haze and live reflections.',
-     'Higher resolution, soft shadows and HDR bloom.'
+     '2K skies, live car reflections, soft shadows and HDR bloom.'
    ]
    panel.innerHTML=heading('FORGE','Settings')+'<div class="quality" role="group" aria-label="Graphics quality">'+['Smooth','Balanced','High','Ultra'].map((t,i)=>'<button class="'+(s.quality===i?'active':'')+'" data-act="q'+i+'" aria-pressed="'+(s.quality===i)+'">'+t+(i===3?'<small>MAX</small>':'')+'</button>').join('')+'</div><p class="qualityNote">'+qualityNotes[s.quality]+'</p>'+
     bar('ev','Brightness',60,165)+bar('sensitivity','Mouse sensitivity',15,190)+(phone?'':bar('blur','Blur',0,100))+bar('volume','Volume',0,100)+

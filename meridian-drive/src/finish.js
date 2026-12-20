@@ -6,7 +6,8 @@ export function finish(renderer){
  const gl=renderer.getContext(),size=new T.Vector2()
  const scene=new T.Scene(),cam=new T.Camera()
  const options=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)
- const msaa=Array.from(options||[]).find(n=>n>0&&n<=4)||0
+ const mobile=matchMedia('(pointer:coarse)').matches
+ const msaa=mobile?0:Array.from(options||[]).find(n=>n>0&&n<=4)||0
  const depth=new T.DepthTexture(1,1,T.UnsignedIntType)
  const target=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:msaa,depthTexture:depth})
  const speedTarget=new T.Vector3()
@@ -139,7 +140,7 @@ export function finish(renderer){
    u.velocity.value=game.driving?blur*Math.min(1.25,velocity+.76*boost):0
    u.nitrous.value=boost
    u.taps.value=quality>=3?10:quality===2?8:5
-   u.aoTaps.value=quality>=3?14:quality===2?10:6
+   u.aoTaps.value=mobile?6:quality>=3?14:quality===2?10:6
    u.ultraGrade.value=quality>=3?1:quality===2?.58:.2
    u.sharpness.value=quality>=3?.52:quality===2?.28:0
    u.bloomAmt.value=quality>=3?.165:quality===2?.115:.082

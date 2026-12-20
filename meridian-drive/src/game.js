@@ -90,8 +90,8 @@ export async function start(qa){
    renderer.shadowMap.enabled=!mobile||q===3
    if(skyRef&&skyRef.setQuality)skyRef.setQuality(q,mobile)
    const {w,h}=viewport()
-   const dprCap=mobile?[1.0,1.32,1.5,1.65][q]:[.88,1.05,1.45,2.0][q]
-   const pxBudget=mobile?[.32e6,.65e6,.95e6,1.15e6][q]:[1.1e6,2.1e6,3.8e6,5.2e6][q]
+   const dprCap=mobile?[1.0,1.32,1.5,2.0][q]:[.88,1.05,1.45,2.0][q]
+   const pxBudget=mobile?[.32e6,.65e6,.95e6,1.65e6][q]:[1.1e6,2.1e6,3.8e6,5.2e6][q]
    const ratio=Math.min(window.devicePixelRatio,dprCap,Math.sqrt(pxBudget/Math.max(1,innerWidth*innerHeight)))
    renderer.setDrawingBufferSize(w,h,ratio*scale)
    camera.aspect=w/h;camera.updateProjectionMatrix()
@@ -122,7 +122,8 @@ export async function start(qa){
  const wake=makeWake(scene),exhaust=makeExhaust(scene,car,audio),brakes=makeBrakes(scene,car,world)
  skyRef=sky;resize()
  const probe=makeProbe(renderer,scene,car,arch,ground)
- probe.enable(!mobile&&canGrade&&settings.quality>0)
+ const reflections=()=>canGrade&&settings.quality>=(mobile?3:1)
+ probe.enable(reflections())
  stage('Setting up lighting',7)
  let ui,weather=-1,t=0,full=true,frame=0,last=performance.now(),mark=last,ticks=0,fps=0
  const game=controller({world,bmw:car,traffic,camera,audio,settings,notice:s=>ui.notice(s)})
@@ -195,9 +196,14 @@ export async function start(qa){
    const near=game.driving||game.distance()<235
    // Stagger cube passes and sun shadow updates. Keep distant scenery
    // out of the most expensive frames at road speed.
-   const wantProbe=!mobile&&canGrade&&settings.quality>0
+   const wantProbe=reflections()
    if(full)probe.enable(wantProbe)
-   if(wantProbe&&!inside&&near&&(game.driving||gym.powers.mode!=='storm'&&!traffic.patrol.level)&&(game.driving?frame%(mobile?6:4)!==0:probe.warming||frame%(mobile?240:180)===1))probe.sample(false,t,settings.quality)
+   // A single cube face between shadow passes on Ultra phones. Avoid
+   // rendering the district again for a car across town or during combat.
+   const probeDue=mobile
+     ?(game.driving||game.distance()<24)&&frame%8!==0&&(probe.warming||frame%(game.driving?4:90)===1)
+     :game.driving?frame%4!==0:probe.warming||frame%180===1
+   if(wantProbe&&!inside&&near&&probeDue&&(game.driving||gym.powers.mode!=='storm'&&!traffic.patrol.level))probe.sample(false,t,settings.quality)
    car.root.visible=near
    car.parkedView(mobile&&settings.quality===0&&!game.driving&&pos.distanceToSquared(car.root.position)>16)
    const roadReflection=game.driving||Math.hypot(camera.position.x-32,camera.position.z+280)>50
@@ -206,7 +212,7 @@ export async function start(qa){
    renderer.shadowMap.needsUpdate=force||full||frame%(inside?32:settings.quality>=3?(mobile?8:1):settings.quality===2?2:game.driving?4:game.walk.speed>4?3:6)===0
    const directRender=!canGrade||settings.quality===0||(mobile&&settings.quality<3)||(!mobile&&settings.quality===1&&!settings.blur)
    if(mobile&&settings.quality===0)cullActors()
-   compose(scene,camera,game,directRender?0:mobile?1:settings.quality,sky,t,car,settings.blur)
+   compose(scene,camera,game,directRender?0:settings.quality,sky,t,car,settings.blur)
    for(const root of culled)root.visible=true
    culled.length=0
    full=false

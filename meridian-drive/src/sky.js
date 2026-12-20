@@ -51,7 +51,7 @@ export function makeSky(scene,maps){
  }))
  sky.frustumCulled=false;sky.renderOrder=900;sky.name='Northvale / cloud vault'
  scene.add(sky)
- return {select(p,i){
+ return {setPanorama(texture){u.dome.value=texture},select(p,i){
    const [az,elevation]=peaks[p.file],a=az-p.angle,c=Math.cos(elevation)
    u.dome.value=maps[p.file]
    u.axis.value.set(Math.cos(p.angle),Math.sin(p.angle))
