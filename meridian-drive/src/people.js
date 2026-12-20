@@ -593,8 +593,9 @@ export function createPeople(scene,W,ctx){
    const vx=walk.x-prevWalk.x,vz=walk.z-prevWalk.z
    if(Math.hypot(vx,vz)>0.002&&dt>0)targetYaw=Math.atan2(vx,vz)
   }
-  if(targetYaw===undefined||walk.flying||walk.armed||walk.beaming)targetYaw=walk.yaw+PI
-  player.yaw=walk.armed||walk.beaming?targetYaw:player.yaw+angle(player.yaw,targetYaw)*min(1,dt*10)
+  const facingAim=walk.armed||walk.beaming||walk.hammerEquipped
+  if(targetYaw===undefined||walk.flying||facingAim)targetYaw=walk.yaw+PI
+  player.yaw=facingAim?targetYaw:player.yaw+angle(player.yaw,targetYaw)*min(1,dt*10)
   player.group.rotation.set(0,player.yaw,0)
   prevWalk.x=walk.x;prevWalk.z=walk.z;prevWalk.init=true
   const sp=max(0,walk.speed||0),state=locoStep(sp)

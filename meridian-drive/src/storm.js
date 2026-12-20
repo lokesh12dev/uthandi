@@ -145,10 +145,15 @@ export function stormKit(scene,W,ctx,player,burst,ring){
  const hand=V(),handMid=V(),center=V(),head=V(),target=V(),launch=V(),forward=V(),right=V()
  const chestV=V(),wristR=V(),wristL=V(),elbowL=V(),poleR=V(),poleL=V(),skyV=V(),sparkV=V()
  const struck=new Set(),zappedUnits=new Set()
+ const windTime=.6,orbitTime=1.45,returnTime=.28,recoilTime=.26
+ const back=V(),backQ=new T.Quaternion(),holdEuler=new T.Euler(0,0,0,'YXZ')
+ const up=V(0,1,0),twist=new T.Quaternion(),pitch=new T.Quaternion(),parentQ=new T.Quaternion()
+ const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
+ let recoil=0,spin=0
  let phase='ready',elapsed=0,charge=0,powered=0,flash=0,pulse=0,sweep=0,hits=0
 
  function clear(){
-   phase='ready';elapsed=charge=flash=hits=powered=0
+   phase='ready';elapsed=charge=flash=hits=powered=recoil=spin=0
    hammer.visible=false;arcs.clear();struck.clear();zappedUnits.clear();trail(head,cam,0,0)
  }
  function block(){
@@ -160,30 +165,56 @@ export function stormKit(scene,W,ctx,player,burst,ring){
  }
  function cast(){
    if(phase!=='ready'||(ctx.combat.bout&&!ctx.combat.bout.result))return
-   phase='windup';elapsed=hits=0;powered=charge;charge=0;struck.clear();zappedUnits.clear()
+   phase='windup';elapsed=hits=recoil=spin=0;powered=charge;charge=0;struck.clear();zappedUnits.clear()
    play('windup')
  }
  function pose(p,blocking){
-   p.boneWorld('Chest',chestV)
+   const winding=phase==='windup',out=phase==='orbit',returning=phase==='return'
+   const t=winding?Math.min(1,elapsed/windTime):0
+   // Two revolutions about the grip. The wrist follows the handle in a small
+   // ellipse while the fingers roll it, without twisting the forearm twice.
+   spin=4*PI*t*(.68+.32*t)
+   const drive=smooth((t-.72)/.28)
+   const load=smooth(t/.36)*(1-drive),circle=sin(PI*t)
+   const follow=out?1-smooth(elapsed/.42):drive
+   const cross=out?sin(PI*Math.min(1,elapsed/.42)):0
+   const receive=returning?smooth(elapsed/returnTime):recoil/recoilTime
+   const kick=sin(PI*recoil/recoilTime)
+   const guard=blocking&&phase==='ready'
    const f=forward.set(-sin(w.yaw),0,-cos(w.yaw)),r=right.set(cos(w.yaw),0,-sin(w.yaw))
-   const wind=phase==='windup'?sin(PI*elapsed/.18):0
-   const reach=phase==='orbit'?Math.max(0,1-elapsed*2.6):phase==='return'?.65:0
-   wristR.copy(chestV).addScaledVector(r,.34).addScaledVector(f,.26-.36*wind+.38*reach)
-   wristR.y+=-.14+.46*wind+.22*reach
-   if(blocking&&phase==='ready')wristR.addScaledVector(r,-.18).addScaledVector(f,.25).y+=.26
-   poleR.copy(r).setY(-.75)
+   const chest=p.bones.Chest
+   if(chest){
+     // Chest joint axes differ across rigs. Twist about world up, then
+     // lean into the throw about the character's right axis.
+     chest.parent.getWorldQuaternion(parentQ)
+     twist.setFromAxisAngle(up,-.54*load+.53*follow+.19*cross-.15*kick+.14*receive)
+     pitch.setFromAxisAngle(r,-.17*follow+.09*load)
+     twist.premultiply(pitch).multiply(parentQ).premultiply(parentQ.invert())
+     chest.quaternion.multiplyQuaternions(twist,p.restQ.get('Chest'))
+   }
+   p.boneWorld('Chest',chestV)
+   wristR.copy(chestV).addScaledVector(r,.34+.24*load-.17*follow-.24*cross+.1*kick)
+     .addScaledVector(f,.26-.44*load+.40*follow+.3*receive-.21*kick+.1*sin(spin)*circle)
+   wristR.y+=-.14+.46*load+.29*follow+.29*receive+.10*cos(spin)*circle-.16*cross+.1*kick
+   if(guard)wristR.addScaledVector(r,-.18).addScaledVector(f,.25).y+=.26
+   poleR.copy(r).multiplyScalar(.4+.6*load).setY(-1+.85*load).addScaledVector(f,-.55)
    p.aimTwoBone('UpperArm.R','LowerArm.R','Wrist.R',wristR,poleR)
-
-   wristL.copy(chestV).addScaledVector(r,blocking?-.10:-.38).addScaledVector(f,blocking?.48:.18)
-   wristL.y+=blocking?.07:-.22
-   poleL.copy(r).negate().setY(-1)
+   const wrist=p.bones['Wrist.R']
+   if(wrist){
+     wrist.quaternion.copy(p.restQ.get('Wrist.R'))
+     wrist.rotateX(.28*sin(spin)*circle-.23*follow+.17*kick)
+     wrist.rotateZ(.22*cos(spin)*circle-.13*receive)
+   }
+   wristL.copy(chestV).addScaledVector(r,guard?-.10:-.38+.22*load-.1*follow)
+     .addScaledVector(f,guard?.48:.18+.34*load-.37*follow)
+   wristL.y+=guard?.07:-.22+.4*load+.17*follow+.12*receive
+   poleL.copy(r).multiplyScalar(-.35).setY(-1).addScaledVector(f,-.6)
    p.aimTwoBone('UpperArm.L','LowerArm.L','Wrist.L',wristL,poleL)
 
-   if(phase==='ready'||phase==='windup'){
-     for(const name of ['Index','Middle','Ring','Pinky'])for(let j=1;j<=3;j++){
-       const bone=p.bones['mixamorigRightHand'+name+j]
-       if(bone){bone.quaternion.copy(p.restQ.get(bone.name));bone.rotateZ(j===1?.95:1.25)}
-     }
+   const grip=out?.12:returning?.12+.88*smooth((elapsed/returnTime-.72)/.28):1-.2*circle
+   for(const name of ['Index','Middle','Ring','Pinky'])for(let j=1;j<=3;j++){
+     const bone=p.bones['mixamorigRightHand'+name+j]
+     if(bone){bone.quaternion.copy(p.restQ.get(bone.name));bone.rotateZ(grip*(j===1?.95:1.25))}
    }
  }
  function visible(a,b){
@@ -235,7 +266,7 @@ export function stormKit(scene,W,ctx,player,burst,ring){
    }
  }
  function update(dt,blocking){
-   elapsed+=dt;flash=Math.max(0,flash-dt)
+   flash=Math.max(0,flash-dt)
    hammer.visible=true
    forward.set(-sin(w.yaw),0,-cos(w.yaw))
    right.set(cos(w.yaw),0,-sin(w.yaw))
@@ -248,8 +279,11 @@ export function stormKit(scene,W,ctx,player,burst,ring){
 
    if(phase==='ready'||phase==='windup'){
      hammer.position.copy(hand)
-     hammer.rotation.set(phase==='windup'?sin(elapsed*PI/.18)*1.15:-.18,w.yaw,blocking?.82:-.12,'YXZ')
-     if(phase==='windup'&&elapsed>=.18){
+     const winding=phase==='windup'
+     const tilt=winding?.26*sin(PI*Math.min(1,elapsed/windTime)):0
+     hammer.rotation.set(-.18-spin-.34*sin(PI*recoil/recoilTime),w.yaw,
+       !winding&&blocking?.82:-.12-tilt,'YXZ')
+     if(winding&&elapsed>=windTime){
        launch.copy(hand);center.copy(player.group.position);center.y+=1.26
        phase='orbit';elapsed=sweep=0;pulse=.06
        play('hurl')
@@ -260,25 +294,33 @@ export function stormKit(scene,W,ctx,player,burst,ring){
      }
    }
    if(phase==='orbit'){
-     const t=Math.min(1,elapsed/1.55),angle=t*PI*5.0
+     const t=Math.min(1,elapsed/orbitTime),angle=t*PI*5.0
      const radius=Math.min(1,t*6.5)*(powered?4.4:3.6)
      target.copy(center).addScaledVector(forward,(1.32+cos(angle))*radius).addScaledVector(right,sin(angle)*radius)
      target.y+=.60*sin(angle*2)+.46
      if(!visible(center,target))target.lerp(center,.75)
      hammer.position.lerpVectors(launch,target,Math.min(1,t*9.5))
-     hammer.rotation.set(angle*2.8,w.yaw-angle,.55,'YXZ')
+     const bank=smooth(elapsed/.18)
+     hammer.rotation.set(-.18-angle*2.8,w.yaw-angle,-.12+.67*bank,'YXZ')
      if((pulse-=dt)<=0){
        head.set(0,.335,0).applyQuaternion(hammer.quaternion).add(hammer.position)
        discharge();pulse=.055
      }
      if((sweep-=dt)<=0){play('whirl');sweep=.26}
-     if(t>=1){phase='return';elapsed=0;play('hurl')}
+     if(t>=1){
+       back.copy(hammer.position);backQ.copy(hammer.quaternion)
+       phase='return';elapsed=0;play('hurl')
+     }
    }
    if(phase==='return'){
-     const d=hammer.position.distanceTo(hand)
-     hammer.position.lerp(hand,Math.min(1,dt*52/Math.max(.001,d)))
-     hammer.rotateX(dt*26)
-     if(d<.40||elapsed>1.2){
+     const t=Math.min(1,elapsed/returnTime),ease=smooth(t)
+     hammer.position.lerpVectors(back,hand,ease)
+     hammer.position.y+=.43*sin(t*PI)
+     holdEuler.set(-.18,w.yaw,-.12)
+     hammer.quaternion.setFromEuler(holdEuler).slerp(backQ,1-ease)
+     hammer.rotateX(-2*PI*ease)
+     if(t>=1){
+       recoil=recoilTime;spin=0
        hammer.position.copy(hand);phase='ready';elapsed=0
        play('catchHammer')
        burst(hand,10,powered?0xffd266:0x80f2ff,3.8)
@@ -299,7 +341,12 @@ export function stormKit(scene,W,ctx,player,burst,ring){
      sparkV.x+=(Math.random()-.5)*.48;sparkV.y+=(Math.random()-.5)*.48;sparkV.z+=(Math.random()-.5)*.48
      arcs.strike(head,sparkV,charge>0?.52:.35,.10)
    }
-   trail(head,cam,dt,moving?1:0)
+   const winding=phase==='windup'
+   trail(head,cam,dt,moving||winding?1:0)
+   if(winding&&elapsed<windTime*.57&&elapsed+dt>=windTime*.57)play('whirl')
+   // Advance after sampling so the arm solver and the hammer share one clock.
+   elapsed+=dt
+   recoil=Math.max(0,recoil-dt)
    arcs.tick(dt,cam)
  }
  function skyStrike(pt,scale=1.55){skyV.set(pt.x+(Math.random()-.5)*1.4,pt.y+15,pt.z+(Math.random()-.5)*1.4);arcs.forked(skyV,pt,scale)}

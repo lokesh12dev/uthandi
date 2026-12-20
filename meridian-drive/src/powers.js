@@ -126,7 +126,7 @@ export function createPowers(scene,W,ctx,people){
 
  // Index the live particles densely so a 64-spark salvo is one draw.
  const sparkBatch=new T.InstancedMesh(sparkGeo,sparkMaterial,64)
- sparkBatch.count=0;sparkBatch.frustumCulled=false
+ sparkBatch.count=0;sparkBatch.visible=false;sparkBatch.frustumCulled=false
  sparkBatch.instanceMatrix.setUsage(T.DynamicDrawUsage)
  const sparkGold=new T.Color(0xffd27a),sparkCyan=new T.Color(0x86f4ff)
  sparkBatch.setColorAt(0,sparkGold)
@@ -1051,7 +1051,8 @@ export function createPowers(scene,W,ctx,people){
   }
   // Pose override priority.
   state.landing=Math.max(0,(state.landing||0)-dt)
-  if(state.mode==='storm')player.poseOverride=stormPose
+  walk.hammerEquipped=state.mode==='storm'
+  if(walk.hammerEquipped)player.poseOverride=stormPose
   else if(state.flying)player.poseOverride=flightPose
   else if(state.landing>0||groundHit>0)player.poseOverride=landingPose
   else if(state.shield)player.poseOverride=shieldPose
@@ -1070,7 +1071,7 @@ export function createPowers(scene,W,ctx,people){
    hexDomeMat.uniforms.uColor.value.setHex(0x56b9ff)
   }
   // FX lifetimes.
-  sparkBatch.count=0
+  sparkBatch.count=0;sparkBatch.visible=false
   for(const s of sparks)if(s.visible){
    s.life-=dt;s.position.addScaledVector(s.v,dt);s.v.y-=13*dt
    s.lookAt(s.position.x+s.v.x,s.position.y+s.v.y,s.position.z+s.v.z)
@@ -1079,6 +1080,7 @@ export function createPowers(scene,W,ctx,people){
    sparkBatch.setMatrixAt(sparkBatch.count,s.matrix)
    sparkBatch.setColorAt(sparkBatch.count++,s.tint)
   }
+  sparkBatch.visible=sparkBatch.count>0
   if(sparkBatch.count){
    sparkBatch.instanceMatrix.needsUpdate=sparkBatch.instanceColor.needsUpdate=true
   }
@@ -1133,11 +1135,11 @@ export function createPowers(scene,W,ctx,people){
   for(const m of beams)m.visible=false
   for(const f of eyeFlares)f.visible=false
   for(const m of decals)m.visible=false
-  sparkBatch.count=0
+  sparkBatch.count=0;sparkBatch.visible=false
   for(const s of sparks)s.visible=false
   for(const m of rings)m.visible=false
   hitLight.intensity=0
-  player.poseOverride=null;walk.beaming=false
+  player.poseOverride=null;walk.beaming=walk.hammerEquipped=false
   if(player.loaded)trails(0)
   wheelOpen(false)
  }
