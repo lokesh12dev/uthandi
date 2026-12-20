@@ -52,7 +52,7 @@ if [ "$MODE" = full ]; then
   echo "Bundled $(du -sh build/assets/game | cut -f1) of game files"
 fi
 
-"$ZIPALIGN" -f 4 build/app-unsigned.apk build/app-aligned.apk
+"$ZIPALIGN" -f -p 4 build/app-unsigned.apk build/app-aligned.apk
 
 if [ ! -f "$KEYSTORE" ]; then
   mkdir -p "$(dirname "$KEYSTORE")"
@@ -63,7 +63,7 @@ if [ ! -f "$KEYSTORE" ]; then
 fi
 
 "$APKSIGNER" sign --ks "$KEYSTORE" --ks-pass "pass:$STOREPASS" --key-pass "pass:$STOREPASS" \
-  --ks-key-alias "$KEYALIAS" --out build/Forge-Uthandi.apk build/app-aligned.apk
+  --ks-key-alias "$KEYALIAS" --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out build/Forge-Uthandi.apk build/app-aligned.apk
 "$APKSIGNER" verify build/Forge-Uthandi.apk
 
 if [ "$MODE" = full ]; then
