@@ -1,10 +1,10 @@
-import {cruiserDamage} from './cruiser-damage.js?v=en15'
+import {cruiserDamage} from './cruiser-damage.js?v=en16'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {roadInfo} from './atlas.js'
-import {Person} from './people.js?v=en15'
-import {loadCruiser,uniform} from './unit07.js?v=en15'
-import {play as sfx} from './sfx.js?v=en15'
+import {Person} from './people.js?v=en16'
+import {loadCruiser,uniform} from './unit07.js?v=en16'
+import {play as sfx} from './sfx.js?v=en16'
 
 // Rotating roster of distinct uniformed ECR Police officers (Rocketbox faces, zero crowd repeats).
 const SQUAD = [

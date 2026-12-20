@@ -13,13 +13,15 @@
 <link rel="stylesheet" href="touch.css?v=en3">
 <link rel="preload" href="./assets/bmw/m8.bin" as="fetch" crossorigin fetchpriority="high">
 <link rel="preload" href="./assets/people/metro/lucaalt.glb" as="fetch" crossorigin>
-<link rel="preload" href="./assets/people/metro/action.json?v=en15" as="fetch" crossorigin>
-<link rel="modulepreload" href="./vendor/package/build/three.module.js">
+<link rel="preload" href="./assets/people/metro/action.json?v=en16" as="fetch" crossorigin>
 <link rel="preload" as="image" href="./assets/power-art.webp" fetchpriority="low">
-<link rel="stylesheet" href="gym.css?v=en15">
+<link rel="stylesheet" href="gym.css?v=en16">
 <script type="importmap">
 {"imports":{"three":"./vendor/package/build/three.module.js","three/addons/":"./vendor/package/examples/jsm/"}}
 </script>
+<link rel="modulepreload" href="./vendor/package/build/three.module.js">
+<link rel="modulepreload" href="./vendor/package/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="./src/game.js?v=en16">
 </head>
 <body style="margin:0;background:#111315;color:white">
 <canvas id="world" style="width:100vw;height:100vh;display:block"></canvas>
@@ -46,7 +48,7 @@ window.addEventListener('error',e=>fail(e.error||e.message+' '+e.filename+':'+e.
 window.addEventListener('unhandledrejection',e=>fail(e.reason))
 if(qa)console.error=(...args)=>fail('ERR '+args.join(' '))
 try{
-  const game=await import('./src/game.js?v=en15')
+  const game=await import('./src/game.js?v=en16')
   await game.start(qa)
   if(!qa&&failure.hidden)host?.postMessage('ready')
 }catch(error){fail(error)}

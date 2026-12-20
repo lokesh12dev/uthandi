@@ -1,4 +1,4 @@
-import {printJersey} from './jersey.js?v=en15'
+import {printJersey} from './jersey.js?v=en16'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle,drift,smooth} from './atlas.js'
@@ -15,13 +15,24 @@ const loader=new GLTFLoader()
 const streetAssets=new Map()
 let moves
 async function streetClips(hips){
- moves??=fetch(new URL('../assets/people/metro/action.json?v=en15',import.meta.url)).then(r=>r.json())
+ moves??=fetch(new URL('../assets/people/metro/action.json?v=en16',import.meta.url)).then(r=>r.json())
  return (await moves).map(({name,times,hips:offsets,rotations})=>{
    const tracks=Object.entries(rotations).map(([key,values])=>new T.QuaternionKeyframeTrack(key+'.quaternion',times,values))
    const base=hips.position.toArray()
    tracks.push(new T.VectorKeyframeTrack(hips.name+'.position',times,offsets.map((v,i)=>v+base[i%3])))
    return new T.AnimationClip(name,-1,tracks)
  })
+}
+// Reuse the decoded hero across startup and gameplay. Begin loading the
+// remaining cast before furniture and shop imagery start their downloads.
+export function warmCast(cast){
+ for(const person of cast){
+   const url=new URL('../assets/people/'+person.file,import.meta.url).href
+   if(streetAssets.has(url))continue
+   const asset=loader.loadAsync(url)
+   streetAssets.set(url,asset)
+   asset.catch(()=>streetAssets.delete(url))
+ }
 }
 async function loadPerson(url){
  if(!url.endsWith('.gltf')&&!url.includes('/metro/'))return loader.loadAsync(url)
@@ -606,7 +617,8 @@ export function createPeople(scene,W,ctx){
   const g=ctx.game
   if(g.driving||!thirdPerson||ctx.uiMode()==="intro")return
   const walk=g.walk
-  camGoal.set(walk.x,W.floor(walk.x,walk.z)+1.43+(walk.air||0),walk.z)
+  const slamming=ctx.powers?.punchingGround&&!walk.armed
+  camGoal.set(walk.x,W.floor(walk.x,walk.z)+(slamming?.84:1.43)+(walk.air||0),walk.z)
   if(!camInit||camTarget.distanceToSquared(camGoal)>100){camTarget.copy(camGoal);camInit=true}
   camTarget.lerp(camGoal,1-Math.exp(-16*dt))
   // Hold C while unarmed for a close front view. Leave movement and aim untouched.
@@ -617,7 +629,7 @@ export function createPeople(scene,W,ctx){
   const entry=Math.exp(-(((walk.x-18)/12)**2)-(((walk.z+280)/14)**2))
   const fly=walk.flying?clamp((walk.speed||0)/24):0
   const tossing=ctx.powers?.mode==='storm'&&ctx.powers.storm.phase!=='ready'
-  const wantDist=portrait?1.46:tossing?5.3:walk.ads?1.08:walk.flying?4.3+1.5*fly:3.6+.55*entry
+  const wantDist=portrait?1.46:tossing?5.3:slamming?4.6:walk.ads?1.08:walk.flying?4.3+1.5*fly:3.6+.55*entry
   camDist=drift(camDist,wantDist,walk.ads?14:walk.flying?3.2:4.2,dt)
   const dist=camDist
   const eye=_v2.copy(camTarget).addScaledVector(fwd,-dist*cos(pitch*.7))

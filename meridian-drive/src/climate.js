@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {makeSky} from './sky.js?v=en3'
-import {E} from './ground.js?v=en15'
+import {E} from './ground.js?v=en16'
 import {PI,rand} from './atlas.js'
 
 export const skies=[
@@ -112,12 +112,12 @@ export function makeProbe(renderer,scene,bmw,arch,ground){
  // A changing light count otherwise builds a second family of scene shaders.
  const body=[]
  bmw.root.traverse(o=>{if(o.isMesh||o.isSprite||o.isLine)body.push(o)})
- let face=0,last=-99,lastX=0,lastZ=0
+ let remaining=6,face=0,last=-99,lastX=0,lastZ=0
  const hidden=[]
  function sample(full,time,quality){
    const pt=bmw.root.position
    const change=(pt.x-lastX)**2+(pt.z-lastZ)**2
-   if(!full&&time-last<(change<.0001?(quality===2?.14:.65):quality===2?.065:.26))return
+   if(!full&&!remaining&&time-last<(change<.0001?(quality===2?.14:.65):quality===2?.065:.26))return
    last=time;lastX=pt.x;lastZ=pt.z
    probe.position.copy(pt);probe.position.y+=1.05
    probe.updateMatrixWorld(true)
@@ -137,10 +137,11 @@ export function makeProbe(renderer,scene,bmw,arch,ground){
      renderer.render(scene,probe.children[face])
      face=(face+1)%6
    }
+   remaining=Math.max(0,remaining-n)
    renderer.setRenderTarget(null)
    for(const o of hidden)o.visible=true
    hidden.length=0;bmw.root.visible=true
       arch.setProbe(target.texture,probe.position)
  }
- return {sample}
+ return {sample,get warming(){return remaining>0}}
 }

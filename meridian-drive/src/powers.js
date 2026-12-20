@@ -1,8 +1,8 @@
-import {stormKit} from './storm.js?v=en15'
-import {ribbon} from './powers-fx.js?v=en15'
+import {stormKit} from './storm.js?v=en16'
+import {ribbon} from './powers-fx.js?v=en16'
 import * as T from 'three'
 import {clamp,sin,cos,PI,drift} from './atlas.js'
-import {play as sfx,flightSound} from './sfx.js?v=en15'
+import {play as sfx,flightSound} from './sfx.js?v=en16'
 
 const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const lerp=(a,b,f)=>a+(b-a)*f
@@ -378,17 +378,19 @@ export function createPowers(scene,W,ctx,people){
  function landingPose(p){
   const crouch=groundHit>0?Math.pow(1-groundHit/.32,2):Math.sin(Math.min(1,state.landing/.45)*PI*.5)
   playerPos(_pPos);rightVec(_pRight);fwdVec(_pFwd)
-  p.group.position.y-=.48*crouch
-  setHipsPitch(p,crouch*.85,0)
+  p.group.position.y-=.605*crouch
+  setHipsPitch(p,crouch*.99,0)
   for(const [side,sign] of [['L',-1],['R',1]]){
     _fFoot.copy(_pPos).addScaledVector(_pRight,sign*.21).addScaledVector(_pFwd,-sign*.39*crouch)
     _fFoot.y+=.105
     p.aimTwoBone('UpperLeg.'+side,'LowerLeg.'+side,'Foot.'+side,_fFoot,_pFwd)
   }
   _fHand.copy(_pPos).addScaledVector(_pFwd,.46).addScaledVector(_pRight,.24)
-  _fHand.y+=.08
-  if(groundHit>0)_fHand.y+=1.9*sin(PI*groundHit/.32)
-  p.aimTwoBone('UpperArm.R','LowerArm.R','Wrist.R',p.boneWorld('Wrist.R',_fWrist).lerp(_fHand,crouch),_pRight)
+  _fHand.y+=.09
+  const windup=groundHit>0?sin(PI*groundHit/.32):0
+  _fHand.addScaledVector(_pFwd,-.62*windup)
+  _fHand.y+=1.84*windup
+  p.aimTwoBone('UpperArm.R','LowerArm.R','Wrist.R',p.boneWorld('Wrist.R',_fWrist).lerp(_fHand,Math.max(windup,crouch)),_pRight)
  }
  function shieldPose(p){
   p.boneWorld('Chest',_fChest)
@@ -1179,6 +1181,7 @@ export function createPowers(scene,W,ctx,people){
    return {id:cur.id,name:cur.name,color:cur.color,glow:cur.glow,svg:art(cur)}
   },
   toggleStorm,update,afterPose,reset,select,releaseAttack,weaponMode,wheelOpen,get wheelVisible(){return !wheel.hidden},setFlying,shieldBlocks,throwShield,handleAttackKey,
+  get punchingGround(){return groundHit>0||state.landing>0},
   get invisible(){return hidden},
   get mode(){return state.mode},
   get active(){return state.flying||state.mode!=='off'||state.flash||state.timeSlow},

@@ -1,4 +1,4 @@
-import {createPatrol} from './patrol.js?v=en15'
+import {createPatrol} from './patrol.js?v=en16'
 // Traffic vehicle meshes and wheel hardware. See assets/traffic/CREDITS.txt.
 import * as T from 'three'
 import {bend,outer,mainWidth,avenues,streets,rand} from './atlas.js'

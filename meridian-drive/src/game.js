@@ -1,24 +1,26 @@
+import {warmCast} from './people.js?v=en16'
+import {ATHLETES} from './relay-cast.js'
 import {direct} from './tour.js'
 import * as T from 'three'
-import {installTouch} from './touch.js?v=en15'
+import {installTouch} from './touch.js?v=en16'
 const mobile=matchMedia('(pointer:coarse), (hover:none) and (any-pointer:coarse)').matches
 import {makeWorld,clamp} from './atlas.js'
-import {createArchitecture} from './architecture.js?v=en15'
-import {createGround} from './ground.js?v=en15'
+import {createArchitecture} from './architecture.js?v=en16'
+import {createGround} from './ground.js?v=en16'
 import {roadsides} from './streets.js?v=en3'
-import {climate,makeProbe,skies} from './climate.js?v=en15'
+import {climate,makeProbe,skies} from './climate.js?v=en16'
 import {createBMW} from './bmw.js?v=en3'
-import {createTraffic} from './traffic.js?v=en15'
+import {createTraffic} from './traffic.js?v=en16'
 import {createFlora} from './flora.js?v=en7'
 import {Soundscape} from './sound.js?v=en3'
-import {controller} from './control.js?v=en15'
+import {controller} from './control.js?v=en16'
 import {makeExhaust} from './exhaust.js?v=en3'
 import {makeBrakes} from './brakes.js?v=en3'
 import {makeWake} from './wake.js'
 import {primeMap} from './prime.js'
 import {finish} from './finish.js?v=en7'
-import {hud} from './ui.js?v=en15'
-import {createGym,registerSite} from './gym.js?v=en15'
+import {hud} from './ui.js?v=en16'
+import {createGym,registerSite} from './gym.js?v=en16'
 
 export async function start(qa){
  const settings={weather:1,quality:mobile?0:1,blur:0,volume:.63,ev:1,sensitivity:1,showFps:false,playerName:'',jersey:0,speech:true,guidance:true}
@@ -42,9 +44,12 @@ export async function start(qa){
    camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
  }
  resize();window.addEventListener('resize',resize)
+ const normalCast=new URLSearchParams(location.search).get('cast')!=='studio'
+ if(normalCast)warmCast(ATHLETES.slice(0,1))
  stage('Building East Coast Road')
  const world=makeWorld();registerSite(world);const street=roadsides(scene,world)
  const [ground,arch,sky,car,flora,traffic]=await Promise.all([createGround(scene,world),createArchitecture(scene,world),climate(scene,renderer,settings.weather),createBMW(scene),createFlora(scene,world),createTraffic(scene,world)])
+ if(normalCast)warmCast(ATHLETES.slice(1))
  const wake=makeWake(scene),exhaust=makeExhaust(scene,car,audio),brakes=makeBrakes(scene,car,world)
  const probe=makeProbe(renderer,scene,car,arch,ground)
  stage('Setting up lighting')
@@ -85,7 +90,7 @@ export async function start(qa){
    const near=game.driving||game.distance()<235
    // Stagger cube passes and sun shadow updates. Keep distant scenery
    // out of the most expensive frames at road speed.
-   if(!inside&&near&&(game.driving?frame%4!==0:frame<=6||frame%180===1))probe.sample(false,t,settings.quality)
+   if(!inside&&near&&(game.driving?frame%4!==0:probe.warming||frame%180===1))probe.sample(false,t,settings.quality)
    car.root.visible=near
    const roadReflection=game.driving||Math.hypot(camera.position.x-32,camera.position.z+280)>50
    ground.reflect(renderer,camera,car,settings.quality,t,game.driving,roadReflection,force||full)
@@ -120,7 +125,9 @@ export async function start(qa){
  }
  // Initialise every cube face once before the first playable frame.
  // Driving only updates staggered faces after this point.
- probe.sample(true,0,settings.quality)
+ // The first frame can use the sky reflection. Refresh road reflections
+ // after first paint without submitting all six scene passes in one frame.
+ if(qa)probe.sample(true,0,settings.quality)
  draw(.016,true)
  if(qa){await (await import('../tools/qa.js')).inspect(api);return}
  let next=0,mode=''

@@ -1,5 +1,5 @@
 import { Color } from 'three'
-import { Person } from './people.js?v=en15'
+import { Person } from './people.js?v=en16'
 
 // 24 unique outfits across 18 civilian faces (player Luca & officer Ryan excluded).
 const MODELS = [
