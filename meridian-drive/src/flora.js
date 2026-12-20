@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {fieldCover} from './meadow-cover.js?v=forge4'
+import {fieldCover} from './meadow-cover.js?v=forge5'
 import {field,roadInfo} from './atlas.js'
 
 const mobile=matchMedia('(pointer:coarse)').matches
@@ -340,7 +340,7 @@ function animate(material,mode,uniforms,depth=false){
         `:''}
       `:''}
       ${far?`
-        ${mobile?'transformed.y-=1.24*smoothstep(430.,630.,radius);':''}
+        ${mobile?'transformed.y-=1.24*smoothstep(300.,425.,radius);':''}
         vMapUv+=atlasOffset;
         treeMix=max(treeMix,floraCapture);
         silhouette=vec2(position.x+position.z,position.y);
@@ -477,7 +477,7 @@ function grove(scene,world,maps,models,uniforms){
   const rng=random(98374),cells=new Map(),horizon=new Map()
   // 111 m is the last possible native silhouette. The extra 8 m preloads
   // the next trees before crossing a cache boundary, even on the freeway.
-  const range=69,stepLimit=6
+  const range=mobile?55:69,stepLimit=6
   const batches=[]
   const sets=species.map(({name},id)=>{
     const [wood,crown]=models[id]
@@ -583,7 +583,7 @@ function grove(scene,world,maps,models,uniforms){
     // Cells beyond the tree fade no longer submit thousands of alpha cards.
     for(const m of skylineCells){
       const {center,radius}=m.boundingSphere
-      m.visible=(center.x-x)**2+(center.z-z)**2<(radius+640)**2
+      m.visible=(center.x-x)**2+(center.z-z)**2<(radius+445)**2
     }
     updateShade(x,z)
     for(const m of batches)m.count=0
@@ -612,7 +612,7 @@ function grove(scene,world,maps,models,uniforms){
 // Sample the terrain under each crown. Recycle out-of-range footprints
 // instead of attaching a permanent grid to every visited tree on the map.
 function contact(scene,world,cells,uniforms){
-  const n=mobile?3:6,row=n+1,verts=row*row,max=1860,range=135
+  const n=mobile?2:6,row=n+1,verts=row*row,max=1860,range=mobile?88:135
   const slots=new Array(max*2),owners=new Array(slots.length)
   let cursor=0
   const g=new T.BufferGeometry()
@@ -773,7 +773,7 @@ function goldenrod(){
 }
 
 function hedgerows(scene,world,maps,uniforms){
-  const cells=new Map(),rng=random(132993)
+  const cells=new Map(),rng=random(132993),patches=[]
   for(const [x,z,w,d,a=0,h=1.2] of world.hedges||[]){
     const nx=Math.ceil(w/.78),nz=Math.ceil(d/.78)
     const c=Math.cos(a),s=Math.sin(a)
@@ -797,8 +797,14 @@ function hedgerows(scene,world,maps,uniforms){
     m.visible=true;m.receiveShadow=true
     m.computeBoundingSphere()
     m.boundingSphere.radius+=.55
+    if(mobile)patches.push(m)
   }
-  return ()=>{}
+  return (x,z)=>{
+    for(const m of patches){
+      const {center,radius}=m.boundingSphere
+      m.visible=(center.x-x)**2+(center.z-z)**2<(radius+145)**2
+    }
+  }
 }
 
 

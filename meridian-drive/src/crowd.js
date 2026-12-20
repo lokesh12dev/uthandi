@@ -1,5 +1,5 @@
 import { Color } from 'three'
-import { Person } from './people.js?v=forge4'
+import { Person } from './people.js?v=forge5'
 
 // 24 unique outfits across 18 civilian faces (player Luca & officer Ryan excluded).
 const MODELS = [
@@ -101,6 +101,7 @@ function tintPersonMaterials(person, persona) {
 // Connected multi-waypoint district crowd with routines, emotions, social pauses, and gunfire reactions.
 export function createStreetCrowd(scene, W, npcs, { activeCount = 24 } = {}) {
   const residents = [], active = [], pool = []
+  const touch=matchMedia('(pointer:coarse)').matches
   let started = false, refresh = 0
 
   function addWaypointResident(waypoints, startIdx = 0) {
@@ -179,6 +180,7 @@ export function createStreetCrowd(scene, W, npcs, { activeCount = 24 } = {}) {
     }, 105 * i)
   }
 
+  let backgroundTime=0
   function advanceOffscreen(r, dt) {
     if (!r.hp) return
     if (r.dwellLeft > 0) { r.dwellLeft -= dt; return }
@@ -239,7 +241,12 @@ export function createStreetCrowd(scene, W, npcs, { activeCount = 24 } = {}) {
   function tick(dt, view, combatTick, playing) {
     init()
     if (!playing || dt <= 0) return
-    for (const r of residents) if (!r.live && r.hp) advanceOffscreen(r, dt)
+    // Distant schedules advance in world time without scanning 800 paths every frame.
+    backgroundTime+=dt
+    if(backgroundTime>=.12){
+      for (const r of residents) if (!r.live && r.hp) advanceOffscreen(r, backgroundTime)
+      backgroundTime=0
+    }
     if ((refresh -= dt) <= 0) { stream(view); refresh = 0.30 }
 
     for (const e of active) {
@@ -330,7 +337,7 @@ export function createStreetCrowd(scene, W, npcs, { activeCount = 24 } = {}) {
         e.cast = cast
         p.model?.traverse(o => { if (o.isMesh && o.userData.shadowShell) o.castShadow = cast })
       }
-      if (n.fight || n.stun || n.startle > 0 || range < 17 || e.elapsed >= (range < 36 ? 0.067 : 0.125)) {
+      if (n.fight || n.stun || n.startle > 0 || range < (touch?10:17) || e.elapsed >= (range < 18 ? .032 : range < 36 ? 0.067 : 0.125)) {
         p.update(e.elapsed); e.elapsed = 0
       }
     }

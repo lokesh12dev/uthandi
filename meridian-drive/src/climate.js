@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {makeSky} from './sky.js?v=en3'
-import {E} from './ground.js?v=forge4'
+import {E} from './ground.js?v=forge5'
 import {PI,rand} from './atlas.js'
 
 export const skies=[

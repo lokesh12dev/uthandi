@@ -76,10 +76,20 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        web.setWebChromeClient(new WebChromeClient());
+        // A fixed offline test route. No WebView debugging or script bridge.
+        boolean benchmark = getIntent().getBooleanExtra("benchmark", false);
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage msg) {
+                if (benchmark && msg.message().startsWith("FrameTest ")) {
+                    android.util.Log.i("ForgeFrames", msg.message());
+                    return true;
+                }
+                return super.onConsoleMessage(msg);
+            }
+        });
         setContentView(web);
         hideBars();
-        web.loadUrl(ORIGIN + "/index.html");
+        web.loadUrl(ORIGIN + "/index.html" + (benchmark ? "#frames" : ""));
     }
 
     private static boolean local(Uri uri) {

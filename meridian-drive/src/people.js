@@ -1,4 +1,4 @@
-import {printJersey} from './jersey.js?v=forge4'
+import {printJersey} from './jersey.js?v=forge5'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle,drift,smooth} from './atlas.js'
@@ -34,7 +34,7 @@ async function decodeActor(url){
 }
 let moves
 async function streetClips(hips){
- moves??=fetch(new URL('../assets/people/metro/action.json?v=forge4',import.meta.url)).then(r=>r.json())
+ moves??=fetch(new URL('../assets/people/metro/action.json?v=forge5',import.meta.url)).then(r=>r.json())
  return (await moves).map(({name,times,hips:offsets,rotations})=>{
    const tracks=Object.entries(rotations).map(([key,values])=>new T.QuaternionKeyframeTrack(key+'.quaternion',times,values))
    const base=hips.position.toArray()
@@ -65,10 +65,16 @@ async function loadPerson(url){
    src.children.forEach((child,i)=>index(child,dst.children[i]))
  }
  index(asset.scene,scene)
+ // Preserve the source skin sharing inside each actor. A separate skeleton per
+ // garment would multiply matrix updates and bone texture uploads every frame.
+ const skins=new Map()
  for(const [src,dst] of copies)if(src.isSkinnedMesh){
-   dst.skeleton=src.skeleton.clone()
-   dst.skeleton.bones=src.skeleton.bones.map(bone=>copies.get(bone))
-   dst.bind(dst.skeleton,src.bindMatrix)
+   if(!skins.has(src.skeleton)){
+     const skin=src.skeleton.clone()
+     skin.bones=src.skeleton.bones.map(bone=>copies.get(bone))
+     skins.set(src.skeleton,skin)
+   }
+   dst.bind(skins.get(src.skeleton),src.bindMatrix)
  }
  return {scene,animations:asset.animations}
 }
@@ -173,6 +179,7 @@ export class Person{
    this.model.traverse(o=>{
      if(o.isMesh){o.castShadow=true;o.receiveShadow=false
        if(o.material){o.material=o.material.clone();o.material.roughness=.82
+         if(phone)o.material.forceSinglePass=true
          if(this.file.endsWith('.glb')){
            if(this.file.startsWith('metro/'))return // Tint separate garments below.
            if(this.tintTop!==null&&/body/i.test(o.name))o.material.color.multiply(new T.Color(this.tintTop))
@@ -239,7 +246,7 @@ export class Person{
        }
        // Only primary body/garment shells need dynamic sun shadows; hair/shoes/skin sub-parts use contact shadows
        if(/hair|shoes|skin/i.test(o.name))o.castShadow=false
-       if(/hair/i.test(o.name)){o.material.alphaTest=.48;o.material.side=T.DoubleSide}
+       if(/hair/i.test(o.name)){o.material.alphaTest=.48;o.material.side=T.DoubleSide;o.material.forceSinglePass=true}
      })
    }
    this.group.add(this.model)
@@ -717,8 +724,8 @@ export function createPeople(scene,W,ctx){
      const pos=p.group.position
      p.elapsed=(p.elapsed||0)+(p===player?dt:worldDt)
      const distant=p!==player&&(!p.group.visible||view.roof||view.air>9||Math.hypot(pos.x-view.x,pos.z-view.z)>26)
-     if(distant&&p.elapsed<.12)continue
-     if(phone&&p!==player&&p.elapsed<.032&&!exerciseActive&&
+     if(distant&&p.elapsed<(phone?.2:.12))continue
+     if(phone&&p!==player&&p.elapsed<.048&&!exerciseActive&&
         (view.x-pos.x)**2+(view.z-pos.z)**2>100)continue
      p.update(p.elapsed)
      p.elapsed=0

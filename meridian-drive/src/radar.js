@@ -40,11 +40,12 @@ export function createRadar(api) {
     { name: 'MART', x: 39, z: -254, w: 15, d: 11, col: '#1ee6ff', fill: 'rgba(30,230,255,0.30)', dot: '#1ee6ff' },
   ]
 
+  const touch=matchMedia('(pointer:coarse)').matches
   function update(dt, now, visible) {
     wrap.hidden = !visible
     if (!visible) return
     const heat=api.traffic?.patrol?.heatState
-    if(heat===lastHeat&&now>=lastT&&now-lastT<1/24)return
+    if(heat===lastHeat&&now>=lastT&&now-lastT<(touch&&!g.driving?1/12:1/24))return
     lastHeat=heat;lastT=now
 
     const me = g.driving ? g.car : g.walk

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { PI } from './atlas.js'
-import { roomModel } from './assets3d.js?v=forge4'
+import { roomModel } from './assets3d.js?v=forge5'
 
 // High-detail Blender 5.3.0 GLB equipment loader & kinematic rig binder.
 // Every station immediately returns exact synchronous anchor nodes (so IK poses,

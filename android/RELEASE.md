@@ -1,5 +1,13 @@
 **Download [Forge-Uthandi.apk](https://github.com/lokesh12dev/uthandi/releases/latest/download/Forge-Uthandi.apk)** for Android. This signed package includes the game, city, character models, music, video and controls. You can play offline after installation.
 
+### Changes in 2.1
+
+- Storm Hammer distributes lightning strikes over successive pulses and batches impact sparks. Throw, parry and shield controls remain separate.
+- Mobile rendering shares bone animation data across clothing, uses lighter vehicle models and limits distant scenery. The full car model takes over up close and while driving.
+- A 60 FPS target with adaptive resolution. Actual frame rate depends on the phone, scene and temperature.
+
+### Compatibility
+
 - Android 8 or newer with a recent Android System WebView, WebGL 2 and OpenGL ES 3.0. Device support and performance vary.
 - Open the downloaded APK and review the Android install prompt. Installing over the previous signed version keeps your app settings.
 - Phones default to Smooth. Try Balanced, High or Ultra in Settings. Show FPS displays frame rate and the 95th percentile frame time.

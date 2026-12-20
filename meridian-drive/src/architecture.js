@@ -12,7 +12,8 @@ function random(seed){
 const WALL=-1,BRICK=-2,TILE=-3,RIB=-4,FOIL=-5,TIN=-6
 // Distance to the same survey point drives both representations, even on
 // façades set back from a balcony. Each pair shares a complementary mask.
-const cityBlend=[192,235],countryBlend=[387,491],profileBlend=[104,142],detailBlend=[43,67]
+const touch=matchMedia('(pointer:coarse)').matches
+const cityBlend=touch?[117,158]:[192,235],countryBlend=touch?[215,285]:[387,491],profileBlend=touch?[68,94]:[104,142],detailBlend=touch?[32,46]:[43,67]
 function facadeMaterial(atlas,concrete,night,probe,eye){
  const material=new T.MeshStandardMaterial({roughness:.85,metalness:.015,vertexColors:true})
  material.onBeforeCompile=s=>{

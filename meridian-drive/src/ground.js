@@ -41,11 +41,12 @@ function valleys(scene,W,grass,rock,forest,windTime){
     diffuseColor.rgb*=vColor.g;
   `).replace('#include <color_fragment>','')
  }
+ const coarse=matchMedia('(pointer:coarse)').matches
  const {nx,nz,step,heights}=W
  function patch(ix,iz,w,d){
   const p=[],u=[],c=[],idx=[]
-  // Use every second terrain sample, keeping shared patch boundaries aligned.
-  const stride=(w%2||d%2)?1:2
+  // Use a coarser grid on mobile, keeping shared patch boundaries aligned.
+  const stride=coarse?4:(w%2||d%2)?1:2
   const columns=w/stride+1
   for(let j=0;j<=d;j+=stride)for(let i=0;i<=w;i+=stride){
     const x=(ix+i-(nx-1)*.5)*step,z=(iz+j-(nz-1)*.5)*step,y=heights[(iz+j)*nx+ix+i]
@@ -59,7 +60,8 @@ function valleys(scene,W,grass,rock,forest,windTime){
   const obj=slab(scene,p,c,u,idx,mat)
   obj.name='Valley'
  }
- for(let z=0;z<nz-1;z+=80)for(let x=0;x<nx-1;x+=80)patch(x,z,min(80,nx-x-1),min(80,nz-z-1))
+ const width=coarse?160:80
+ for(let z=0;z<nz-1;z+=width)for(let x=0;x<nx-1;x+=width)patch(x,z,min(width,nx-x-1),min(width,nz-z-1))
  const col=new T.Color()
  const p=[],u=[],c=[],idx=[]
  const stride=matchMedia('(pointer:coarse)').matches?3:1,columns=300/stride+1

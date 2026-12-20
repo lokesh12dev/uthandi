@@ -1,4 +1,4 @@
-import {createPatrol} from './patrol.js?v=forge4'
+import {createPatrol} from './patrol.js?v=forge5'
 // Traffic vehicle meshes and wheel hardware. See assets/traffic/CREDITS.txt.
 import * as T from 'three'
 import {bend,outer,mainWidth,avenues,streets,rand} from './atlas.js'
@@ -583,16 +583,17 @@ export async function createTraffic(scene,world){
   const rims=[add(wheelGeometry(false),limit*4,'Rims near'),add(wheelGeometry(true),limit*4,'Rims mid')]
   const shadow=contactShadow(scene),lights=spillLight(scene)
   const m=new T.Matrix4(),local=new T.Matrix4(),rotation=new T.Matrix4(),root=new T.Matrix4(),tint=new T.Color()
+  const touch=matchMedia('(pointer:coarse)').matches
   function update(dt,pos,car,night=0){
     fleetState.step(dt,pos,car)
     for(const b of batches)b.begin()
     shadow.count=lights.count=0
     for(const v of fleetState.all){
       const dist2=(v.x-pos.x)**2+(v.z-pos.z)**2
-      if(dist2>=744**2)continue
+      if(dist2>=(touch?420:744)**2)continue
       const distance=Math.sqrt(dist2)
-      const near=1-smooth(clamp((distance-41)/12,0,1))
-      const body=1-smooth(clamp((distance-155)/45,0,1))
+      const near=1-smooth(clamp((distance-(touch?27:41))/12,0,1))
+      const body=1-smooth(clamp((distance-(touch?78:155))/45,0,1))
       const spec=fleet[v.type]
       const y=(v.kick&&world.floor?world.floor(v.x,v.z):world.height(v.x,v.z))+(v.lot?-.001:.002)
       root.makeRotationY(v.yaw).setPosition(v.x,y,v.z)
@@ -616,7 +617,7 @@ export async function createTraffic(scene,world){
         root.elements[13]+=rise+Math.abs(bank)*spec.w*.5
       }
       if(body<1){
-        const coverage=body>0?-body:1-smooth(clamp((distance-520)/224,0,1))
+        const coverage=body>0?-body:1-smooth(clamp((distance-(touch?280:520))/(touch?140:224),0,1))
         horizon[v.type].add(root,v,light,coverage)
       }
       if(body<=0)continue

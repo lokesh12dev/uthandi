@@ -1,10 +1,10 @@
-import {cruiserDamage} from './cruiser-damage.js?v=forge4'
+import {cruiserDamage} from './cruiser-damage.js?v=forge5'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {roadInfo} from './atlas.js'
-import {Person} from './people.js?v=forge4'
-import {loadCruiser,uniform} from './unit07.js?v=forge4'
-import {play as sfx} from './sfx.js?v=forge4'
+import {Person,warmCast} from './people.js?v=forge5'
+import {loadCruiser,uniform} from './unit07.js?v=forge5'
+import {play as sfx} from './sfx.js?v=forge5'
 
 // Rotating roster of distinct uniformed ECR Police officers (Rocketbox faces, zero crowd repeats).
 const SQUAD = [
@@ -31,6 +31,7 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
     }
   })
 
+  if(location.hostname==='game.local')warmCast(SQUAD.slice(0,2))
   // Load on dispatch or explicit preload. Never collide with a pending mesh.
   let loading, retryAt=0
   function prepare(){
@@ -673,7 +674,7 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
   }
 
   return {
-    blocked, makeRoom, get ready(){return prepare()}, tick, report, reset, trace:hull.trace, damage:hull.damage,
+    blocked, makeRoom, get preview(){return units[0].trim}, get ready(){return prepare()}, tick, report, reset, trace:hull.trace, damage:hull.damage,
     get vehicle() { return units.find(u=>u.trim.visible&&u.unit.hp>0)?.unit||null },
     get level() { return level },
     get stars() { return level },

@@ -1,18 +1,18 @@
-import {clubRadio} from './radio.js?v=forge4'
-import {dressClub} from './club.js?v=forge4'
-import {createStreetCrowd} from './crowd.js?v=forge4'
-import {loadPBRMaterial, placePH, approachRooms, waitAssetsReady} from './assets3d.js?v=forge4'
-import {makeEquipmentBuilders} from './equipment.js?v=forge4'
+import {clubRadio} from './radio.js?v=forge5'
+import {dressClub} from './club.js?v=forge5'
+import {createStreetCrowd} from './crowd.js?v=forge5'
+import {loadPBRMaterial, placePH, approachRooms, waitAssetsReady} from './assets3d.js?v=forge5'
+import {makeEquipmentBuilders} from './equipment.js?v=forge5'
 import {ATHLETES} from './relay-cast.js'
 import {TOPICS,opening,SPEAKERS,topicLabel} from './dialogue.js?v=en3'
-import {play as sfx,setVolume} from './sfx.js?v=forge4'
+import {play as sfx,setVolume} from './sfx.js?v=forge5'
 import {loadRecorded} from './voices.js'
-import {chapter} from './chapter.js?v=forge4'
-import {createPowers} from './powers.js?v=forge4'
+import {chapter} from './chapter.js?v=forge5'
+import {createPowers} from './powers.js?v=forge5'
 import * as T from 'three'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle} from './atlas.js'
-import {E} from './ground.js?v=forge4'
-import {Person,createPeople,CAST,makeDumbbell,makeBarbell} from './people.js?v=forge4'
+import {E} from './ground.js?v=forge5'
+import {Person,createPeople,CAST,makeDumbbell,makeBarbell} from './people.js?v=forge5'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Body Mechanics destination inside the Forge world.
@@ -462,7 +462,9 @@ export function createGym(scene,W,ctx){
      for(let j=i+1;j<list.length;j++){
        const b=list[j].person.group.position
        if(Math.abs(a.y-b.y)>.6||list[i].station||list[j].station)continue
-       const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)
+       const dx=b.x-a.x,dz=b.z-a.z
+       if(dx*dx+dz*dz>=1.05*1.05)continue
+       const d=Math.sqrt(dx*dx+dz*dz)
        if(d>=(list[i].isCrowd||list[j].isCrowd?1.05:.62)||d<.0001)continue
        const push=((list[i].isCrowd||list[j].isCrowd?1.05:.62)-d)*.5,ux=dx/d,uz=dz/d
        if(!W.blocked(a.x-ux*push,a.z-uz*push,.27)){a.x-=ux*push;a.z-=uz*push}
@@ -2001,7 +2003,11 @@ window.addEventListener('keydown',e=>{
    const eye=ctx.camera.position
    const above=eye.y>7.7&&eye.x>26&&eye.x<54&&Math.abs(eye.z+280)<8
    if(phone){
-     if(eye.y<11&&!ctx.game.driving)approachRooms(view.x,view.z)
+     for(const {m,sphere} of smallParts){
+       const far=6+11*sphere.radius
+       m.visible=ctx.settings.quality!==0||sphere.center.distanceToSquared(eye)<far*far
+     }
+     if(eye.y<11&&!ctx.game.driving&&view.x>18)approachRooms(view.x,view.z)
      const lobby=eye.y<8&&eye.x>20&&eye.x<54&&Math.abs(eye.z+280)<13
      liftG.visible=lobby
      cab.visible=lobby&&eye.x>18
@@ -2023,7 +2029,7 @@ window.addEventListener('keydown',e=>{
    }
    for(const o of details){
      const {x,z}=o.position
-     const span=Math.abs(z+280)<9?19:21
+     const span=phone?14:Math.abs(z+280)<9?19:21
      const behindDeck=phone&&o.position.y>=3.5&&Math.abs(z+280)<9&&eye.x<23
      o.visible=!behindDeck&&eye.y<10&&!(above&&Math.abs(z+280)<8)&&(view.x-x)**2+(view.z-z)**2<span*span
    }
@@ -2031,19 +2037,38 @@ window.addEventListener('keydown',e=>{
  // Batch immutable shell parts per venue. Meshes with different base
  // colours can share a draw when all other surface properties match.
  const batches=new Map()
+ const smallParts=[]
+ const phoneGlass=new Map()
+ if(phone)for(const m of g.children){
+   if(!m.isMesh||!m.visible||m.isInstancedMesh||m.children.length||!m.geometry?.attributes.position||Array.isArray(m.material)||fans.includes(m))continue
+   if(m.material===glassMat){
+     const key=!!m.geometry.index
+     if(!phoneGlass.has(key))phoneGlass.set(key,[])
+     phoneGlass.get(key).push(m)
+   }
+ }
+ for(const list of phoneGlass.values()){
+   if(list.length<2)continue
+   const parts=list.map(m=>{m.updateMatrix();return m.geometry.clone().applyMatrix4(m.matrix)})
+   const merged=mergeGeometries(parts)
+   parts.forEach(p=>p.dispose())
+   if(!merged)continue
+   const pane=new T.Mesh(merged,glassMat)
+   pane.renderOrder=list[0].renderOrder
+   g.remove(...list);g.add(pane)
+ }
  for(const mesh of [...g.children]){
    if(!mesh.isMesh||mesh.isInstancedMesh||Array.isArray(mesh.material)||mesh.material.transparent||fans.includes(mesh)||!mesh.visible)continue
    const m=mesh.material
-   if(phone&&mesh.position.x>31&&mesh.position.y<6.5){
+   if(phone&&mesh.position.x>28&&mesh.position.y<6.5){
      const {x,z}=mesh.position
-     const shop=Math.abs(z+280)>15
-     if((shop||x>34)&&mesh.geometry.attributes.position){
+     if(mesh.geometry.attributes.position){
        mesh.geometry.computeBoundingSphere()
        const size=mesh.geometry.boundingSphere.radius
        if(size<4.6){
          // Keep shells, glazing and exterior signs resident. Interior art and
          // fittings are submitted only when the camera approaches their room.
-         interior.push({mesh,x,z,r2:(17+2*size)**2})
+         interior.push({mesh,x,z,r2:(8+1.75*size)**2})
          continue
        }
      }
@@ -2051,12 +2076,15 @@ window.addEventListener('keydown',e=>{
    if(m.map&&(!phone||m.map.isVideoTexture)&&!m.map.isCanvasTexture)continue
    const tint=m.isMeshStandardMaterial&&!m.isMeshPhysicalMaterial&&!m.map&&!m.normalMap&&!m.roughnessMap&&!m.metalnessMap&&!m.aoMap&&!m.alphaMap&&!m.bumpMap&&!m.emissiveMap&&!m.vertexColors&&!m.envMap
    const zone=mesh.position.z< -292?0:mesh.position.z> -268?2:1
+   // Bucket painted solids by finish on phones, preserving colour, emission,
+   // face orientation and depth settings. Keep custom and mapped surfaces separate.
+   const finish=phone&&tint?[m.roughness<.42?.32:.72,m.metalness>.45?.68:.08]:[m.roughness,m.metalness]
    const key=[zone,!phone&&mesh.castShadow,!phone&&mesh.receiveShadow,mesh.renderOrder,mesh.geometry.index!==null,
-     tint?[m.side,m.roughness,m.metalness,m.emissive.getHex(),m.emissiveIntensity,m.flatShading,m.depthWrite,m.polygonOffset,m.envMapIntensity].join('/'):m.uuid].join('|')
-   if(!batches.has(key))batches.set(key,{list:[],tint})
+     tint?[m.side,...finish,m.emissive.getHex(),m.emissiveIntensity,m.flatShading,m.depthWrite,m.polygonOffset,m.envMapIntensity].join('/'):m.uuid].join('|')
+   if(!batches.has(key))batches.set(key,{list:[],tint,finish})
    batches.get(key).list.push(mesh)
  }
- for(const {list,tint} of batches.values()){
+ for(const {list,tint,finish} of batches.values()){
    if(list.length<(phone?2:3))continue
    const parts=list.map(m=>{
      m.updateMatrix()
@@ -2072,7 +2100,7 @@ window.addEventListener('keydown',e=>{
    parts.forEach(p=>p.dispose())
    if(!merged)continue
    const first=list[0],material=tint?first.material.clone():first.material
-   if(tint){material.color.setHex(0xffffff);material.vertexColors=true}
+   if(tint){material.color.setHex(0xffffff);material.vertexColors=true;[material.roughness,material.metalness]=finish}
    const mesh=new T.Mesh(merged,material)
    mesh.castShadow=first.castShadow;mesh.receiveShadow=first.receiveShadow;mesh.renderOrder=first.renderOrder
    g.remove(...list);g.add(mesh)
@@ -2084,6 +2112,12 @@ window.addEventListener('keydown',e=>{
      if(!part.isMesh||fans.includes(part)||part.children.length)continue
      part.updateMatrix()
      part.matrixAutoUpdate=false
+   }
+   for(const m of g.children){
+     if(m.matrixAutoUpdate||!m.visible||m.isInstancedMesh||!m.isMesh||m.material?.map?.isVideoTexture)continue
+     if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere()
+     const sphere=m.geometry.boundingSphere.clone().applyMatrix4(m.matrix)
+     if(sphere.radius<1.8)smallParts.push({m,sphere})
    }
    // Fuse rigid parts in local coordinates. Sliding doors, the fan and lift
    // motion retain independent transforms.
@@ -2117,18 +2151,22 @@ window.addEventListener('keydown',e=>{
  const contact=new T.InstancedMesh(new T.PlaneGeometry(1,1),shade,128)
  contact.frustumCulled=false;scene.add(contact)
  const patch=new T.Object3D()
+ let fixedShadows=0
  function contacts(){
-   contact.count=0
+   contact.count=fixedShadows
    function shadow(x,y,z,w,d,yaw=0){
      patch.position.set(x,y,z);patch.scale.set(w,d,1);patch.rotation.set(-PI/2,0,yaw);patch.updateMatrix()
      contact.setMatrixAt(contact.count++,patch.matrix)
    }
+   if(!fixedShadows){
    for(const st of stations)shadow(st.x,upY+.037,st.z,st.id==='crossover'?6:2.25,3,st.rotY)
    for(const x of [40,48])for(const z of [-284,-276])shadow(x,upY+.032,z,2.1,2.1)
    for(const [x,z] of [[20,-287.6],[21,-272.7],[20.2,-292.4],[23,-290],[22,-270]])shadow(x,.074,z,2.65,2.35)
    for(const z of [-306,-254]){
      shadow(43.3,.028,z,3.9,10)
      for(const side of [-1,1])for(let i=0;i<3;i++)shadow(33.23+i*3.16,.03,z+side*3.2,3.8,2.4)
+   }
+   fixedShadows=contact.count
    }
    for(const [id,p] of people.persons){
      const n=npcs.get(id)
@@ -2146,6 +2184,7 @@ window.addEventListener('keydown',e=>{
  }
  let approached=false
  const tmpV=new T.Vector3()
+ let lastPrompt=''
  function update(dt,t,playerPos){
    gameNow=t
    // doors swing when someone is near the entrance
@@ -2170,10 +2209,11 @@ window.addEventListener('keydown',e=>{
    detectInteract()
    if(sessions.has(people.player)&&ctx.uiMode()==='play'){
      promptEl.hidden=false
-     promptEl.innerHTML='<kbd>E</kbd> Finish set'
+     if(lastPrompt!=='finish'){lastPrompt='finish';promptEl.innerHTML='<kbd>E</kbd> Finish set'}
    }else if(currentInteract&&ctx.uiMode()==='play'){
      promptEl.hidden=false
-     promptEl.innerHTML=(currentInteract.noKey?'':'<kbd>E</kbd> ')+currentInteract.label
+     const text=(currentInteract.noKey?'':'<kbd>E</kbd> ')+currentInteract.label
+     if(lastPrompt!==text){lastPrompt=text;promptEl.innerHTML=text}
    }else promptEl.hidden=true
    if(dialogue&&ctx.uiMode()==='play')closeDialogue(false)
    powers.update(dt,t)
@@ -2222,7 +2262,7 @@ window.addEventListener('keydown',e=>{
        const gp=n.person.group.position,cp=ctx.camera.position
        const dist=Math.hypot(playerPos.x-gp.x,playerPos.z-gp.z)
        const camDist=Math.hypot(cp.x-gp.x,cp.y-(gp.y+1.45),cp.z-gp.z)
-       const behindFloor=phone&&!n.isCrowd&&!n.isPolice&&gp.y>=upY-.1&&cp.x<23&&cp.y<3.5&&gp.x>34
+       const behindFloor=phone&&!n.isCrowd&&!n.isPolice&&gp.y>=upY-.1&&cp.x<23&&cp.y<3.5&&gp.x>31
        n.person.group.visible=!behindFloor&&(n.isPolice||(n.isCrowd?camDist<58:dist<27&&cp.y<10)&&(ctx.game.driving||camDist>0.78))
        continue
      }

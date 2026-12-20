@@ -1,6 +1,6 @@
-import {installWheel} from './wheel.js?v=forge4'
+import {installWheel} from './wheel.js?v=forge5'
 import {point,bounds} from './screen.js'
-import {bindLayout} from './hud-layout.js?v=forge4'
+import {bindLayout} from './hud-layout.js?v=forge5'
 const paths={
  pause:'M8 5v14m8-14v14',
  camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 0-8 0 4 4 0 0 0 8 0',

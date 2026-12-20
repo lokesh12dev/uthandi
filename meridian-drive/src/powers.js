@@ -1,9 +1,9 @@
-import {powerDial} from './power-dial.js?v=forge4'
-import {stormKit} from './storm.js?v=forge4'
-import {ribbon} from './powers-fx.js?v=forge4'
+import {powerDial} from './power-dial.js?v=forge5'
+import {stormKit} from './storm.js?v=forge5'
+import {ribbon} from './powers-fx.js?v=forge5'
 import * as T from 'three'
 import {clamp,sin,cos,PI,drift} from './atlas.js'
-import {play as sfx,flightSound} from './sfx.js?v=forge4'
+import {play as sfx,flightSound} from './sfx.js?v=forge5'
 
 const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const lerp=(a,b,f)=>a+(b-a)*f
@@ -122,9 +122,16 @@ export function createPowers(scene,W,ctx,people){
   x.fillStyle=gr;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)
  })()
  const sparkGeo=new T.BoxGeometry(.022,.022,.22)
- const sparkMatGold=new T.MeshBasicMaterial({color:0xffd27a,transparent:true,depthWrite:false,blending:T.AdditiveBlending})
- const sparkMatCyan=new T.MeshBasicMaterial({color:0x86f4ff,transparent:true,depthWrite:false,blending:T.AdditiveBlending})
- const sparks=Array.from({length:64},()=>{const m=new T.Mesh(sparkGeo,sparkMatGold);m.visible=false;m.life=0;m.v=V3();scene.add(m);return m})
+ const sparkMaterial=new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,blending:T.AdditiveBlending})
+
+ // Index the live particles densely so a 64-spark salvo is one draw.
+ const sparkBatch=new T.InstancedMesh(sparkGeo,sparkMaterial,64)
+ sparkBatch.count=0;sparkBatch.frustumCulled=false
+ sparkBatch.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ const sparkGold=new T.Color(0xffd27a),sparkCyan=new T.Color(0x86f4ff)
+ sparkBatch.setColorAt(0,sparkGold)
+ scene.add(sparkBatch)
+ const sparks=Array.from({length:64},()=>{const m=new T.Object3D();m.visible=false;m.life=0;m.v=V3();return m})
  let sparkNext=0
  const rings=Array.from({length:8},()=>{
   const m=new T.Mesh(new T.TorusGeometry(1,.03,8,44),new T.MeshBasicMaterial({color:0xffdf8a,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}))
@@ -140,15 +147,14 @@ export function createPowers(scene,W,ctx,people){
  scene.add(hitLight)
 
  function burst(pos,count,color=0xffd27a,spread=5){
-  const mat=(color&0xff)>(color>>16)?sparkMatCyan:sparkMatGold
+  const mat=(color&0xff)>(color>>16)?sparkCyan:sparkGold
   for(let i=0;i<count;i++){
    const s=sparks[sparkNext++%sparks.length]
-   s.material=mat
+   s.tint=mat
    s.visible=true;s.life=.22+Math.random()*.3
    s.position.copy(pos)
    const a=Math.random()*PI*2,spd=spread*(.4+Math.random())
    s.v.set(cos(a)*spd,1.2+Math.random()*3.4,sin(a)*spd)
-   s.lookAt(s.position.x+s.v.x,s.position.y+s.v.y,s.position.z+s.v.z)
    s.scale.set(.85,.85,.65+Math.random())
   }
  }
@@ -515,6 +521,11 @@ export function createPowers(scene,W,ctx,people){
  }
  const shield=buildShield()
  const storm=stormKit(scene,W,ctx,player,burst,ring)
+ async function warmEffects(){
+   for(const effect of [sparkBatch,...storm.effects,rings[0]]){
+     await ctx.renderer.compileAsync(effect,ctx.camera,scene)
+   }
+ }
  function stormPose(p){
    if(state.flying)flightPose(p)
    storm.pose(p,state.shield)
@@ -1059,10 +1070,17 @@ export function createPowers(scene,W,ctx,people){
    hexDomeMat.uniforms.uColor.value.setHex(0x56b9ff)
   }
   // FX lifetimes.
+  sparkBatch.count=0
   for(const s of sparks)if(s.visible){
    s.life-=dt;s.position.addScaledVector(s.v,dt);s.v.y-=13*dt
    s.lookAt(s.position.x+s.v.x,s.position.y+s.v.y,s.position.z+s.v.z)
-   if(s.life<=0)s.visible=false
+   if(s.life<=0){s.visible=false;continue}
+   s.updateMatrix()
+   sparkBatch.setMatrixAt(sparkBatch.count,s.matrix)
+   sparkBatch.setColorAt(sparkBatch.count++,s.tint)
+  }
+  if(sparkBatch.count){
+   sparkBatch.instanceMatrix.needsUpdate=sparkBatch.instanceColor.needsUpdate=true
   }
   for(const m of rings)if(m.visible){
    m.life-=dt
@@ -1115,6 +1133,7 @@ export function createPowers(scene,W,ctx,people){
   for(const m of beams)m.visible=false
   for(const f of eyeFlares)f.visible=false
   for(const m of decals)m.visible=false
+  sparkBatch.count=0
   for(const s of sparks)s.visible=false
   for(const m of rings)m.visible=false
   hitLight.intensity=0
@@ -1138,7 +1157,7 @@ export function createPowers(scene,W,ctx,people){
    const cur=POWER_LIST.find(p=>p.id===state.mode)||POWER_LIST[0]
    return {id:cur.id,name:cur.name,color:cur.color,glow:cur.glow,svg:art(cur)}
   },
-  toggleStorm,update,afterPose,reset,select,releaseAttack,weaponMode,wheelOpen,get wheelVisible(){return !wheel.hidden},setFlying,shieldBlocks,throwShield,handleAttackKey,
+  warmEffects,toggleStorm,update,afterPose,reset,select,releaseAttack,weaponMode,wheelOpen,get wheelVisible(){return !wheel.hidden},setFlying,shieldBlocks,throwShield,handleAttackKey,
   get punchingGround(){return groundHit>0||state.landing>0},
   get invisible(){return hidden},
   get mode(){return state.mode},

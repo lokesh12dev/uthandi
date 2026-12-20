@@ -496,11 +496,34 @@ export async function createBMW(scene){
   const root=at(scene,new T.Group())
   const mount=at(root,new T.Group(),0,.0373,0)
   root.name='M8 Competition Widebody'
-  mount.add(gltf.scene)
   const probe={map:{value:null},active:{value:0}}
   const get=id=>gltf.scene.getObjectByName('Object_'+id)
   configure(gltf.scene,probe)
-  const roll=wheels(mount,get),dash=cockpit(mount,get,probe),light=lamps(mount,get,probe)
+  // Keep the headlights in the same branch regardless of parked LOD.
+  // Changing the scene light count triggers recompilation of every lit shader.
+  const model=at(mount,new T.Group())
+  model.add(gltf.scene)
+  const roll=wheels(model,get),dash=cockpit(model,get,probe),light=lamps(mount,get,probe)
+  let parked
+  if(matchMedia('(pointer:coarse)').matches){
+    try{
+      const res=await fetch(new URL('../assets/stream/m8-park.bin',import.meta.url))
+      if(!res.ok)throw Error('Parked car HTTP '+res.status)
+      const bytes=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      const lod=(await new GLTFLoader().parseAsync(bytes,'')).scene
+      lod.traverse(o=>{
+        if(!o.isMesh)return
+        const m=get(Number(o.name.slice(4))).material
+        o.material=Array.isArray(m)?m[0]:m
+      })
+      lod.visible=false
+      mount.add(lod);parked=lod
+    }catch(e){console.warn('Using full car model',e)}
+  }
+  function parkedView(on){
+    if(!parked)return
+    model.visible=!on;parked.visible=on
+  }
   contact(root)
   const glass=get(45)
   const eye=V(-.395,1.044,.205)
@@ -513,5 +536,5 @@ export async function createBMW(scene){
     probe.active.value=texture?1:0
   }
   update(0,{speed:0,steer:0,time:0})
-  return {root,eye,update,setReflection}
+  return {root,eye,update,setReflection,parkedView,parked}
 }

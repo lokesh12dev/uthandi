@@ -43,6 +43,7 @@ function graphics(){
  return new T.MeshStandardMaterial({map:m,roughness:.53,side:T.DoubleSide})
 }
 export function roadsides(scene,W){
+ const touch=matchMedia('(pointer:coarse)').matches
  const plain=new T.MeshStandardMaterial({roughness:.72,metalness:.15})
  // Age the entire assembly in world space, including the joints between
  // separate hardware instances. Derivatives suppress sub-pixel patina.
@@ -432,7 +433,7 @@ export function roadsides(scene,W){
   o.castShadow=kind!=='road'&&kind!=='glow'&&kind!=='trim'
   o.receiveShadow=true
   o.computeBoundingSphere()
-  if(kind!=='span')visible.push([o,o.boundingSphere.center,(o.boundingSphere.radius+(kind==='road'?490:kind==='trim'?114:422))**2])
+  if(kind!=='span')visible.push([o,o.boundingSphere.center,(o.boundingSphere.radius+(touch?(kind==='road'?240:kind==='trim'?72:195):kind==='road'?490:kind==='trim'?114:422))**2])
   scene.add(o)
  }
  labels.onBeforeCompile=s=>{s.vertexShader='attribute vec2 region;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n vMapUv=(region+uv*.986+.007)/4.;')}
@@ -440,7 +441,7 @@ export function roadsides(scene,W){
  // same observer is used in cube-camera reflections and the main pass.
  for(const mat of [plain,conePaint,trim,light,labels,roadPaint]){
    const prepare=mat.onBeforeCompile
-   const range=mat===trim?'79.,113.':mat===roadPaint?'350.,489.':'310.,421.'
+   const range=touch?(mat===trim?'48.,71.':mat===roadPaint?'182.,239.':'145.,194.'):mat===trim?'79.,113.':mat===roadPaint?'350.,489.':'310.,421.'
    const id=mat.customProgramCacheKey()
    mat.customProgramCacheKey=()=>id+range
    mat.onBeforeCompile=s=>{

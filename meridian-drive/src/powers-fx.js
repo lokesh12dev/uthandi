@@ -14,11 +14,12 @@ export function ribbon(scene,color,width,duration){
    if(i)indices.push(a-2,a-1,a,a,a-1,a+1)
  }
  geo.setAttribute('position',pos);geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices)
- const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({color,vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}))
+ const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({color,vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,blending:T.AdditiveBlending}))
  mesh.visible=false;mesh.frustumCulled=false;scene.add(mesh)
  const side=new T.Vector3(),view=new T.Vector3()
  let elapsed=0
- return function update(point,cam,dt,strength){
+ return Object.assign(update,{mesh})
+ function update(point,cam,dt,strength){
    if(!strength){mesh.visible=false;return}
    if(!mesh.visible||point.distanceToSquared(history[0])>16){
      for(const v of history)v.copy(point)

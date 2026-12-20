@@ -1,8 +1,8 @@
 import {installRestore} from './restore-people.js'
 import {sandals} from './throws.js'
-import {loadout} from './props.js?v=forge4'
+import {loadout} from './props.js?v=forge5'
 import {voiceFor, recorded, playRecorded, stopRecorded} from './voices.js'
-import {play as sfx} from './sfx.js?v=forge4'
+import {play as sfx} from './sfx.js?v=forge5'
 import {guidance} from './guidance.js'
 import * as T from 'three'
 
@@ -369,17 +369,37 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    n.fall=true;n.fight=null
    if(!p.actions.Death)g.rotateX(-Math.PI/2)
  }
- const bounds=new T.Box3()
+ const bounds=new T.Box3(),contactVertex=new T.Vector3()
+ function contactHeight(root){
+   // A full deformed AABB can skin tens of thousands of vertices. Probe
+   // the final pose with a bounded sample per body part on phones.
+   if(!matchMedia('(pointer:coarse)').matches)return bounds.setFromObject(root,true).min.y
+   let low=Infinity
+   root.traverseVisible(o=>{
+     if(!o.isSkinnedMesh)return
+     const count=o.geometry.attributes.position.count
+     const stride=Math.max(1,Math.ceil(count/96))
+     for(let i=0;i<count;i+=stride){
+       o.getVertexPosition(i,contactVertex).applyMatrix4(o.matrixWorld)
+       low=Math.min(low,contactVertex.y)
+     }
+   })
+   return Number.isFinite(low)?low:bounds.setFromObject(root,true).min.y
+ }
  function groundFalls(){
+   // Skinning every vertex for the floor contact of a large group at once
+   // stalls the frame. Finish the settled bodies over successive frames.
+   let remaining=2
    for(const n of npcs.values()){
      if(!n.dead||!n.fall)continue
      const p=n.person,a=p.actions.Death
      if(a&&!a.paused&&a.time<a.getClip().duration-.001)continue
      p.group.updateMatrixWorld(true)
-     bounds.setFromObject(p.group,true)
-     if(Number.isFinite(bounds.min.y))p.group.position.y+=n.corpseY+.012-bounds.min.y
+     const low=contactHeight(p.group)
+     if(Number.isFinite(low))p.group.position.y+=n.corpseY+.012-low
      p.group.updateMatrixWorld(true)
      n.fall=false;sfx('fall')
+     if(--remaining===0)break
    }
  }
  function strike(gun,kick){

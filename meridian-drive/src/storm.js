@@ -1,7 +1,7 @@
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
-import {ribbon} from './powers-fx.js?v=forge4'
-import {play} from './sfx.js?v=forge4'
+import {ribbon} from './powers-fx.js?v=forge5'
+import {play} from './sfx.js?v=forge5'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const {sin,cos,PI}=Math
@@ -136,7 +136,7 @@ function lightning(scene){
    mesh.visible=k>0
    if(k){geo.setDrawRange(0,k);xyz.clearUpdateRanges();xyz.addUpdateRange(0,k*3);xyz.needsUpdate=true}
  }
- return {strike,forked,tick,clear(){for(const bolt of bolts)bolt.life=0;mesh.visible=false}}
+ return {mesh,strike,forked,tick,clear(){for(const bolt of bolts)bolt.life=0;mesh.visible=false}}
 }
 
 export function stormKit(scene,W,ctx,player,burst,ring){
@@ -197,9 +197,10 @@ export function stormKit(scene,W,ctx,player,burst,ring){
  function discharge(){
    const radius=powered?40+4*powered:34
    const r2=radius*radius
-   // Wipe out police & active threats first, then chain lightning to all nearby targets!
+   // Limit each pulse to three fresh targets so one cast can chain across a crowd.
    let count=0
    for(const priority of [true,false])for(const n of ctx.npcs.values()){
+     if(count>=3)break
      if(n.dead||struck.has(n)||!n.person.group.visible||!!(n.isPolice||n.fight)!==priority)continue
      target.copy(n.person.group.position);target.y+=1.12
      if(target.distanceToSquared(center)>r2||!visible(center,target))continue
@@ -211,12 +212,11 @@ export function stormKit(scene,W,ctx,player,burst,ring){
      if(count<=2||n.isPolice){
        skyV.set(target.x+.6,target.y+9.5,target.z-.4)
        arcs.forked(skyV,target,1.35)
-       if(count===1){
+       if(count===1&&hits===1){
          ring?.(n.person.group.position,3.0,0x78f0ff,.40)
          play('thunder')
        }
      }
-     if(count>=20)break
    }
    // Also obliterate nearby police cruisers with sky-to-car thunderbolts!
    const units=ctx.traffic?.patrol?.units
@@ -231,7 +231,7 @@ export function stormKit(scene,W,ctx,player,burst,ring){
      burst(target,12,0x80f2ff,6)
      ring?.(target,4.0,0x78f0ff,.48)
      ctx.traffic.patrol.damage(unit,powered?420:280)
-     if(count===0)play('thunder')
+     if(count===0&&zappedUnits.size===1)play('thunder')
    }
  }
  function update(dt,blocking){
@@ -269,7 +269,7 @@ export function stormKit(scene,W,ctx,player,burst,ring){
      hammer.rotation.set(angle*2.8,w.yaw-angle,.55,'YXZ')
      if((pulse-=dt)<=0){
        head.set(0,.335,0).applyQuaternion(hammer.quaternion).add(hammer.position)
-       discharge();pulse=.12
+       discharge();pulse=.055
      }
      if((sweep-=dt)<=0){play('whirl');sweep=.26}
      if(t>=1){phase='return';elapsed=0;play('hurl')}
@@ -305,5 +305,5 @@ export function stormKit(scene,W,ctx,player,burst,ring){
  function skyStrike(pt,scale=1.55){skyV.set(pt.x+(Math.random()-.5)*1.4,pt.y+15,pt.z+(Math.random()-.5)*1.4);arcs.forked(skyV,pt,scale)}
  function zap(from,to,scale=1.0){arcs.forked(from,to,scale)}
  function tickArcs(dt){arcs.tick(dt,cam)}
- return {pose,update,cast,block,clear,skyStrike,zap,tickArcs,hammer,get phase(){return phase},get hits(){return hits},get charge(){return charge}}
+ return {effects:[hammer,arcs.mesh,trail.mesh],pose,update,cast,block,clear,skyStrike,zap,tickArcs,hammer,get phase(){return phase},get hits(){return hits},get charge(){return charge}}
 }

@@ -58,9 +58,10 @@ function buildPeakedCap(cloth,patent,brass){
   return cap
 }
 
+const touch=matchMedia('(pointer:coarse)').matches
 let interceptor
 export async function loadCruiser(group,number='07'){
-  interceptor??=fetch(new URL('../assets/stream/traffic/interceptor-v2.bin',import.meta.url),{priority:'low'})
+  interceptor??=fetch(new URL(touch?'../assets/stream/traffic/interceptor-mobile.bin':'../assets/stream/traffic/interceptor-v2.bin',import.meta.url),{priority:'low'})
     .then(async response=>{
       if(!response.ok)throw Error('Cruiser download '+response.status)
       const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
@@ -82,7 +83,7 @@ export async function loadCruiser(group,number='07'){
       m.metalness=.48;m.roughness=.22;m.clearcoat=1
     }
     if(m.name==='Glass'){
-      m.transmission=0;m.transparent=true;m.opacity=.72;m.color.setHex(0x1f3242);m.depthWrite=false
+      m.transmission=0;m.transparent=true;m.forceSinglePass=true;m.opacity=.72;m.color.setHex(0x1f3242);m.depthWrite=false
     }
     if(m.name==='Headlight')m.emissiveIntensity=1.5
   })

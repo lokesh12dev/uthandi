@@ -1,27 +1,27 @@
 import {viewport} from './screen.js'
-import {warmCast} from './people.js?v=forge4'
+import {warmCast} from './people.js?v=forge5'
 import {ATHLETES} from './relay-cast.js'
 import {direct} from './tour.js'
 import * as T from 'three'
-import {installTouch} from './touch.js?v=forge4'
+import {installTouch} from './touch.js?v=forge5'
 const mobile=matchMedia('(pointer:coarse), (hover:none) and (any-pointer:coarse)').matches
 import {makeWorld,clamp} from './atlas.js'
-import {createArchitecture} from './architecture.js?v=forge4'
-import {createGround} from './ground.js?v=forge4'
-import {roadsides} from './streets.js?v=en3'
-import {climate,makeProbe,skies} from './climate.js?v=forge4'
-import {createBMW} from './bmw.js?v=forge4'
-import {createTraffic} from './traffic.js?v=forge4'
-import {createFlora} from './flora.js?v=forge4'
-import {Soundscape} from './sound.js?v=forge4'
-import {controller} from './control.js?v=forge4'
+import {createArchitecture} from './architecture.js?v=forge5'
+import {createGround} from './ground.js?v=forge5'
+import {roadsides} from './streets.js?v=forge5'
+import {climate,makeProbe,skies} from './climate.js?v=forge5'
+import {createBMW} from './bmw.js?v=forge5'
+import {createTraffic} from './traffic.js?v=forge5'
+import {createFlora} from './flora.js?v=forge5'
+import {Soundscape} from './sound.js?v=forge5'
+import {controller} from './control.js?v=forge5'
 import {makeExhaust} from './exhaust.js?v=en3'
 import {makeBrakes} from './brakes.js?v=en3'
 import {makeWake} from './wake.js'
 import {primeMap} from './prime.js'
 import {finish} from './finish.js?v=en7'
-import {hud} from './ui.js?v=forge4'
-import {createGym,registerSite} from './gym.js?v=forge4'
+import {hud} from './ui.js?v=forge5'
+import {createGym,registerSite} from './gym.js?v=forge5'
 
 export async function start(qa){
  // Select smaller texture sets before requests start, including imported club surfaces.
@@ -90,8 +90,8 @@ export async function start(qa){
    renderer.shadowMap.enabled=!mobile||q===3
    if(skyRef&&skyRef.setQuality)skyRef.setQuality(q,mobile)
    const {w,h}=viewport()
-   const dprCap=mobile?[1.15,1.32,1.5,1.65][q]:[.88,1.05,1.45,2.0][q]
-   const pxBudget=mobile?[.44e6,.65e6,.95e6,1.15e6][q]:[1.1e6,2.1e6,3.8e6,5.2e6][q]
+   const dprCap=mobile?[1.0,1.32,1.5,1.65][q]:[.88,1.05,1.45,2.0][q]
+   const pxBudget=mobile?[.32e6,.65e6,.95e6,1.15e6][q]:[1.1e6,2.1e6,3.8e6,5.2e6][q]
    const ratio=Math.min(window.devicePixelRatio,dprCap,Math.sqrt(pxBudget/Math.max(1,innerWidth*innerHeight)))
    renderer.setDrawingBufferSize(w,h,ratio*scale)
    camera.aspect=w/h;camera.updateProjectionMatrix()
@@ -108,6 +108,17 @@ export async function start(qa){
    return result
  }))
  if(normalCast)warmCast(ATHLETES.slice(1))
+ // Parse the shared interceptor during the load screen, away from the first hit.
+ if(mobile)traffic.patrol.ready.then(()=>{
+   const trim=traffic.patrol.preview
+   const maps=new Set()
+   trim.traverse(o=>{
+     if(!o.material)return
+     for(const v of Object.values(o.material))if(v?.isTexture)maps.add(v)
+   })
+   for(const tex of maps)renderer.initTexture(tex)
+   return renderer.compileAsync(trim,camera,scene)
+ }).catch(e=>console.warn('Patrol preload',e))
  const wake=makeWake(scene),exhaust=makeExhaust(scene,car,audio),brakes=makeBrakes(scene,car,world)
  skyRef=sky;resize()
  const probe=makeProbe(renderer,scene,car,arch,ground)
@@ -115,7 +126,41 @@ export async function start(qa){
  stage('Setting up lighting',7)
  let ui,weather=-1,t=0,full=true,frame=0,last=performance.now(),mark=last,ticks=0,fps=0
  const game=controller({world,bmw:car,traffic,camera,audio,settings,notice:s=>ui.notice(s)})
-  const gym=createGym(scene,world,{game,traffic,audio,settings,camera,renderer,notice:s=>ui.notice(s),uiMode:()=>ui.mode,ui:()=>ui})
+ const gym=createGym(scene,world,{game,traffic,audio,settings,camera,renderer,notice:s=>ui.notice(s),uiMode:()=>ui.mode,ui:()=>ui})
+ // A two-pass transparent draw invalidates Three's material program twice per
+ // frame. Flat glazing and vegetation have no back layer to sort on mobile.
+ if(mobile){
+   scene.traverse(o=>{
+     const m=o.material
+     if(m?.transparent&&m.side===T.DoubleSide&&!m.transmission)m.forceSinglePass=true
+   })
+ }
+ // On the smooth preset skip complete rigs outside the camera frustum.
+ // Restore gameplay visibility immediately after the render (including attacks).
+ // Three normally traverses invisible subtrees to propagate transforms.
+ // Recompute on re-entry instead for parked equipment and indoor fixtures.
+ if(mobile){
+   for(const object of [...scene.children,...gym.group.children]){
+     if(!object.children.length||object===car.root||object===gym.group||object.isLight||object.isSkinnedMesh)continue
+     if(object.updateMatrixWorld!==T.Object3D.prototype.updateMatrixWorld)continue
+     object.updateMatrixWorld=function(force){
+       if(this.visible||force)T.Object3D.prototype.updateMatrixWorld.call(this,force)
+       else this.matrixWorldNeedsUpdate=true
+     }
+   }
+ }
+ const clip=new T.Frustum(),vp=new T.Matrix4(),actorSphere=new T.Sphere(),culled=[]
+ function cullActors(){
+   camera.updateMatrixWorld()
+   clip.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+   for(const n of gym.npcs.values()){
+     const root=n.person.group
+     if(!root.visible)continue
+     actorSphere.center.copy(root.position);actorSphere.center.y+=.95
+     actorSphere.radius=n.dead?2.7:1.95
+     if(!clip.intersectsSphere(actorSphere)){culled.push(root);root.visible=false}
+   }
+ }
  let wasInside=false
  function draw(dt=0,force=false){
    t+=dt;frame++
@@ -123,7 +168,7 @@ export async function start(qa){
    if(weather!==settings.weather){weather=settings.weather;sky.select(weather);ground.wet.value=p.wet;full=true}
    if(ui.mode==='play'){ui.stepLook(dt);game.tick(dt,t)}
    game.pose(dt,t,p,ui.mode==='intro')
-    gym.update(dt,t,game.position)
+   gym.update(dt,t,game.position)
    wake.update(dt,game.car,world,p)
    exhaust.update(dt,game.car,p)
    brakes.update(dt,game.car,p)
@@ -141,7 +186,7 @@ export async function start(qa){
    const inside=!game.driving&&pos.y<7&&pos.x>26.2&&pos.x<53.9&&pos.z>-287.9&&pos.z< -272.1
    if(inside!==wasInside){wasInside=inside}
    // Keep traffic simulation continuous. Refresh distant scenery less often inside.
-   if(full||frame%(inside?8:mobile&&!game.driving?3:2)===0){
+   if(full||frame%(inside?8:mobile&&!game.driving?4:2)===0){
      arch.update(pos,p.night);street.update(pos,p.night)
      flora.update(dt,t,pos,p.wind,game.driving?car.root.position:null)
    }
@@ -152,14 +197,18 @@ export async function start(qa){
    // out of the most expensive frames at road speed.
    const wantProbe=!mobile&&canGrade&&settings.quality>0
    if(full)probe.enable(wantProbe)
-   if(wantProbe&&!inside&&near&&(game.driving?frame%(mobile?6:4)!==0:probe.warming||frame%(mobile?240:180)===1))probe.sample(false,t,settings.quality)
+   if(wantProbe&&!inside&&near&&(game.driving||gym.powers.mode!=='storm'&&!traffic.patrol.level)&&(game.driving?frame%(mobile?6:4)!==0:probe.warming||frame%(mobile?240:180)===1))probe.sample(false,t,settings.quality)
    car.root.visible=near
+   car.parkedView(mobile&&settings.quality===0&&!game.driving&&pos.distanceToSquared(car.root.position)>16)
    const roadReflection=game.driving||Math.hypot(camera.position.x-32,camera.position.z+280)>50
    const refQ=mobile||!canGrade?0:settings.quality
    ground.reflect(renderer,camera,car,refQ,t,game.driving,roadReflection,force||full)
    renderer.shadowMap.needsUpdate=force||full||frame%(inside?32:settings.quality>=3?(mobile?8:1):settings.quality===2?2:game.driving?4:game.walk.speed>4?3:6)===0
    const directRender=!canGrade||settings.quality===0||(mobile&&settings.quality<3)||(!mobile&&settings.quality===1&&!settings.blur)
+   if(mobile&&settings.quality===0)cullActors()
    compose(scene,camera,game,directRender?0:mobile?1:settings.quality,sky,t,car,settings.blur)
+   for(const root of culled)root.visible=true
+   culled.length=0
    full=false
    ui.sync(dt,fps)
  }
@@ -188,23 +237,36 @@ export async function start(qa){
  // Driving only updates staggered faces after this point.
  // The first frame can use the sky reflection. Refresh road reflections
  // after first paint without submitting all six scene passes in one frame.
- if(window.quickStart)ui.command('mobile')
+ if(location.hostname==='game.local'&&location.hash==='#frames'){
+   document.getElementById('quickPlay').click()
+   import('./frame-test.js').then(m=>m.run(api)).catch(e=>console.error('FrameTest '+e.message))
+ }else if(window.quickStart)ui.command('mobile')
  else if(!mobile){stage('UTHANDI READY',8);const l=document.getElementById('launch');if(l){l.classList.add('done');setTimeout(()=>l.remove(),420)}}
  else stage('Uthandi  ·  East Coast Road',8)
  if(qa)probe.sample(true,0,settings.quality)
  draw(.016,true)
+ // Compile the lightning, trail and spark programs before the first throw.
+ // The first turn from the gym looks straight at the parked car. Build its
+ // programs during startup so the first view need only submit the meshes.
+ if(mobile&&car.parked&&settings.quality===0){
+   renderer.compileAsync(car.parked,camera,scene).catch(e=>console.warn('Parked car warmup',e))
+ }
+ gym.powers.warmEffects().catch(e=>console.warn('Effect warmup',e))
  if(qa){await (await import('../tools/qa.js')).inspect(api);return}
  const gaps=new Float32Array(180)
- let next=0,mode='',samples=0
+ let next=0,mode='',samples=0,previousFrame=0,refreshMs=16.67
  api.p95=0
  function render(now){
+   const cadence=now-previousFrame
+   previousFrame=now
+   if(cadence>0&&cadence<20)refreshMs+=.1*(cadence-refreshMs)
    const interval=ui.mode==='play'?1000/60:ui.mode==='intro'?1000/24:500
    if(mode!==ui.mode){
      mode=ui.mode
      next=last=mark=now
      ticks=fps=samples=api.p95=0
    }
-   if(!document.hidden&&!(mode==='pause'&&api.powers.wheelVisible&&!full)&&(now+.65>=next||ui.dirty||full)){
+   if(!document.hidden&&!(mode==='pause'&&api.powers.wheelVisible&&!full)&&(now+.65>=next||(mobile&&mode==='play'&&refreshMs>14&&now-last>=13.5)||ui.dirty||full)){
      if(mode==='play'&&now>last&&samples<gaps.length)gaps[samples++]=now-last
      const dt=clamp((now-last)*.001,0,.09)
      next=ui.dirty||full?now+interval:Math.max(now+interval*.5,next+interval)
@@ -215,9 +277,9 @@ export async function start(qa){
        samples=0
        // Hysteresis keeps transitions and shader warmup from resizing every frame.
        if(mode==='play'&&innerWidth*innerHeight>150000){
-         slow=fps<(settings.quality>=3?48:52)?slow+1:0;fast=fps>=56?fast+1:0
+         slow=fps<(settings.quality>=3?48:mobile?56:52)?slow+1:0;fast=fps>=(mobile?59:56)?fast+1:0
          const floor=mobile?[.78,.70,.64,.60][settings.quality]:[.82,.82,.82,.84][settings.quality]
-         const nextScale=slow>=2?Math.max(floor,scale-.12):fast>=10?Math.min(1,scale+.08):scale
+         const nextScale=slow>=(mobile?1:2)?Math.max(floor,scale-.12):fast>=10?Math.min(1,scale+.08):scale
          if(nextScale!==scale){scale=nextScale;slow=fast=0;resize()}
        }else{
          slow=fast=0
