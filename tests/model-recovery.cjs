@@ -6,8 +6,8 @@ const assert=require('node:assert/strict')
    const p=await browser.newPage({viewport:{width:812,height:360},isMobile:true,hasTouch:true})
    const attempts=new Map(),errors=[]
    p.on('pageerror',e=>errors.push(e.message))
-   await p.route(/\/(?:m8-v2\.bin|lucaalt\.glb\.bin|olivia\.glb\.bin)$/,route=>{
-     const url=route.request().url().split('/').pop()
+   await p.route(/\/(?:m8-v2\.bin|lucaalt\.glb\.bin|olivia\.glb\.bin|sky\.hdr|ground\.jpg\.webp|action\.json)(?:\?.*)?$/,route=>{
+     const url=route.request().url().split('/').pop().split('?')[0]
      const n=(attempts.get(url)||0)+1
      attempts.set(url,n)
      return n===1?route.abort('connectionreset'):route.continue()
@@ -17,7 +17,7 @@ const assert=require('node:assert/strict')
    await p.waitForFunction(()=>window.meridianApi?.gym.people.loaded&&meridianApi.ui.mode==='play',null,{timeout:90000})
    await p.waitForTimeout(2500)
    console.log(Object.fromEntries(attempts),errors)
-   for(const asset of ['m8-v2.bin','lucaalt.glb.bin','olivia.glb.bin'])assert.equal(attempts.get(asset),2)
+   for(const asset of ['m8-v2.bin','lucaalt.glb.bin','olivia.glb.bin','action.json','ground.jpg.webp','sky.hdr'])assert.equal(attempts.get(asset),2)
    assert.deepEqual(errors,[])
    assert(await p.locator('#failure').isHidden())
  }finally{await browser.close()}

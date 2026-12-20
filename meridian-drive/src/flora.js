@@ -1,4 +1,4 @@
-import {modelData} from './model-data.js'
+import {modelData,recoverAsset} from './model-data.js'
 import * as T from 'three'
 import {fieldCover} from './meadow-cover.js?v=forge5'
 import {field,roadInfo} from './atlas.js'
@@ -35,7 +35,7 @@ async function readTree(name){
 async function loadTextures(){
   const loader=new T.TextureLoader()
   async function load(name,repeat=false){
-    const t=await loader.loadAsync(asset(name+'.webp'))
+    const t=await recoverAsset(()=>loader.loadAsync(asset(name+'.webp')))
     if(repeat)t.wrapS=t.wrapT=T.RepeatWrapping
     t.colorSpace=T.SRGBColorSpace
     t.anisotropy=mobile?1:repeat?4:2

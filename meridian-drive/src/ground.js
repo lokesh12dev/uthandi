@@ -1,9 +1,10 @@
+import {recoverAsset} from './model-data.js'
 import * as T from 'three'
 import {PI,sin,cos,abs,max,min,floor,noise,smooth,field,lot,city,roadInfo,avenues,streets} from './atlas.js'
 export const E=n=>new URL(/\.hdr$/.test(n)?'../assets/stream/'+n:'../assets/env/'+n,import.meta.url).href
 const textureLoader=new T.TextureLoader()
 export async function tile(path,normal=false){
- const t=await textureLoader.loadAsync(/\.(jpg|png)$/.test(path)?new URL('../assets/stream/'+path+'.webp',import.meta.url).href:E(path))
+ const t=await recoverAsset(()=>textureLoader.loadAsync(/\.(jpg|png)$/.test(path)?new URL('../assets/stream/'+path+'.webp',import.meta.url).href:E(path)))
  t.colorSpace=normal?T.NoColorSpace:T.SRGBColorSpace
  t.anisotropy=matchMedia('(pointer:coarse)').matches?2:8
  t.wrapS=t.wrapT=T.RepeatWrapping

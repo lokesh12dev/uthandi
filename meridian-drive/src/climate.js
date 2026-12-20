@@ -1,3 +1,4 @@
+import {recoverAsset} from './model-data.js'
 import * as T from 'three'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {makeSky} from './sky.js?v=en3'
@@ -43,7 +44,7 @@ export async function climate(scene,renderer,initial=0){
  const files=['kloofendal_overcast_puresky','sky','qwantani_dusk_2_puresky']
  const pending=[],maps=[]
  function panorama(id){
-   return pending[id]??=new HDRLoader().loadAsync(E(files[id]+'.hdr')).then(texture=>{
+   return pending[id]??=recoverAsset(()=>new HDRLoader().loadAsync(E(files[id]+'.hdr'))).then(texture=>{
      texture.mapping=T.EquirectangularReflectionMapping
      maps[id]=texture
      return texture

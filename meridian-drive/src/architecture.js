@@ -1,3 +1,4 @@
+import {recoverAsset} from './model-data.js'
 import * as T from 'three'
 
 // One material and a single recurring sheet for shutters, blinds, room interiors,
@@ -1091,7 +1092,7 @@ export async function createArchitecture(scene,world){
  const updateFootings=foundations(scene,world.buildings,world,eye)
  const loader=new T.TextureLoader()
  const [stone,atlas]=await Promise.all(['stream/concrete.jpg.webp','architecture/facades.png?v=en3'].map(file=>
-   loader.loadAsync(new URL('../assets/'+file,import.meta.url).href)))
+   recoverAsset(()=>loader.loadAsync(new URL('../assets/'+file,import.meta.url).href))))
  atlas.colorSpace=T.SRGBColorSpace
  atlas.anisotropy=4
  stone.wrapS=stone.wrapT=T.RepeatWrapping

@@ -81,8 +81,9 @@ quickPlay.onclick=function(){
 </script>
 <div id="graphicsRecovery" hidden role="alert">Graphics interrupted. Waiting for the browser to recover.<button onclick="location.reload()">Restart game</button></div>
 <section id="failure" hidden role="alert" style="position:fixed;inset:0;z-index:1000;background:#111315;padding:8vh 7vw;overflow:auto;user-select:text;font:17px/1.5 'Segoe UI',sans-serif">
-  <h2>Forge · Failed to start the game</h2>
-  <p>This game needs WebGL 2. On Android, update Android System WebView and restart the game.</p>
+  <h2>Forge · Game interrupted</h2>
+  <p id="failureHelp">Check your connection and try again.</p>
+  <button type="button" style="padding:14px 22px;background:#ffbc78;border:0;border-radius:5px;color:#201714;font:700 16px system-ui;cursor:pointer" onclick="location.reload()">Try again</button>
   <pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
 </section>
 <script type="module">
@@ -93,6 +94,9 @@ const report=console.error.bind(console)
 function fail(error){
   if(!failure.hidden)return
   const detail=String(error?.stack||error?.message||error).slice(0,8192)
+  if(/webgl|update android system webview/i.test(detail)){
+    document.getElementById('failureHelp').textContent='WebGL 2 is required. Update your browser or Android System WebView and restart.'
+  }
   failure.querySelector('pre').textContent=detail
   failure.hidden=false
   report(error)

@@ -35,7 +35,9 @@ async function decodeActor(url){
 }
 let moves
 async function streetClips(hips){
- moves??=fetch(new URL('../assets/people/metro/action.json?v=forge5',import.meta.url)).then(r=>r.json())
+ moves??=modelData(new URL('../assets/people/metro/action.json?v=forge5',import.meta.url))
+   .then(data=>JSON.parse(new TextDecoder().decode(data)))
+   .catch(error=>{moves=null;throw error})
  return (await moves).map(({name,times,hips:offsets,rotations})=>{
    const tracks=Object.entries(rotations).map(([key,values])=>new T.QuaternionKeyframeTrack(key+'.quaternion',times,values))
    const base=hips.position.toArray()
