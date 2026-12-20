@@ -22,6 +22,24 @@ async function scheduledModel(task){
     else slots++
   }
 }
+// Queue indoor models by room. Start loading before the player reaches
+// the door, giving visible fixtures priority over unrelated interiors.
+const rooms=new Map()
+export function roomModel(name,x,z,range){
+  if(!phone)return loadRawModel(name)
+  return new Promise(resolve=>{
+    const key=x+','+z
+    if(!rooms.has(key))rooms.set(key,{x,z,range,tasks:[]})
+    rooms.get(key).tasks.push(()=>resolve(loadRawModel(name)))
+  })
+}
+export function approachRooms(x,z){
+  for(const [key,room] of rooms){
+    if((room.x-x)**2+(room.z-z)**2>room.range**2)continue
+    rooms.delete(key)
+    for(const task of room.tasks)task()
+  }
+}
 const pbrCache = new Map()
 
 const ASSETS_ROOT = new URL('../assets/', import.meta.url).href
@@ -48,12 +66,12 @@ export function loadPBRMaterial(slug, opts = {}) {
     if (srgb) t.colorSpace = T.SRGBColorSpace
     t.wrapS = t.wrapT = T.RepeatWrapping
     t.repeat.set(rx, ry)
-    t.anisotropy = 4
+    t.anisotropy = phone?2:4
     return t
   }
   const map = setup(texLoader.load(base + 'diff.jpg'), true)
-  const normalMap = setup(texLoader.load(base + 'nor.jpg'), false)
-  const roughnessMap = setup(texLoader.load(base + 'rough.jpg'), false)
+  const normalMap = phone?null:setup(texLoader.load(base + 'nor.jpg'), false)
+  const roughnessMap = phone?null:setup(texLoader.load(base + 'rough.jpg'), false)
 
   const mat = new T.MeshStandardMaterial({
     color,
@@ -220,7 +238,10 @@ export function placeModel(parent, relPath, opts = {}) {
   holder.name = 'Asset_' + relPath.split('/').pop().replace(/\.(glb|gltf)$/i, '')
   parent.add(holder)
 
-  loadRawModel(relPath).then(entry => {
+  const shop=x>31&&Math.abs(z+280)>16
+  const request=shop?roomModel(relPath,35,z< -280?-306:-254,25)
+    :x>33&&y>3?roomModel(relPath,32,-280,15):loadRawModel(relPath)
+  request.then(entry => {
     if (!entry) return
     const clone = entry.root.clone(true)
     let s = scale ?? 1
@@ -270,5 +291,6 @@ export function placeCustom(parent, name, opts = {}) {
 }
 
 export function waitAssetsReady() {
+  for(const {x,z} of [...rooms.values()])approachRooms(x,z)
   return Promise.all([...glbCache.values()])
 }

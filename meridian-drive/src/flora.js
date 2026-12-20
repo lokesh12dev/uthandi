@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {fieldCover} from './meadow-cover.js?v=en3'
+import {fieldCover} from './meadow-cover.js?v=en21'
 import {field,roadInfo} from './atlas.js'
 
 const mobile=matchMedia('(pointer:coarse)').matches
@@ -39,7 +39,7 @@ async function loadTextures(){
     const t=await loader.loadAsync(asset(name+'.webp'))
     if(repeat)t.wrapS=t.wrapT=T.RepeatWrapping
     t.colorSpace=T.SRGBColorSpace
-    t.anisotropy=repeat?4:2
+    t.anisotropy=mobile?1:repeat?4:2
     return t
   }
   const [fir,wood,needles,leaves,views,grass,fern,broad]=await Promise.all([
@@ -340,7 +340,7 @@ function animate(material,mode,uniforms,depth=false){
         `:''}
       `:''}
       ${far?`
-        ${mobile?'transformed.y-=1.24*smoothstep(725.,1000.,radius);':''}
+        ${mobile?'transformed.y-=1.24*smoothstep(430.,630.,radius);':''}
         vMapUv+=atlasOffset;
         treeMix=max(treeMix,floraCapture);
         silhouette=vec2(position.x+position.z,position.y);
@@ -430,6 +430,7 @@ function paint(map,mode,uniforms){
 }
 function instances(scene,geometry,materials,count,name,dynamic=true,cast=false){
   const m=new T.InstancedMesh(geometry,materials[0],count)
+  m.matrixAutoUpdate=false
   m.customDepthMaterial=materials[1]
   m.name=name
   m.frustumCulled=!dynamic
@@ -582,7 +583,7 @@ function grove(scene,world,maps,models,uniforms){
     // Cells beyond the tree fade no longer submit thousands of alpha cards.
     for(const m of skylineCells){
       const {center,radius}=m.boundingSphere
-      m.visible=(center.x-x)**2+(center.z-z)**2<(radius+1010)**2
+      m.visible=(center.x-x)**2+(center.z-z)**2<(radius+640)**2
     }
     updateShade(x,z)
     for(const m of batches)m.count=0

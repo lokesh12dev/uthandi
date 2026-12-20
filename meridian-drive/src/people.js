@@ -1,4 +1,4 @@
-import {printJersey} from './jersey.js?v=en20'
+import {printJersey} from './jersey.js?v=en21'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle,drift,smooth} from './atlas.js'
@@ -10,6 +10,18 @@ import {PI,sin,cos,abs,min,max,clamp,mix,angle,drift,smooth} from './atlas.js'
 // two-bone aiming (world-space), so no bone-axis assumptions are needed.
 
 const loader=new GLTFLoader()
+const phone=matchMedia('(pointer:coarse)').matches
+// Keep the hero's full material set. Other actors occupy a small area of
+// the phone display, so skip decoding their separate surface detail maps.
+const streetLoader=new GLTFLoader().register(parser=>({
+ name:'StreetMaterials',
+ beforeRoot(){
+   for(const m of parser.json.materials||[]){
+     delete m.normalTexture
+     if(m.pbrMetallicRoughness)delete m.pbrMetallicRoughness.metallicRoughnessTexture
+   }
+ }
+}))
 // Share immutable glTF geometry and animation data. Each instance needs
 // its own skeleton because a regular Object3D clone retains bone links.
 const streetAssets=new Map()
@@ -18,11 +30,11 @@ async function decodeActor(url){
  const response=await fetch(url.replace('/people/','/stream/')+'.bin')
  if(!response.ok)throw Error('Actor download failed '+response.status)
  const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
- return loader.parseAsync(data,'')
+ return (phone&&!url.endsWith('/lucaalt.glb')?streetLoader:loader).parseAsync(data,'')
 }
 let moves
 async function streetClips(hips){
- moves??=fetch(new URL('../assets/people/metro/action.json?v=en20',import.meta.url)).then(r=>r.json())
+ moves??=fetch(new URL('../assets/people/metro/action.json?v=en21',import.meta.url)).then(r=>r.json())
  return (await moves).map(({name,times,hips:offsets,rotations})=>{
    const tracks=Object.entries(rotations).map(([key,values])=>new T.QuaternionKeyframeTrack(key+'.quaternion',times,values))
    const base=hips.position.toArray()
@@ -134,12 +146,19 @@ function fitAthlete(mesh){
  geo.computeVertexNormals()
 }
 
+// Hidden actors keep their schedules. Skip the whole rig during the
+// automatic render pass until visible. IK can still force an update.
+class ActorGroup extends T.Group {
+ updateMatrixWorld(force){
+   if(this.visible||force||!phone)super.updateMatrixWorld(force)
+ }
+}
 export class Person{
  constructor(name,file,opts={}){
   this.name=name;this.file=file
   this.height=opts.height||1
   this.tintTop=opts.top||null;this.tintLegs=opts.legs||null;this.rotX=opts.rotX||0
-  this.group=new T.Group();this.group.name='Person_'+name
+  this.group=new ActorGroup();this.group.name='Person_'+name
   this.bones={};this.restQ=new Map();this.restFoot=new Map();this.segLen=new Map()
   this.mixer=null;this.actions={};this.current=null
   this.poseFn=null;this.loaded=false;this.loadError=null
@@ -697,6 +716,8 @@ export function createPeople(scene,W,ctx){
      p.elapsed=(p.elapsed||0)+(p===player?dt:worldDt)
      const distant=p!==player&&(!p.group.visible||view.roof||view.air>9||Math.hypot(pos.x-view.x,pos.z-view.z)>26)
      if(distant&&p.elapsed<.12)continue
+     if(phone&&p!==player&&p.elapsed<.032&&!exerciseActive&&
+        (view.x-pos.x)**2+(view.z-pos.z)**2>100)continue
      p.update(p.elapsed)
      p.elapsed=0
    }

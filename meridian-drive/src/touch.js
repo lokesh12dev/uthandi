@@ -1,6 +1,6 @@
-import {installWheel} from './wheel.js?v=en20'
+import {installWheel} from './wheel.js?v=en21'
 import {point,bounds} from './screen.js'
-import {bindLayout} from './hud-layout.js?v=en20'
+import {bindLayout} from './hud-layout.js?v=en21'
 const paths={
  pause:'M8 5v14m8-14v14',
  camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 0-8 0 4 4 0 0 0 8 0',
@@ -458,7 +458,7 @@ export function installTouch(api){
         ['Swipe','Look around'],['Drag on Fire','Aim while firing a gun or beam'],['Two fingers','Change camera distance'],
         ['Stick','Move · tap Pace to switch Walk/Run/Sprint'],
         ['Tools Circle','Open the weapon wheel'],
-        ['Powers Circle','Open Superpowers radial wheel (Storm Hammer, Shield, Fly, Flash)'],
+        ['Powers Circle','Tap a power or slide to it and release. Return to the center to cancel.'],
         ['Primary Circle','Auto-adapts: Fire, Throw Hammer/Shield, Beam, Slam, or Punch'],
         ['Arc Circles','Auto-adapt: Scope & Quick Shield (Gun), Up/Down/Boost (Fly), Guard & Gun'],
         ['Get in','Walk up to the car and get in'],

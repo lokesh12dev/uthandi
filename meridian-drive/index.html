@@ -6,6 +6,12 @@
 <title>Forge · The Last Set · Uthandi</title>
 <meta name="description" content="Join the Body Mechanics relay in Uthandi, train with the crew or take the BMW out for a free drive.">
 <meta name="theme-color" content="#08141d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Forge">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23081319'/%3E%3Cpath d='M9 26V6h15M9 16h11' fill='none' stroke='%23bcf5dc' stroke-width='4' stroke-linecap='square'/%3E%3C/svg%3E">
@@ -13,20 +19,33 @@
 <link rel="stylesheet" href="touch.css?v=en3">
 <link rel="preload" href="./assets/stream/m8-v2.bin" as="fetch" crossorigin fetchpriority="high">
 <link rel="preload" href="./assets/stream/metro/lucaalt.glb.bin" as="fetch" crossorigin>
-<link rel="preload" href="./assets/people/metro/action.json?v=en20" as="fetch" crossorigin>
+<link rel="preload" href="./assets/people/metro/action.json?v=en21" as="fetch" crossorigin>
 <link rel="preload" as="image" href="./assets/power-art.webp" fetchpriority="low">
-<link rel="stylesheet" href="gym.css?v=en20">
+<link rel="stylesheet" href="gym.css?v=en21">
 <script type="importmap">
 {"imports":{"three":"./vendor/package/build/three.module.js","three/addons/":"./vendor/package/examples/jsm/"}}
 </script>
 <link rel="modulepreload" href="./vendor/package/build/three.module.js">
 <link rel="modulepreload" href="./vendor/package/examples/jsm/loaders/GLTFLoader.js">
 <link rel="preload" href="./assets/stream/sky.hdr" as="fetch" crossorigin>
-<link rel="modulepreload" href="./src/game.js?v=en20">
+<link rel="modulepreload" href="./src/game.js?v=en21">
 </head>
 <body style="margin:0;background:#111315;color:white">
 <canvas id="world" style="width:100vw;height:100vh;display:block"></canvas>
-<div id="app"></div><div id="launch" class="load"><div class="launchMark">FORGE <i></i> UTHANDI</div><strong>THE LAST SET</strong><b></b><span id="stage" role="status">OPENING UTHANDI</span><button id="quickPlay">Play now &nbsp; ▸</button></div>
+<div id="app"></div><div id="launch" class="load"><div class="launchMark">FORGE <i></i> UTHANDI</div><strong>THE LAST SET</strong><b></b><span id="stage" role="status">OPENING UTHANDI</span><button id="quickPlay">Play now &nbsp; ▸</button><button id="installApp" hidden>Install app</button></div>
+<div id="installSheet" hidden role="dialog" aria-modal="true" aria-labelledby="installTitle">
+ <div class="installCard">
+  <button id="installClose" aria-label="Close">×</button>
+  <h2 id="installTitle">Install Forge</h2>
+  <p id="installSteps">Add the game to your home screen and it opens full screen, like an app.</p>
+  <ol id="installIos">
+   <li>Tap the <b>Share</b> button in Safari.</li>
+   <li>Choose <b>Add to Home Screen</b>.</li>
+   <li>Tap <b>Add</b>, then open <b>Forge</b> from your home screen.</li>
+  </ol>
+  <p class="installNote">No store, no account, no payment. The game streams its world as you play.</p>
+ </div>
+</div>
 
 <script>
 window.enterLandscape=async function(){
@@ -76,10 +95,42 @@ window.addEventListener('error',e=>fail(e.error||e.message+' '+e.filename+':'+e.
 window.addEventListener('unhandledrejection',e=>fail(e.reason))
 if(qa)console.error=(...args)=>fail('ERR '+args.join(' '))
 try{
-  const game=await import('./src/game.js?v=en20')
+  const game=await import('./src/game.js?v=en21')
   await game.start(qa)
   if(!qa&&failure.hidden)host?.postMessage('ready')
 }catch(error){fail(error)}
+</script>
+<script>
+// Install flow. Android and desktop Chrome hand us a native prompt; Safari on
+// iOS has no install API, so it gets the Share sheet steps instead.
+;(function(){
+ const button=document.getElementById('installApp'),sheet=document.getElementById('installSheet')
+ const iosSteps=document.getElementById('installIos'),steps=document.getElementById('installSteps')
+ const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true
+ const ua=navigator.userAgent
+ const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+ const iosSafari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(ua)
+ let prompt=null
+ const show=()=>{if(!standalone&&(prompt||iosSafari))button.hidden=false}
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;show()})
+ addEventListener('appinstalled',()=>{prompt=null;button.hidden=true})
+ button.onclick=async()=>{
+   if(prompt){
+     prompt.prompt()
+     const choice=await prompt.userChoice.catch(()=>({outcome:'dismissed'}))
+     if(choice.outcome==='accepted')button.hidden=true
+     prompt=null
+     return
+   }
+   iosSteps.hidden=!iosSafari
+   steps.textContent=iosSafari?'Add the game to your home screen and it opens full screen, like an app.':'Use your browser menu and choose Install app.'
+   sheet.hidden=false
+ }
+ document.getElementById('installClose').onclick=()=>{sheet.hidden=true}
+ sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true})
+ show()
+ if('serviceWorker' in navigator&&!new URLSearchParams(location.search).has('sw0'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))
+})()
 </script>
 </body>
 </html>

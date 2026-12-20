@@ -1,7 +1,7 @@
 import {stockShelves} from './retail.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { loadPBRMaterial, placePH, placeCustom } from './assets3d.js'
+import { loadPBRMaterial, placePH, placeCustom } from './assets3d.js?v=en21'
 
 // Full 3-building campus dressing & flagship interior architecture:
 //   1. Body Mechanics Gym (lobby + upper training floor)

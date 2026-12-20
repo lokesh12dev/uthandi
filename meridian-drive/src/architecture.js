@@ -1139,7 +1139,11 @@ export async function createArchitecture(scene,world){
        const {obj,center,show}=entry
        const dx=cameraPosition.x-center.x,dz=cameraPosition.z-center.z
        const rho=dx*dx+dz*dz
-       obj.visible=rho<show
+       const visible=rho<show
+       if(obj.visible===visible)continue
+       obj.visible=visible
+       if(visible)scene.add(obj)
+       else obj.removeFromParent()
      }
    }
  }

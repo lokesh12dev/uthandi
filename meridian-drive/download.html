@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Download Forge · The Last Set · Uthandi</title>
+<meta name="description" content="Install Forge on Android or iPhone and play the full 3D game full screen. Free, no store, no account.">
+<meta name="theme-color" content="#08141d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Forge">
+<style>
+ :root{color-scheme:dark;--ink:#e9f7f2;--dim:#a9beb8;--mint:#aaf9da;--gold:#f5cf5b;--line:#ffffff1f;--card:#08171ee8}
+ *{box-sizing:border-box}
+ html{background:#050e13}
+ body{margin:0;min-height:100dvh;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#050e13;overflow-x:hidden}
+ body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,#03101733,#04101796 30%,#050e13 92%),url("assets/stream/cover.webp") 54% 18%/cover no-repeat;opacity:.9}
+ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 80% at 50% 0,#8cf5d21a,transparent 60%)}
+ a{color:var(--mint)}
+ .wrap{width:min(1020px,100%);margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 22px max(34px,env(safe-area-inset-bottom))}
+ header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 0 26px}
+ .brand{display:flex;align-items:center;gap:11px;font:800 12px/1 system-ui;letter-spacing:.3em;text-transform:uppercase;color:#d8fff0}
+ .brand img{width:34px;height:34px;border-radius:9px;box-shadow:0 4px 18px #0008}
+ .brand i{display:block;width:22px;height:2px;background:var(--mint)}
+ header nav{display:flex;gap:16px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+ header nav a{color:#cfe7df;text-decoration:none}
+ .hero{padding:clamp(16px,5vh,58px) 0 26px;max-width:730px}
+ .eyebrow{font:800 11px/1 system-ui;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin:0 0 16px}
+ h1{margin:0;font:900 clamp(44px,11vw,96px)/.93 "Arial Black",system-ui;letter-spacing:-.02em;text-transform:uppercase}
+ h1 span{display:block;color:var(--mint);font-size:.38em;letter-spacing:.12em;margin-top:.55em;font-weight:800}
+ .lede{margin:20px 0 0;max-width:560px;color:#d2e4de;font-size:clamp(14px,2.5vw,18px);line-height:1.55}
+ .actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 18px;align-items:center}
+ .btn{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 26px;border-radius:7px;font:800 14px/1 system-ui;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:transform .12s ease,filter .12s ease}
+ .btn:active{transform:scale(.97)}
+ .btn.primary{background:var(--mint);color:#04201f;box-shadow:0 12px 34px #41e3b52e;clip-path:polygon(0 0,100% 0,97% 100%,0 100%)}
+ .btn.ghost{background:#ffffff0d;color:#e6f7f1;border:1px solid #ffffff2e;backdrop-filter:blur(5px)}
+ .btn[hidden]{display:none}
+ .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+ .chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#ffffff08;color:#cfe2dc;border-radius:100px;padding:7px 12px;font:700 11px/1 system-ui;letter-spacing:.08em;text-transform:uppercase}
+ .chip b{color:var(--mint);font-weight:800}
+ .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:34px 0 0}
+ .card{border:1px solid var(--line);background:var(--card);backdrop-filter:blur(9px);border-radius:14px;padding:20px 19px}
+ .card h2{margin:0 0 4px;font:800 20px/1.2 system-ui}
+ .card .sub{margin:0 0 15px;color:var(--dim);font-size:13px}
+ .card ol{margin:0 0 4px;padding-left:19px;color:#d6e6e1;font-size:14px;line-height:1.7}
+ .card ol b{color:var(--mint)}
+ .card .small{color:#8fa8a1;font-size:12px;margin:9px 0 0}
+ .card .btn{width:100%;min-height:46px;font-size:12px;margin:0 0 12px}
+ .tag{display:inline-block;font:800 10px/1 system-ui;letter-spacing:.16em;text-transform:uppercase;color:#06131a;background:var(--gold);border-radius:3px;padding:5px 7px;margin-bottom:10px}
+ .tag.mint{background:var(--mint)}
+ .wide{grid-column:1/-1}
+ .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 0}
+ .fact{border-left:2px solid #aaf9da55;padding:2px 0 2px 12px}
+ .fact b{display:block;font:800 19px/1.2 system-ui;color:#eafff8}
+ .fact span{color:var(--dim);font-size:12px}
+ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:#89a29b;font-size:12px}
+ footer a{color:#bfe6da;text-decoration:none}
+ .sheet{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:6vw;background:#02090dcc;backdrop-filter:blur(7px)}
+ .sheet[hidden]{display:none}
+ .sheet .inner{position:relative;width:min(420px,100%);border:1px solid #9ff0d24d;border-radius:16px;padding:24px 22px 18px;background:linear-gradient(165deg,#0d2229f7,#061219fa);box-shadow:0 30px 80px #000b}
+ .sheet h2{margin:0 0 8px;font-size:22px}
+ .sheet ol{padding-left:20px;line-height:1.7;color:#d6e6e1}
+ .sheet .x{position:absolute;right:9px;top:7px;width:36px;height:36px;border:0;border-radius:50%;background:#ffffff10;color:#dff;font:400 24px/1 system-ui;cursor:pointer}
+ @media (max-width:640px){.grid{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.wide{grid-column:auto}h1{font-size:clamp(42px,14vw,64px)}header nav{display:none}.actions .btn{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <div class="brand"><img src="icons/icon-192.png" alt="" width="34" height="34">FORGE <i></i> UTHANDI</div>
+  <nav><a href="#get">Get the game</a><a href="./">Play now</a><a href="credits.html">Credits</a></nav>
+ </header>
+
+ <main>
+  <section class="hero">
+   <p class="eyebrow">Free · Full 3D · Android &amp; iPhone</p>
+   <h1>The Last Set<span>Uthandi · East Coast Road</span></h1>
+   <p class="lede">Train at Body Mechanics, drive the BMW down ECR and take flight over the coast. One tap installs the game on your home screen; after that it opens full screen with no browser bars.</p>
+   <div class="actions">
+    <button class="btn primary" id="getApp">Download &amp; play ▸</button>
+    <a class="btn ghost" href="./" id="playNow">Play in browser</a>
+   </div>
+   <div class="chips" id="chips">
+    <span class="chip" id="chipAndroid"><b>●</b> Android · Chrome</span>
+    <span class="chip" id="chipIos"><b>●</b> iPhone · Safari</span>
+    <span class="chip"><b>●</b> No store · No account</span>
+   </div>
+  </section>
+
+  <section class="grid" id="get">
+   <article class="card">
+    <span class="tag mint">Android</span>
+    <h2>Install on Android</h2>
+    <p class="sub">Chrome, Edge, Brave, Samsung Internet.</p>
+    <button class="btn primary" id="getAndroid">Install app</button>
+    <ol>
+     <li>Tap <b>Install app</b>.</li>
+     <li>Confirm <b>Install</b> in the prompt.</li>
+     <li>Forge opens on its own. Keep it on your home screen.</li>
+    </ol>
+    <p class="small">If no prompt appears, open the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>
+   </article>
+
+   <article class="card">
+    <span class="tag">iPhone &amp; iPad</span>
+    <h2>Add on iOS</h2>
+    <p class="sub">Safari. Apple installs web apps from the Share menu.</p>
+    <button class="btn ghost" id="getIos">Show me how</button>
+    <ol>
+     <li>Open this page in <b>Safari</b>.</li>
+     <li>Tap <b>Share</b>.</li>
+     <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+     <li>Open <b>Forge</b> from your home screen.</li>
+    </ol>
+    <p class="small">iOS does not let a website install itself, so this one step is done from Share. It is the same full game.</p>
+   </article>
+
+   <article class="card wide">
+    <span class="tag mint">Inside</span>
+    <h2>The whole world, not a demo</h2>
+    <p class="sub">The same build plays on phone and desktop. It streams the world as you move, so the full city stays available without a store download.</p>
+    <div class="facts">
+     <div class="fact"><b>15</b><span>working gym stations</span></div>
+     <div class="fact"><b>800</b><span>residents in the district</span></div>
+     <div class="fact"><b>12</b><span>powers on the selection wheel</span></div>
+    </div>
+   </article>
+
+   <article class="card wide">
+    <span class="tag">Before you start</span>
+    <h2>What it needs</h2>
+    <p class="sub">Forge is a real 3D game, so give it room to breathe.</p>
+    <ol>
+     <li>A recent <b>Chrome</b> on Android or <b>Safari</b> on iOS, with WebGL 2.</li>
+     <li>A <b>stable connection</b> the first time. The world streams in as you play.</li>
+     <li><b>Landscape</b> is the intended view. The phone launch rotates itself where the browser allows it.</li>
+     <li>Close other heavy tabs if the phone runs warm. Performance adapts its resolution to keep the frame rate up.</li>
+    </ol>
+   </article>
+  </section>
+ </main>
+
+ <footer>
+  <span>© M. Lokesh · Forge · The Last Set</span>
+  <span><a href="https://github.com/lokesh12dev/uthandi" target="_blank" rel="noopener">GitHub</a> · <a href="https://uthandi.vercel.app/" target="_blank" rel="noopener">uthandi.vercel.app</a> · <a href="credits.html">Credits &amp; licenses</a></span>
+ </footer>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+ <div class="inner">
+  <button class="x" id="sheetClose" aria-label="Close">×</button>
+  <h2 id="sheetTitle">Install Forge</h2>
+  <p id="sheetText" style="color:#b9cfc8;margin:0 0 12px">Add the game to your home screen and it opens full screen, like an app.</p>
+  <ol id="sheetIos" hidden>
+   <li>Tap <b>Share</b> in Safari.</li>
+   <li>Choose <b>Add to Home Screen</b>.</li>
+   <li>Tap <b>Add</b>, then open <b>Forge</b>.</li>
+  </ol>
+ </div>
+</div>
+
+<script>
+;(function(){
+ const getApp=document.getElementById('getApp'),getAndroid=document.getElementById('getAndroid'),getIos=document.getElementById('getIos')
+ const sheet=document.getElementById('sheet'),sheetIos=document.getElementById('sheetIos'),sheetText=document.getElementById('sheetText'),sheetTitle=document.getElementById('sheetTitle')
+ const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true
+ const ua=navigator.userAgent
+ const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+ const iosSafari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(ua)
+ const android=/Android/.test(ua)
+ let event=null
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();event=e})
+ addEventListener('appinstalled',()=>{event=null;getApp.textContent='Installed ✓';getAndroid.textContent='Installed ✓'})
+ const openIos=()=>{sheetIos.hidden=false;sheetText.textContent='Add the game to your home screen and it opens full screen, like an app.';sheetTitle.textContent='Install on iPhone';sheet.hidden=false}
+ const openMenu=()=>{sheetIos.hidden=true;sheetText.textContent='Open your browser menu and choose Install app or Add to Home screen.';sheetTitle.textContent='Install Forge';sheet.hidden=false}
+ async function install(){
+  if(event){event.prompt();const choice=await event.userChoice.catch(()=>({outcome:'dismissed'}));event=null;if(choice.outcome==='accepted'){getApp.textContent='Installed ✓';getAndroid.textContent='Installed ✓'}return true}
+  if(iosSafari){openIos();return true}
+  openMenu();return true
+ }
+ getApp.onclick=install
+ getAndroid.onclick=install
+ getIos.onclick=openIos
+ document.getElementById('sheetClose').onclick=()=>{sheet.hidden=true}
+ sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true})
+ if(standalone){getApp.textContent='Open the game ▸';getApp.onclick=()=>{location.href='./'}}
+ if(android)document.getElementById('chipIos').style.display='none'
+ else if(ios)document.getElementById('chipAndroid').style.display='none'
+ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))
+})()
+</script>
+</body>
+</html>

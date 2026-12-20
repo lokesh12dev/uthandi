@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {field,rand,roadInfo,bend} from './atlas.js'
+const mobile=matchMedia('(pointer:coarse)').matches
 
 // Permanent sub-canopy. Place once in world coordinates, including the plots
 // below the western skyline. All passes sample the same travelling wind.
@@ -32,7 +33,7 @@ function material(texture,u){
    transformed.y+=height*lift-.108;
    vMapUv.x=fract(seed*35.)>.5?1.-uv.x:uv.x;
    grassAlpha=(.18+.82*smoothstep(16.+seed*6.,48.+seed*9.,r))*
-     (1.-smoothstep(248.+seed*42.,378.+seed*48.,r));
+     (1.-smoothstep(${mobile?'99.+seed*22.,153.+seed*24.':'248.+seed*42.,378.+seed*48.'},r));
    vec3 green=vec3(.651,.694,.36);
    vec3 gold=vec3(.898,.816,.379);
    float tone=.48+.29*sin(phase*.28)+.15*crest;
@@ -63,19 +64,24 @@ export function fieldCover(scene,world,texture,uniforms){
    const valley=x>-775&&x<bend(z)+130&&z>-335&&z<1555
    const nearRoad=roadInfo(x,z)<109
    if(!valley&&!nearRoad&&Math.abs(x)>980)continue
-   const steps=valley||nearRoad?40:18
+   if(mobile)groups.push({x,z,i,j,valley,steps:valley||nearRoad?32:16})
+   else build(i,j,x,z,valley||nearRoad?40:18,r,valley)
+ }
+ // A separate deterministic seed per tile lets phones build only the
+ // visible neighbourhood. No placement changes when revisiting a field.
+ function build(i,j,x,z,steps,r,valley){
    const plots=[]
    let lo=Infinity,hi=-Infinity
    for(let u=0;u<steps;u++)for(let v=0;v<steps;v++){
      const a=(i+(u+.08+.84*r())/steps)*tile,b=(j+(v+.08+.84*r())/steps)*tile
      const seed=.01+.99*r()
      if(roadInfo(a,b)<1.38||!world.plant(a,b))continue
-     if(!valley&&roadInfo(a,b)>63&&steps===40&&seed<.64)continue
+     if(!valley&&roadInfo(a,b)>63&&steps>=32&&seed<.64)continue
      const y=world.height(a,b)
      plots.push(a,y,b,field(a,b)?seed:-seed)
      lo=Math.min(y,lo);hi=Math.max(y,hi)
    }
-   if(!plots.length)continue
+   if(!plots.length)return null
    const g=new T.InstancedBufferGeometry()
    g.setIndex(indices);g.setAttribute('position',shape);g.setAttribute('uv',uv)
    g.setAttribute('tuft',new T.InstancedBufferAttribute(new Float32Array(plots),4))
@@ -85,11 +91,27 @@ export function fieldCover(scene,world,texture,uniforms){
    const mesh=new T.Mesh(g,blades)
    mesh.name='Meadow / resident field'
    mesh.visible=false;mesh.receiveShadow=true
-   scene.add(mesh);groups.push({x,z,mesh})
+   mesh.matrixAutoUpdate=false
+   if(!mobile)groups.push({x,z,mesh})
+   return mesh
  }
  // Retire only entire tiles whose last fragment already has zero coverage.
+ let lastX=Infinity,lastZ=Infinity
  function update(x,z){
-   for(const t of groups)t.mesh.visible=(x-t.x)**2+(z-t.z)**2<496**2
+   if((x-lastX)**2+(z-lastZ)**2<16)return
+   lastX=x;lastZ=z
+   for(const t of groups){
+     const visible=(x-t.x)**2+(z-t.z)**2<(mobile?252:496)**2
+     if(mobile&&visible&&t.mesh===undefined){
+       const tileRng=rand(2172195+Math.imul(t.i,374761393)+Math.imul(t.j,668265263))
+       t.mesh=build(t.i,t.j,t.x,t.z,t.steps,tileRng,t.valley)
+     }
+     if(!t.mesh)continue
+     if(visible===t.mesh.visible)continue
+     t.mesh.visible=visible
+     if(visible)scene.add(t.mesh)
+     else t.mesh.removeFromParent()
+   }
  }
- return {update,count,groups}
+ return {update,get count(){return count},groups}
 }

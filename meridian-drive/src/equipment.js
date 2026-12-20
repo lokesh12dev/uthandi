@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { PI } from './atlas.js'
-import { loadRawModel } from './assets3d.js'
+import { roomModel } from './assets3d.js?v=en21'
 
 // High-detail Blender 5.3.0 GLB equipment loader & kinematic rig binder.
 // Every station immediately returns exact synchronous anchor nodes (so IK poses,
@@ -10,7 +10,7 @@ import { loadRawModel } from './assets3d.js'
 
 function bindGLB(group, glbName, { hideOnLoad = [], nodes = {}, onLift = null } = {}) {
   const path = `models/custom/${glbName}.glb`
-  loadRawModel(path).then(entry => {
+  roomModel(path,32,-280,15).then(entry => {
     if (!entry) return
     const root = entry.root.clone(true)
     root.name = 'GLB_' + glbName

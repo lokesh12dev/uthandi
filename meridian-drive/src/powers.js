@@ -1,8 +1,9 @@
-import {stormKit} from './storm.js?v=en20'
-import {ribbon} from './powers-fx.js?v=en20'
+import {powerDial} from './power-dial.js?v=en21'
+import {stormKit} from './storm.js?v=en21'
+import {ribbon} from './powers-fx.js?v=en21'
 import * as T from 'three'
 import {clamp,sin,cos,PI,drift} from './atlas.js'
-import {play as sfx,flightSound} from './sfx.js?v=en20'
+import {play as sfx,flightSound} from './sfx.js?v=en21'
 
 const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const lerp=(a,b,f)=>a+(b-a)*f
@@ -47,19 +48,6 @@ export function createPowers(scene,W,ctx,people){
  #pwWheel{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(4,7,12,.72);backdrop-filter:blur(12px);font-family:Barlow,system-ui,sans-serif;animation:pwFade .12s ease-out}
  @keyframes pwFade{from{opacity:0}to{opacity:1}}
  #pwWheel[hidden]{display:none!important}
- #pwWheel .pw-ring{position:relative;width:min(78vmin,510px);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(from -15deg,rgba(255,255,255,.15) 0deg .55deg,transparent .55deg 30deg),radial-gradient(circle,rgba(8,11,16,.94) 0 33.5%,rgba(255,255,255,.16) 33.6% 34%,rgba(11,15,22,.86) 34.2% 69.2%,rgba(255,255,255,.22) 69.4% 70%,transparent 70.3%);box-shadow:0 28px 80px rgba(0,0,0,.78)}
- #pwWheel .pw-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:43%;aspect-ratio:1;border-radius:50%;background:rgba(9,13,19,.95);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:12px;box-sizing:border-box;pointer-events:none;transition:border-color .14s}
- #pwWheel .pw-center-icon{width:clamp(34px,7.5vmin,52px);height:clamp(34px,7.5vmin,52px);color:#f4f8fc;margin-bottom:5px;display:grid;place-items:center}
- #pwWheel .pw-center-icon svg{width:100%;height:100%;display:block}
- #pwWheel .pw-center b{display:block;font:800 clamp(13px,2.7vmin,20px)/1.08 Barlow,system-ui;letter-spacing:.05em;text-transform:uppercase;color:#fff}
- #pwWheel .pw-center span{display:block;margin-top:4px;font:500 clamp(9.5px,1.65vmin,12.5px)/1.3 system-ui;color:rgba(218,228,240,.72);max-width:92%}
- #pwWheel button{position:absolute;transform:translate(-50%,-50%);width:17%;aspect-ratio:1.08;border-radius:16px;border:1px solid transparent;background:transparent;color:rgba(232,240,248,.82);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;transition:transform .11s ease,border-color .11s ease,background .11s ease,color .11s ease}
- #pwWheel button .pw-ico{width:clamp(24px,5.2vmin,36px);height:clamp(24px,5.2vmin,36px);color:#eef4fa;display:grid;place-items:center;transition:transform .11s ease,color .11s ease}
- #pwWheel button .pw-ico svg{width:100%;height:100%;display:block}
- #pwWheel button small{font:700 clamp(8px,1.55vmin,11px)/1.1 Barlow,system-ui;letter-spacing:.04em;text-transform:uppercase;color:rgba(216,226,238,.78);white-space:normal;text-align:center}
- #pwWheel button:hover,#pwWheel button:focus-visible,#pwWheel button.on{border-color:var(--pw-c,#32b4ff);background:linear-gradient(180deg,rgba(32,126,240,.28),rgba(16,44,86,.42));box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);color:#fff;transform:translate(-50%,-50%) scale(1.06);outline:none}
- #pwWheel button:hover .pw-ico,#pwWheel button.on .pw-ico{transform:scale(1.08);color:#fff}
- #pwWheel button.on small{color:#fff}
  #pwWheel .pw-legend{display:flex;align-items:center;gap:14px;padding:6px 14px;border-radius:8px;background:rgba(10,14,20,.78);border:1px solid rgba(255,255,255,.14);font:600 12px/1.2 Barlow,system-ui;color:rgba(232,240,248,.86);letter-spacing:.04em}
  #pwWheel .pw-legend kbd{display:inline-block;padding:2px 6px;margin-right:4px;border-radius:4px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;font:800 11px/1 system-ui}
  #pwRail{position:fixed;top:198px;left:18px;z-index:82;width:154px;display:flex;flex-direction:column;gap:3px;padding:7px;border-radius:10px;background:rgba(10,14,20,.68);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);font-family:Barlow,system-ui,sans-serif;pointer-events:auto;box-shadow:0 12px 30px rgba(0,0,0,.44)}
@@ -90,11 +78,6 @@ export function createPowers(scene,W,ctx,people){
  document.head.append(style)
  const wheel=document.createElement('div')
  wheel.id='pwWheel';wheel.hidden=true
- wheel.innerHTML='<div class="pw-ring"><div class="pw-center"><div class="pw-center-icon" id="pwIcon"></div><b id="pwTitle">Powers</b><span id="pwHint">Z or Esc to close</span></div></div><div class="pw-legend"><span><kbd>1–0 T R</kbd>Select</span><span><kbd>Y</kbd>Storm Hammer</span><span><kbd>O</kbd>Guard</span><span><kbd>Esc</kbd>Close</span></div>'
- const ringEl=wheel.querySelector('.pw-ring')
- const centerEl=wheel.querySelector('.pw-center')
- const iconEl=wheel.querySelector('#pwIcon')
- const title=wheel.querySelector('#pwTitle'),hint=wheel.querySelector('#pwHint')
  // Each square of the 4 × 3 atlas is keyed independently of shortcut order.
  const portraits=['off','fly','laser','shield','slam','thunder','flash','timeslow','storm','cloak','portal','mend']
  function art(item){
@@ -102,32 +85,7 @@ export function createPowers(scene,W,ctx,people){
   if(slot<0)return item.svg
   return '<i class="powerArt" aria-hidden="true" style="background-position:'+((slot%4)*100/3)+'% '+(Math.floor(slot/4)*50)+'%"></i>'
  }
- function previewPower(p){
-  const item=p||POWER_LIST.find(x=>x.id===state.mode)||POWER_LIST[8]
-  title.textContent=item.name
-  hint.textContent=document.documentElement.classList.contains('touch-play')?'Tap a power':item.hint
-  iconEl.innerHTML=art(item)
-  ringEl.style.setProperty('--focus',item.color)
-  for(const b of ringEl.querySelectorAll('button'))b.classList.toggle('preview',b.dataset.power===item.id)
-  centerEl.style.borderColor=item.color
- }
- POWER_LIST.forEach((p,i)=>{
-  const a=i*2*Math.PI/POWER_LIST.length
-  const b=document.createElement('button')
-  b.dataset.power=p.id;b.type='button'
-  b.setAttribute('aria-label',p.name)
-  b.style.setProperty('--pw-c',p.color)
-  b.style.setProperty('--pw-g',p.glow)
-  b.innerHTML=art(p)+'<kbd>'+('1234567890TR'[i])+'</kbd><small>'+p.name+'</small>'
-  b.onfocus=()=>previewPower(p)
-  b.style.left=(50+39*sin(a))+'%';b.style.top=(50-39*cos(a))+'%'
-  b.onpointerenter=()=>previewPower(p)
-  b.onclick=()=>select(p.id)
-  ringEl.append(b)
- })
- document.body.append(wheel)
- wheel.setAttribute('role','dialog');wheel.setAttribute('aria-label','Select a power')
- wheel.onclick=e=>{if(e.target===wheel)wheelOpen(false)}
+ const refreshDial=powerDial(wheel,POWER_LIST,art,id=>select(id),()=>wheelOpen(false))
  // Left-Rail Superpowers Quick-Switcher (matches reference showcase under radar)
  const rail=document.createElement('div')
  rail.id='pwRail';rail.hidden=true
@@ -933,11 +891,7 @@ export function createPowers(scene,W,ctx,people){
      ctx.ui().pause('root')
      document.getElementById('menu').style.visibility='hidden'
      wheel.hidden=false
-     for(const b of ringEl.querySelectorAll('button')){
-       b.classList.toggle('on',b.dataset.power===state.mode)
-       b.setAttribute('aria-pressed',String(b.dataset.power===state.mode))
-     }
-     previewPower(POWER_LIST.find(p=>p.id===state.mode)||POWER_LIST[8])
+     refreshDial(state.mode)
      sfx('uiOpen')
    }else{
      wheel.hidden=true

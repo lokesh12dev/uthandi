@@ -1,18 +1,18 @@
-import {clubRadio} from './radio.js?v=en20'
-import {dressClub} from './club.js?v=en20'
-import {createStreetCrowd} from './crowd.js?v=en20'
-import {loadPBRMaterial, placePH, waitAssetsReady} from './assets3d.js'
-import {makeEquipmentBuilders} from './equipment.js'
+import {clubRadio} from './radio.js?v=en21'
+import {dressClub} from './club.js?v=en21'
+import {createStreetCrowd} from './crowd.js?v=en21'
+import {loadPBRMaterial, placePH, approachRooms, waitAssetsReady} from './assets3d.js?v=en21'
+import {makeEquipmentBuilders} from './equipment.js?v=en21'
 import {ATHLETES} from './relay-cast.js'
 import {TOPICS,opening,SPEAKERS,topicLabel} from './dialogue.js?v=en3'
-import {play as sfx,setVolume} from './sfx.js?v=en20'
+import {play as sfx,setVolume} from './sfx.js?v=en21'
 import {loadRecorded} from './voices.js'
-import {chapter} from './chapter.js?v=en20'
-import {createPowers} from './powers.js?v=en20'
+import {chapter} from './chapter.js?v=en21'
+import {createPowers} from './powers.js?v=en21'
 import * as T from 'three'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle} from './atlas.js'
-import {E} from './ground.js?v=en20'
-import {Person,createPeople,CAST,makeDumbbell,makeBarbell} from './people.js?v=en20'
+import {E} from './ground.js?v=en21'
+import {Person,createPeople,CAST,makeDumbbell,makeBarbell} from './people.js?v=en21'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Body Mechanics destination inside the Forge world.
@@ -1993,10 +1993,25 @@ window.addEventListener('keydown',e=>{
  ctx.crowd=crowd
  // Small interior props are not visible through two sets of walls. Preserve
  // exterior furniture, signage, structural meshes and all collision geometry.
+ const phone=matchMedia('(pointer:coarse)').matches
+ const interior=[]
+ const stock=g.children.filter(m=>m.isInstancedMesh&&m.name.startsWith('Fit Mart / '))
  const details=g.children.filter(o=>o.name.startsWith('Asset_')&&o.position.x>31.6)
  function detailVisibility(view){
    const eye=ctx.camera.position
    const above=eye.y>7.7&&eye.x>26&&eye.x<54&&Math.abs(eye.z+280)<8
+   if(phone){
+     if(eye.y<11&&!ctx.game.driving)approachRooms(view.x,view.z)
+     const lobby=eye.y<8&&eye.x>20&&eye.x<54&&Math.abs(eye.z+280)<13
+     liftG.visible=lobby
+     cab.visible=lobby&&eye.x>18
+     desk.visible=lobby
+     const nearStock=eye.y<6&&(eye.x-43)**2+(eye.z+254)**2<22**2
+     for(const m of stock)m.visible=nearStock
+     for(const {mesh,x,z,r2} of interior){
+       mesh.visible=eye.y<9&&(eye.x-x)**2+(eye.z-z)**2<r2
+     }
+   }
    const nearGym=(view.x-40)**2+(view.z+280)**2<26**2&&eye.y<10
    // The solid deck occludes the whole exercise floor when viewed
    // from inside its footprint. Keep physics and schedules running.
@@ -2004,12 +2019,13 @@ window.addEventListener('keydown',e=>{
    // piece of equipment on the same frame at the entrance.
    for(const st of stations){
      const p=st.group.position
-     st.group.visible=!above&&nearGym&&((view.x-p.x)**2+(view.z-p.z)**2<19**2||view.x>25)
+     st.group.visible=!above&&nearGym&&(!phone||eye.x>23)&&((view.x-p.x)**2+(view.z-p.z)**2<19**2||view.x>25)
    }
    for(const o of details){
      const {x,z}=o.position
      const span=Math.abs(z+280)<9?19:21
-     o.visible=eye.y<10&&!(above&&Math.abs(z+280)<8)&&(view.x-x)**2+(view.z-z)**2<span*span
+     const behindDeck=phone&&o.position.y>=3.5&&Math.abs(z+280)<9&&eye.x<23
+     o.visible=!behindDeck&&eye.y<10&&!(above&&Math.abs(z+280)<8)&&(view.x-x)**2+(view.z-z)**2<span*span
    }
  }
  // Batch immutable shell parts per venue. Meshes with different base
@@ -2018,16 +2034,30 @@ window.addEventListener('keydown',e=>{
  for(const mesh of [...g.children]){
    if(!mesh.isMesh||mesh.isInstancedMesh||Array.isArray(mesh.material)||mesh.material.transparent||fans.includes(mesh)||!mesh.visible)continue
    const m=mesh.material
-   if(m.map&&!m.map.isCanvasTexture)continue
+   if(phone&&mesh.position.x>31&&mesh.position.y<6.5){
+     const {x,z}=mesh.position
+     const shop=Math.abs(z+280)>15
+     if((shop||x>34)&&mesh.geometry.attributes.position){
+       mesh.geometry.computeBoundingSphere()
+       const size=mesh.geometry.boundingSphere.radius
+       if(size<4.6){
+         // Keep shells, glazing and exterior signs resident. Interior art and
+         // fittings are submitted only when the camera approaches their room.
+         interior.push({mesh,x,z,r2:(17+2*size)**2})
+         continue
+       }
+     }
+   }
+   if(m.map&&(!phone||m.map.isVideoTexture)&&!m.map.isCanvasTexture)continue
    const tint=m.isMeshStandardMaterial&&!m.isMeshPhysicalMaterial&&!m.map&&!m.normalMap&&!m.roughnessMap&&!m.metalnessMap&&!m.aoMap&&!m.alphaMap&&!m.bumpMap&&!m.emissiveMap&&!m.vertexColors&&!m.envMap
    const zone=mesh.position.z< -292?0:mesh.position.z> -268?2:1
-   const key=[zone,mesh.castShadow,mesh.receiveShadow,mesh.renderOrder,mesh.geometry.index!==null,
+   const key=[zone,!phone&&mesh.castShadow,!phone&&mesh.receiveShadow,mesh.renderOrder,mesh.geometry.index!==null,
      tint?[m.side,m.roughness,m.metalness,m.emissive.getHex(),m.emissiveIntensity,m.flatShading,m.depthWrite,m.polygonOffset,m.envMapIntensity].join('/'):m.uuid].join('|')
    if(!batches.has(key))batches.set(key,{list:[],tint})
    batches.get(key).list.push(mesh)
  }
  for(const {list,tint} of batches.values()){
-   if(list.length<3)continue
+   if(list.length<(phone?2:3))continue
    const parts=list.map(m=>{
      m.updateMatrix()
      const part=m.geometry.clone().applyMatrix4(m.matrix)
@@ -2046,6 +2076,37 @@ window.addEventListener('keydown',e=>{
    const mesh=new T.Mesh(merged,material)
    mesh.castShadow=first.castShadow;mesh.receiveShadow=first.receiveShadow;mesh.renderOrder=first.renderOrder
    g.remove(...list);g.add(mesh)
+ }
+ if(phone){
+   // Static shell pieces only need their transforms calculated once.
+   g.matrixAutoUpdate=false
+   for(const part of g.children){
+     if(!part.isMesh||fans.includes(part)||part.children.length)continue
+     part.updateMatrix()
+     part.matrixAutoUpdate=false
+   }
+   // Fuse rigid parts in local coordinates. Sliding doors, the fan and lift
+   // motion retain independent transforms.
+   const moving=new Set([...westDoors,...eastDoors].map(d=>d.m).concat(cabinLeaves.map(d=>d.leaf)))
+   for(const group of [liftG,cab,desk,mon,chair,aframe,westGlassN]){
+     const buckets=new Map()
+     for(const part of group.children){
+       if(!part.isMesh||part.children.length||moving.has(part)||part.material.transparent||Array.isArray(part.material))continue
+       const key=part.material.uuid+':'+!!part.geometry.index
+       if(!buckets.has(key))buckets.set(key,[])
+       buckets.get(key).push(part)
+     }
+     for(const parts of buckets.values()){
+       if(parts.length<2)continue
+       const geos=parts.map(m=>{m.updateMatrix();return m.geometry.clone().applyMatrix4(m.matrix)})
+       const batch=mergeGeometries(geos)
+       geos.forEach(geo=>geo.dispose())
+       if(!batch)continue
+       const first=parts[0],mesh=new T.Mesh(batch,first.material)
+       mesh.castShadow=first.castShadow;mesh.receiveShadow=first.receiveShadow
+       group.remove(...parts);group.add(mesh)
+     }
+   }
  }
  const shadeTex=canvasTex(128,128,c=>{
    const gradient=c.createRadialGradient(64,64,2,64,64,63)
@@ -2161,7 +2222,8 @@ window.addEventListener('keydown',e=>{
        const gp=n.person.group.position,cp=ctx.camera.position
        const dist=Math.hypot(playerPos.x-gp.x,playerPos.z-gp.z)
        const camDist=Math.hypot(cp.x-gp.x,cp.y-(gp.y+1.45),cp.z-gp.z)
-       n.person.group.visible=n.isPolice||(n.isCrowd?camDist<58:dist<27&&cp.y<10)&&(ctx.game.driving||camDist>0.78)
+       const behindFloor=phone&&!n.isCrowd&&!n.isPolice&&gp.y>=upY-.1&&cp.x<23&&cp.y<3.5&&gp.x>34
+       n.person.group.visible=!behindFloor&&(n.isPolice||(n.isCrowd?camDist<58:dist<27&&cp.y<10)&&(ctx.game.driving||camDist>0.78))
        continue
      }
      const a=ctx.camera.position,b=people.player.group.position

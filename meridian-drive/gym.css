@@ -473,23 +473,6 @@ html.touch-play #touchPad.driving #steps{display:none!important}
 .powerArt{display:block;width:100%;height:100%;border-radius:50%;background-image:url('./assets/power-art.webp');background-size:400% 300%;pointer-events:none}
 #pwRail button .pw-ri{width:24px;height:24px;flex:none}
 #pwRail .powerArt{box-shadow:0 0 0 1px var(--pw-c)}
-#pwWheel .pw-ring.pw-ring{width:min(85vmin,calc(100dvh - 76px),672px);flex:none;container-type:inline-size;background:radial-gradient(circle,#050912 0 37%,#283947 37.2%,#121c27 37.7%,#080e17 69%,#51616e 69.5%,#0c111b 70%);box-shadow:0 18px 65px #000b,inset 0 0 28px #0009}
-#pwWheel .pw-ring::before{content:"";position:absolute;inset:1%;border-radius:50%;background:repeating-conic-gradient(from -15deg,#ffffff35 0 .25deg,transparent .3deg 30deg);pointer-events:none}
-#pwWheel .pw-ring button{isolation:isolate;width:18.2%;aspect-ratio:1;border-radius:50%;padding:0;background:#0b1420;border:2px solid #ffffff38;box-shadow:0 3px 8px #000b;transition:border-color .14s,transform .14s}
-#pwWheel .pw-ring button .powerArt{position:absolute;inset:0;z-index:-1}
-#pwWheel .pw-ring button::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(transparent 48%,#030711ba 78%,#030711 98%);z-index:-1}
-#pwWheel .pw-ring button small{position:absolute;bottom:8%;width:max-content;max-width:104%;font:800 clamp(8px,2cqw,14px)/1 Barlow,system-ui;text-transform:uppercase;letter-spacing:.025em;color:white;text-shadow:0 1px 3px #000,0 0 6px black;text-align:center}
-#pwWheel .pw-ring button kbd{display:grid;place-items:center;position:absolute;left:0;top:0;background:#0b111b;border:1px solid #ffffff73;color:#fff;width:24%;aspect-ratio:1;border-radius:32%;font:800 clamp(9px,2cqw,14px)/1 system-ui}
-#pwWheel .pw-ring button.on{border-color:var(--pw-c)}
-#pwWheel .pw-ring button.preview{transform:translate(-50%,-50%) scale(1.065);border-color:#fff;box-shadow:0 0 0 2px var(--pw-c),0 0 19px var(--pw-g)}
-#pwWheel .pw-ring button.preview kbd{background:var(--pw-c);border-color:white;color:#07101e}
-#pwWheel .pw-ring .pw-center{isolation:isolate;width:50%;overflow:hidden;border:2px solid;box-sizing:border-box;padding:0;display:block;text-align:center;box-shadow:0 0 0 5px #070c14,0 0 0 6px #ffffff30}
-#pwWheel #pwIcon{position:absolute;inset:0;width:100%;height:100%;z-index:-2;margin:0}
-#pwWheel .pw-center::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 28%,#070b1326 43%,#050912ed 68%,#050912 92%);z-index:-1}
-#pwWheel #pwTitle{position:absolute;top:59%;width:100%;font-size:clamp(14px,4.1cqw,30px);text-shadow:0 2px 6px black}
-#pwWheel #pwHint{position:absolute;top:71%;left:13%;width:74%;margin:0;text-wrap:balance;font:600 clamp(9px,2.15cqw,15px)/1.24 system-ui;color:#f2f7ff}
-@media(max-width:540px){#pwWheel .pw-ring.pw-ring{width:94vw;max-width:calc(100dvh - 80px)}#pwWheel .pw-legend{gap:6px;font-size:9px;padding:5px}}
-
 /* Phone launch and safe-area HUD. Reserve the centre for aiming. */
 #quickPlay,#rotateHint{display:none}
 .load{background:linear-gradient(180deg,#06151a88,#041219df),url('assets/stream/cover.webp') center/cover,#071621}
@@ -538,9 +521,7 @@ html.touch-play body:has(#touchPad.driving) #wanted{right:calc(var(--tr) + 156px
 }
 html.touch-play #pwWheel .pw-legend,html.touch-play #pwWheel kbd,html.touch-play #kitLegend{display:none}
 html.touch-play #pwWheel,html.touch-play #kit{backdrop-filter:none;animation:none}
-html.touch-play #pwWheel .pw-ring.pw-ring,html.touch-play #kit{width:min(97dvh,96vw,620px)!important;max-width:none}
-html.touch-play #pwWheel #pwHint{font-size:clamp(9px,2.7cqw,14px);top:74%}
-html.touch-play #pwWheel #pwTitle{font-size:clamp(11px,4cqw,23px)}
+html.touch-play #kit{width:min(97dvh,96vw,620px)!important;max-width:none}
 html.touch-play #gymCard,html.touch-play #gymCard.shopCard{max-height:90dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
 html.touch-play #touchPad #steps .tc-circle span{font-size:10px}
 html.touch-play #touchPad #steps .tc-micro span{font-size:8px}
@@ -583,7 +564,7 @@ html.touch-play #mission{background:#06111ce6!important}
  html.touch-play #touchPad #stick{width:clamp(88px,28dvw,130px)}
  html.touch-play #touchVitals{bottom:calc(var(--tb) + 6px);left:calc(var(--tl) + clamp(88px,28dvw,130px) + 18px)}
  html.touch-play #touchVitals .tv-bar{width:clamp(42px,8dvh,76px)}
- html.touch-play #pwWheel .pw-ring.pw-ring,html.touch-play #kit{width:min(96dvw,620px)!important}
+ html.touch-play #kit{width:min(96dvw,620px)!important}
  html.touch-play #gymCard,html.touch-play #gymCard.shopCard{max-height:90dvw!important;width:min(90dvh,620px)!important}
  html.touch-play #panel,html.touch-play .wide #panel{top:var(--tt);bottom:auto;max-height:calc(100dvw - var(--tt) - var(--tb));width:min(58dvh,460px);left:var(--tl);transform:none}
  html.touch-play #brand,html.touch-play #edition,html.touch-play #meta{display:none}
@@ -673,3 +654,55 @@ html.touch-play body:has(#touchPad.driving) #wanted{right:calc(var(--tr) + clamp
 html.touch-play #touchPad.driving .tc-seat{left:calc(var(--tl) + clamp(116px,40dvmin,196px) + 49px)}
 html.touch-play body:has(#touchPad.driving) .spd-nit{display:none}
 html.touch-play #touchPad.driving .tc-pedals button{font-size:clamp(11px,3.3dvmin,14px)}
+
+/* The entire wedge is the hit target. Local coordinates keep artwork and
+   type upright as the selector scales down to a short landscape screen. */
+body #pwWheel{background:radial-gradient(ellipse,#08091a38,#050716b0);backdrop-filter:none;touch-action:none;user-select:none;overflow:hidden}
+#pwWheel .pw-ring{width:min(67vw,calc(100dvh - 80px),680px);aspect-ratio:1;border-radius:50%;position:relative;container-type:inline-size;isolation:isolate;
+ background:conic-gradient(from -35deg,#b797ed,#edfaff,#7e94bc,#68c4fd,#637897,#c794fe,#8c8da6,#b797ed);
+ box-shadow:0 8px 36px #010310aa,0 0 0 3px #090a18ad,0 0 26px #7f68db70}
+html.touch-play #pwWheel .pw-ring{width:min(92dvmin,66dvmax,660px)}
+#pwWheel .pw-ring button{position:absolute;padding:0;border:0;background:radial-gradient(ellipse at var(--cx) var(--cy),#263449,#0b0f21 68%,#07091a);color:white;cursor:pointer;isolation:isolate;overflow:hidden;touch-action:none;outline:none}
+#pwWheel .pw-ring button>*{pointer-events:none}
+#pwWheel .pw-ring button::before{content:'';position:absolute;inset:0;background:linear-gradient(var(--angle),transparent 38%,var(--pw-c));opacity:.16}
+#pwWheel .pw-ring button .powerArt{position:absolute;top:calc(var(--cy) - 2.2cqw);left:var(--cx);width:32cqw;height:32cqw;transform:translate(-50%,-50%);border-radius:0;
+ mask-image:radial-gradient(ellipse,#000 35%,#000d 52%,transparent 71%)}
+#pwWheel .pw-ring button small{position:absolute;left:var(--cx);top:calc(var(--cy) + 8.4cqw);transform:translate(-50%,-50%);font:800 clamp(10px,3.45cqw,23px)/1 Barlow,system-ui;white-space:nowrap;text-transform:uppercase;letter-spacing:.035em;text-shadow:0 1px 2px black,0 0 6px #02020a,0 0 11px black}
+#pwWheel .pw-ring button kbd{position:absolute;top:calc(var(--cy) - 6.5cqw);left:calc(var(--cx) - 7cqw);transform:translate(-50%,-50%);font:700 2cqw/1 system-ui;color:#fff;background:#090e1ed9;border:1px solid #ffffff6b;padding:.36cqw .8cqw;border-radius:.7cqw}
+#pwWheel .pw-ring button:is(.preview,:focus-visible)::before{opacity:.95}
+#pwWheel .pw-ring button:is(.preview,:focus-visible) .powerArt{filter:brightness(1.14);mask-image:radial-gradient(ellipse,#000 46%,transparent 71%)}
+#pwWheel .pw-ring button:is(.preview,:focus-visible) small{color:#fff;text-shadow:0 1px 4px #000,0 0 7px var(--pw-c)}
+#pwWheel .pw-ring button.pw-side{--cx:50%;--cy:50%;--angle:0deg;width:20cqw;aspect-ratio:1;border:1px solid #becde88c;border-radius:22%;transform:translate(-50%,-50%);box-shadow:0 4px 10px #07081570}
+#pwWheel .pw-ring button.pw-side .powerArt{width:23cqw;height:23cqw}
+#pwWheel .pw-ring button.pw-side small{top:81%}
+#pwWheel .pw-ring button.pw-side kbd{top:14%;left:14%}
+#pwWheel .pw-ring button.on{background:linear-gradient(var(--angle),#090c1f 36%,var(--pw-c))}
+#pwWheel .pw-ring button.on small::before{content:'◆ ';color:var(--pw-c);font-size:.65em;vertical-align:middle}
+#pwWheel .pw-center{position:absolute;inset:30%;isolation:isolate;overflow:hidden;cursor:pointer;border-radius:50%;border:1px solid var(--focus);background:radial-gradient(ellipse at top,#231b40,#090b1d 74%);text-align:center;box-shadow:0 0 0 .85cqw #0c0c20,0 0 0 1cqw #6b6989,0 0 3cqw var(--focus)}
+#pwWheel .pw-center::after{content:'';position:absolute;top:79%;left:33%;width:34%;height:.55cqw;background:var(--focus);box-shadow:0 0 1.5cqw var(--focus)}
+#pwWheel #pwIcon{position:absolute;inset:0;z-index:-1}
+#pwWheel #pwIcon svg{width:56%;height:auto;margin-top:10%;filter:drop-shadow(0 0 2cqw #8f55ff66)}
+#pwWheel #pwIcon .powerArt{mask-image:linear-gradient(#000 35%,transparent 76%)}
+#pwWheel #pwTitle{position:absolute;top:58%;left:0;right:0;font:800 4.5cqw/1 Barlow,system-ui;letter-spacing:.04em;color:white;text-transform:uppercase;text-shadow:0 1px 5px #060312}
+#pwWheel #pwHint{display:none}
+html:not(.touch-play) #pwWheel .portrait #pwHint{display:block;position:absolute;left:12%;right:12%;top:70%;font:600 1.82cqw/1.2 system-ui;text-wrap:balance;color:#eef6ff}
+html:not(.touch-play) #pwWheel .portrait::after{display:none}
+@media(orientation:portrait){html:not(.touch-play) #pwWheel .pw-legend{display:none}}
+
+#pwWheel .pw-ring button[data-power=cloak] kbd,#pwWheel .pw-ring button[data-power=fly] kbd{left:calc(var(--cx) + 7cqw)}
+html.touch-play #fps{top:auto;bottom:var(--tb);left:50%;right:auto;transform:translateX(-50%);font:700 11px/1.2 system-ui;pointer-events:none;white-space:nowrap;backdrop-filter:none;background:#04111cda;border-radius:6px;padding:5px 9px}
+
+/* Installable app: a quiet second action on the launch screen and a short
+   platform-aware sheet. Nothing here touches the running game. */
+#installApp[hidden],#installSheet[hidden],#installIos[hidden]{display:none}
+#installApp{border:1px solid #aaf9da7a;background:#061a2088;color:#bdf5e3;border-radius:5px;padding:9px 18px;font:700 11px system-ui;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(3px)}
+#installApp:active{background:#aaf9da22}
+#installSheet{position:fixed;inset:0;z-index:990;display:grid;place-items:center;padding:6vw;background:#02090dbd;backdrop-filter:blur(7px);font-family:system-ui,sans-serif;color:#e7f4ef}
+#installSheet .installCard{position:relative;width:min(430px,100%);max-height:86dvh;overflow:auto;border:1px solid #9ff0d24d;border-radius:16px;padding:24px 22px 18px;background:linear-gradient(165deg,#0d2229f7,#061219fa);box-shadow:0 30px 80px #000b}
+#installSheet h2{margin:0 0 7px;font:800 23px/1.15 Barlow,system-ui;letter-spacing:.01em}
+#installSheet p{margin:0 0 13px;color:#c2d5cf;font-size:14px;line-height:1.5}
+#installSheet ol{margin:0 0 14px;padding-left:22px;color:#d9e8e3;font-size:14px;line-height:1.65}
+#installSheet ol b{color:#aaf9da}
+#installSheet .installNote{font-size:12px;color:#8fa8a1;margin:0}
+#installClose{position:absolute;right:10px;top:8px;width:36px;height:36px;border:0;border-radius:50%;background:#ffffff10;color:#dff;font:400 24px/1 system-ui;cursor:pointer}
+#installClose:active{background:#ffffff22}

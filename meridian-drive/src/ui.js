@@ -1,7 +1,7 @@
 import {mouseLook} from './mouse.js'
-import {skies} from './climate.js?v=en20'
+import {skies} from './climate.js?v=en21'
 import {depots,spot,clamp,PI} from './atlas.js'
-import {createRadar} from './radar.js?v=en20'
+import {createRadar} from './radar.js?v=en21'
 const icons={
  play:'M4 12h15m-6-6 6 6-6 6',
  pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
@@ -68,9 +68,10 @@ export function hud(api){
    panel.innerHTML=heading('NORTHVALE','Map')+'<div class="mapList">'+depots.map(([name],i)=>'<button class="row" data-act="d'+i+'"><em>0'+(i+1)+'</em><span>'+name+'</span>'+icon('play')+'</button>').join('')+'</div><p class="foot">'+tip+'</p><div id="chart"><canvas width="680" height="916"></canvas></div>'
    drawMap()
   }else if(p==='settings'){
+   const phone=matchMedia('(pointer:coarse)').matches
    const bar=(k,title,lo,hi)=>'<label><span>'+title+'</span><output>'+Math.round(s[k]*100)+'%</output><input aria-label="'+title+'" type="range" data-id="'+k+'" min="'+lo+'" max="'+hi+'" value="'+Math.round(s[k]*100)+'"></label>'
-   panel.innerHTML=heading('FORGE','Settings')+'<div class="quality">'+['Low','High','Ultra'].map((t,i)=>'<button class="'+(s.quality===i?'active':'')+'" data-act="q'+i+'">'+t+'</button>').join('')+'</div>'+
-    bar('ev','Brightness',60,165)+bar('sensitivity','Mouse sensitivity',15,190)+bar('blur','Blur',0,100)+bar('volume','Volume',0,100)+
+   panel.innerHTML=heading('FORGE','Settings')+'<div class="quality">'+(phone?['Smooth','Balanced','Sharp']:['Low','High','Ultra']).map((t,i)=>'<button class="'+(s.quality===i?'active':'')+'" data-act="q'+i+'">'+t+'</button>').join('')+'</div>'+
+    bar('ev','Brightness',60,165)+bar('sensitivity','Mouse sensitivity',15,190)+(phone?'':bar('blur','Blur',0,100))+bar('volume','Volume',0,100)+
     row('speech','Spoken dialogue','sliders',s.speech?'On':'Off')+row('guidance','Direction arrow','pin',s.guidance?'On':'Off')+row('stats','Show FPS','sliders',s.showFps?'Yes':'No')+row('screen','Fullscreen','play',key('F11'))+row('customHud','Edit touch layout','sliders')+(document.documentElement.classList.contains('touch-play')&&matchMedia('(any-pointer:fine)').matches?row('layout','Switch to desktop','foot'):'')+row('keys','Controls','auto')+row('credits','Credits','pin','M. Lokesh')
    for(const o of panel.querySelectorAll('input'))o.oninput=()=>{
     s[o.dataset.id]=o.value/100;o.previousElementSibling.value=o.value+'%';audio.volume(s.volume);dirty=true;save()
@@ -195,7 +196,7 @@ export function hud(api){
   now+=dt
   const drive=g.driving
   get('fps').hidden=!s.showFps||hide
-  set(get('fps'),'<i></i>'+(fps||'—')+' FPS')
+  if(s.showFps)set(get('fps'),'<i></i>'+(fps||'—')+' FPS · P95 '+(api.p95||'—')+' ms')
   radar.update(dt,now,!hide)
   if(hide)return
   const stars=api.traffic?.patrol?.stars??0

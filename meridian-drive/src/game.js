@@ -1,27 +1,27 @@
 import {viewport} from './screen.js'
-import {warmCast} from './people.js?v=en20'
+import {warmCast} from './people.js?v=en21'
 import {ATHLETES} from './relay-cast.js'
 import {direct} from './tour.js'
 import * as T from 'three'
-import {installTouch} from './touch.js?v=en20'
+import {installTouch} from './touch.js?v=en21'
 const mobile=matchMedia('(pointer:coarse), (hover:none) and (any-pointer:coarse)').matches
 import {makeWorld,clamp} from './atlas.js'
-import {createArchitecture} from './architecture.js?v=en20'
-import {createGround} from './ground.js?v=en20'
+import {createArchitecture} from './architecture.js?v=en21'
+import {createGround} from './ground.js?v=en21'
 import {roadsides} from './streets.js?v=en3'
-import {climate,makeProbe,skies} from './climate.js?v=en20'
-import {createBMW} from './bmw.js?v=en20'
-import {createTraffic} from './traffic.js?v=en20'
-import {createFlora} from './flora.js?v=en20'
-import {Soundscape} from './sound.js?v=en20'
-import {controller} from './control.js?v=en20'
+import {climate,makeProbe,skies} from './climate.js?v=en21'
+import {createBMW} from './bmw.js?v=en21'
+import {createTraffic} from './traffic.js?v=en21'
+import {createFlora} from './flora.js?v=en21'
+import {Soundscape} from './sound.js?v=en21'
+import {controller} from './control.js?v=en21'
 import {makeExhaust} from './exhaust.js?v=en3'
 import {makeBrakes} from './brakes.js?v=en3'
 import {makeWake} from './wake.js'
 import {primeMap} from './prime.js'
 import {finish} from './finish.js?v=en7'
-import {hud} from './ui.js?v=en20'
-import {createGym,registerSite} from './gym.js?v=en20'
+import {hud} from './ui.js?v=en21'
+import {createGym,registerSite} from './gym.js?v=en21'
 
 export async function start(qa){
  // Select smaller texture sets before requests start, including imported club surfaces.
@@ -48,8 +48,10 @@ export async function start(qa){
  })
  const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:!!qa})
  renderer.toneMapping=T.ACESFilmicToneMapping
- renderer.shadowMap.enabled=!mobile||settings.quality>0;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
+ renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(60,16/9,.155,6200)
+ // The world origin is fixed. Let Three propagate only dirty branches.
+ scene.matrixAutoUpdate=false
  const stage=(text,count)=>{
    const el=document.getElementById('stage')
    if(!el)return
@@ -59,7 +61,7 @@ export async function start(qa){
  const audio=new Soundscape(),compose=finish(renderer)
  let scale=1,slow=0,fast=0
  const resize=()=>{
-   renderer.shadowMap.enabled=!mobile||settings.quality>0
+   renderer.shadowMap.enabled=!mobile
    const {w,h}=viewport()
    const ratio=Math.min(window.devicePixelRatio,mobile?[1.15,1.32,1.55][settings.quality]:[.88,1,1.38][settings.quality],Math.sqrt((mobile?[.44e6,.78e6,1.55e6]:[1.1e6,2.08e6,3.69e6])[settings.quality]/(innerWidth*innerHeight)))
    renderer.setDrawingBufferSize(w,h,ratio*scale)
@@ -79,7 +81,7 @@ export async function start(qa){
  if(normalCast)warmCast(ATHLETES.slice(1))
  const wake=makeWake(scene),exhaust=makeExhaust(scene,car,audio),brakes=makeBrakes(scene,car,world)
  const probe=makeProbe(renderer,scene,car,arch,ground)
- probe.enable(settings.quality>0)
+ probe.enable(!mobile&&settings.quality>0)
  stage('Setting up lighting',7)
  let ui,weather=-1,t=0,full=true,frame=0,last=performance.now(),mark=last,ticks=0,fps=0
  const game=controller({world,bmw:car,traffic,camera,audio,settings,notice:s=>ui.notice(s)})
@@ -118,17 +120,19 @@ export async function start(qa){
    const near=game.driving||game.distance()<235
    // Stagger cube passes and sun shadow updates. Keep distant scenery
    // out of the most expensive frames at road speed.
-   if(full)probe.enable(settings.quality>0)
-   if(settings.quality>0&&!inside&&near&&(game.driving?frame%4!==0:probe.warming||frame%180===1))probe.sample(false,t,settings.quality)
+   if(full)probe.enable(!mobile&&settings.quality>0)
+   if(!mobile&&settings.quality>0&&!inside&&near&&(game.driving?frame%4!==0:probe.warming||frame%180===1))probe.sample(false,t,settings.quality)
    car.root.visible=near
    const roadReflection=game.driving||Math.hypot(camera.position.x-32,camera.position.z+280)>50
-   ground.reflect(renderer,camera,car,settings.quality,t,game.driving,roadReflection,force||full)
+   ground.reflect(renderer,camera,car,mobile?0:settings.quality,t,game.driving,roadReflection,force||full)
    // Avoid shadow-map stalls on door threshold transitions; static indoor lights don't move.
    // On foot at sprint speed a 6-frame shadow cadence strobes ~64 cm per
    // update; tighten to 3 only when actually moving fast, so walking cost
    // stays close to baseline.
    renderer.shadowMap.needsUpdate=force||full||frame%(inside?32:settings.quality===2?2:game.driving?4:game.walk.speed>4?3:6)===0
-   const directRender=settings.quality===1&&!settings.blur
+   // On tile-based phone GPUs, multisampled HDR resolves, AO and cube
+   // captures can dominate a frame. Spend higher presets on detail instead.
+   const directRender=mobile||(settings.quality===1&&!settings.blur)
    compose(scene,camera,game,directRender?0:settings.quality,sky,t,car,settings.blur)
    full=false
    ui.sync(dt,fps)
@@ -164,28 +168,34 @@ export async function start(qa){
  if(qa)probe.sample(true,0,settings.quality)
  draw(.016,true)
  if(qa){await (await import('../tools/qa.js')).inspect(api);return}
- let next=0,mode=''
+ const gaps=new Float32Array(180)
+ let next=0,mode='',samples=0
+ api.p95=0
  function render(now){
    const interval=ui.mode==='play'?1000/60:ui.mode==='intro'?1000/24:500
    if(mode!==ui.mode){
      mode=ui.mode
      next=last=mark=now
-     ticks=fps=0
+     ticks=fps=samples=api.p95=0
    }
-   if(!document.hidden&&(now+.65>=next||ui.dirty||full)){
+   if(!document.hidden&&!(mode==='pause'&&api.powers.wheelVisible&&!full)&&(now+.65>=next||ui.dirty||full)){
+     if(mode==='play'&&now>last&&samples<gaps.length)gaps[samples++]=now-last
      const dt=clamp((now-last)*.001,0,.09)
      next=ui.dirty||full?now+interval:Math.max(now+interval*.5,next+interval)
      last=now
      if(now-mark>750){
        fps=Math.round(ticks*1000/(now-mark));ticks=0;mark=now
+       if(samples&&settings.showFps)api.p95=Math.round(gaps.subarray(0,samples).sort()[Math.ceil(samples*.95)-1])
+       samples=0
        // Hysteresis keeps transitions and shader warmup from resizing every frame.
-       if(mode==='play'&&settings.quality<2&&innerWidth*innerHeight>150000){
+       if(mode==='play'&&(mobile||settings.quality<2)&&innerWidth*innerHeight>150000){
          slow=fps<52?slow+1:0;fast=fps>=55?fast+1:0
-         const nextScale=slow>=2?Math.max(.76,scale-.12):fast>=12?Math.min(1,scale+.12):scale
+         const floor=mobile?[.78,.70,.62][settings.quality]:.76
+         const nextScale=slow>=2?Math.max(floor,scale-.12):fast>=12?Math.min(1,scale+.12):scale
          if(nextScale!==scale){scale=nextScale;slow=fast=0;resize()}
        }else{
          slow=fast=0
-         if(scale!==1&&settings.quality===2){scale=1;resize()}
+         if(!mobile&&scale!==1&&settings.quality===2){scale=1;resize()}
        }
      }
      ticks++
