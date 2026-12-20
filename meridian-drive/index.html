@@ -11,18 +11,18 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23081319'/%3E%3Cpath d='M9 26V6h15M9 16h11' fill='none' stroke='%23bcf5dc' stroke-width='4' stroke-linecap='square'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css?v=en3">
 <link rel="stylesheet" href="touch.css?v=en3">
-<link rel="preload" href="./assets/stream/m8.bin" as="fetch" crossorigin fetchpriority="high">
+<link rel="preload" href="./assets/stream/m8-v2.bin" as="fetch" crossorigin fetchpriority="high">
 <link rel="preload" href="./assets/stream/metro/lucaalt.glb.bin" as="fetch" crossorigin>
-<link rel="preload" href="./assets/people/metro/action.json?v=en19" as="fetch" crossorigin>
+<link rel="preload" href="./assets/people/metro/action.json?v=en20" as="fetch" crossorigin>
 <link rel="preload" as="image" href="./assets/power-art.webp" fetchpriority="low">
-<link rel="stylesheet" href="gym.css?v=en19">
+<link rel="stylesheet" href="gym.css?v=en20">
 <script type="importmap">
 {"imports":{"three":"./vendor/package/build/three.module.js","three/addons/":"./vendor/package/examples/jsm/"}}
 </script>
 <link rel="modulepreload" href="./vendor/package/build/three.module.js">
 <link rel="modulepreload" href="./vendor/package/examples/jsm/loaders/GLTFLoader.js">
 <link rel="preload" href="./assets/stream/sky.hdr" as="fetch" crossorigin>
-<link rel="modulepreload" href="./src/game.js?v=en19">
+<link rel="modulepreload" href="./src/game.js?v=en20">
 </head>
 <body style="margin:0;background:#111315;color:white">
 <canvas id="world" style="width:100vw;height:100vh;display:block"></canvas>
@@ -76,7 +76,7 @@ window.addEventListener('error',e=>fail(e.error||e.message+' '+e.filename+':'+e.
 window.addEventListener('unhandledrejection',e=>fail(e.reason))
 if(qa)console.error=(...args)=>fail('ERR '+args.join(' '))
 try{
-  const game=await import('./src/game.js?v=en19')
+  const game=await import('./src/game.js?v=en20')
   await game.start(qa)
   if(!qa&&failure.hidden)host?.postMessage('ready')
 }catch(error){fail(error)}

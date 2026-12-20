@@ -5,7 +5,7 @@ function load(){
   try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}
 }
 export function bindLayout(pad){
-  const nodes=[...pad.querySelectorAll('#stick,#steps button,.tc-top,.tc-seat,.tc-turn button,.tc-pedals button')]
+  const nodes=[...pad.querySelectorAll('#driveWheel,#stick,#steps button,.tc-top,.tc-seat,.tc-turn button,.tc-pedals button')]
   const id=n=>n.id||n.classList[0]
   let saved=load(),draft=null
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))

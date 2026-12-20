@@ -625,3 +625,51 @@ html.touch-play #layoutEditor section{top:22%;bottom:auto;max-width:96%;gap:6px;
  html.touch-play #forge[open]{position:fixed;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(90deg);margin:0;max-width:none;max-height:90dvw;width:min(70dvh,480px);padding:12px 16px}
  html.touch-play #forge .cover{display:none}
 }
+
+/* Two-pedal driving layout. dvmin follows the short side in rotated play. */
+#touchPad #driveWheel,html.touch-play #touchPad.driving.wheelMode .tc-turn{display:none}
+html.touch-play #touchPad.driving.wheelMode #driveWheel{
+ display:block;left:calc(var(--tl) + 6px);bottom:var(--tb);width:clamp(116px,40dvmin,196px);
+ aspect-ratio:1;touch-action:none;pointer-events:auto;border-radius:50%;
+ box-shadow:0 4px 10px #0005;opacity:.94
+}
+#touchPad #driveWheel svg{display:block;width:100%;height:100%;pointer-events:none}
+html.touch-play #touchPad.driving .tc-pedals{
+ --pedal:clamp(62px,19dvmin,87px);display:grid;grid-template-columns:repeat(2,var(--pedal));
+ grid-template-rows:clamp(88px,29dvmin,138px);
+ gap:clamp(6px,2dvmin,12px);transform:none;align-items:end;justify-items:center
+}
+html.touch-play #touchPad.driving .tc-pedals button{
+ font:800 10px/1 Barlow,system-ui;letter-spacing:.035em;text-transform:uppercase;
+ background:linear-gradient(155deg,#222d38eb,#080f17d9);border:1px solid #ffffff75;
+ border-radius:12px;box-shadow:inset 0 1px 1px #fff3,0 2px 5px #0004;width:100%;padding:0
+}
+html.touch-play #touchPad.driving .tc-pedals :is(.tc-brake,.tc-gas){
+ --accent:#e1e9f0;height:86%;grid-row:1;color:var(--accent);gap:7px
+}
+html.touch-play #touchPad.driving .tc-pedals .tc-brake{--accent:#ffad98}
+html.touch-play #touchPad.driving .tc-pedals .tc-gas{--accent:#a2ffdb;height:100%}
+html.touch-play #touchPad.driving .tc-pedals :is(.tc-brake,.tc-gas) svg{display:none}
+html.touch-play #touchPad.driving .tc-pedals :is(.tc-brake,.tc-gas)::before{
+ content:'';width:58%;height:48%;border-radius:5px;
+ background:repeating-linear-gradient(#12181d 0 3px,transparent 3px 7px) center/73% 84% no-repeat,
+ linear-gradient(120deg,#717e89,#e7edf0 29%,#93a0ab 70%,#d1dce6);
+ box-shadow:inset 0 1px 1px white,0 3px 1px #0008
+}
+html.touch-play #touchPad.driving .tc-pedals .tc-gas::before{height:60%;width:48%}
+html.touch-play #touchPad.driving .tc-pedals button.pressed{background:#115761e8;border-color:var(--accent,#92ffe6)}
+html.touch-play #touchPad.driving .tc-pedals button.pressed::before{transform:translateY(3px)}
+html.touch-play #touchPad.driving #steer{width:60px;height:38px;font-size:11px}
+html.touch-play #touchPad.driving .tc-seat{bottom:var(--tb);height:38px;font-size:11px;padding:0 11px}
+html.touch-play body:has(#touchPad.driving) #heldItem{display:none!important}
+html.touch-play body:has(#touchPad.driving) #wanted{top:calc(var(--tt) + 5px);right:calc(var(--tr) + 180px);font-size:14px}
+html.touch-play body:has(#touchPad.driving) .spd-dial{backdrop-filter:none;width:clamp(72px,24dvmin,96px);height:clamp(72px,24dvmin,96px)}
+html.touch-play body:has(#touchPad.driving) .spd-mid b{font-size:clamp(18px,6dvmin,26px)}
+html.touch-play body:has(#touchPad.driving) .spd-gear{margin-top:2px;height:14px}
+html.touch-play body:has(#touchPad.driving) .spd-nit{bottom:6px;width:34px;height:3px}
+
+html.touch-play body:has(#touchPad.driving) #readout{display:block!important;min-width:0!important;width:max-content!important}
+html.touch-play body:has(#touchPad.driving) #wanted{right:calc(var(--tr) + clamp(72px,24dvmin,96px) + 62px)!important;top:calc(var(--tt) + 7px)!important;padding:6px 5px 6px 8px;background:#0e1825a6;border-radius:7px}
+html.touch-play #touchPad.driving .tc-seat{left:calc(var(--tl) + clamp(116px,40dvmin,196px) + 49px)}
+html.touch-play body:has(#touchPad.driving) .spd-nit{display:none}
+html.touch-play #touchPad.driving .tc-pedals button{font-size:clamp(11px,3.3dvmin,14px)}

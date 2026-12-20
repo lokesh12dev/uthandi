@@ -1,5 +1,6 @@
+import {installWheel} from './wheel.js?v=en20'
 import {point,bounds} from './screen.js'
-import {bindLayout} from './hud-layout.js?v=en19'
+import {bindLayout} from './hud-layout.js?v=en20'
 const paths={
  pause:'M8 5v14m8-14v14',
  camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 0-8 0 4 4 0 0 0 8 0',
@@ -62,10 +63,9 @@ export function installTouch(api){
   button(left,'KeyA','left','Left')
   button(left,'KeyD','right','Right')
   const right=cluster('pedals')
-  const boost=button(right,'ShiftLeft','boost','Nitro',true)
-  const drift=button(right,'Space','drift','Handbrake',true)
-  const brake=button(right,'KeyS','brake','Brake',true)
-  const gas=button(right,'KeyW','gas','Gas',true)
+  button(right,'KeyS','brake','Reverse',true)
+  button(right,'KeyW','gas','Forward',true)
+  const releaseWheel=installWheel(pad,g)
   const seat=button(pad,'KeyF','seat','Get in',true)
   function label(b,text){
     b.lastElementChild.textContent=text
@@ -83,12 +83,26 @@ export function installTouch(api){
   const steer=document.createElement('button');steer.id='steer';steer.textContent='Stick';top.append(steer)
   let pointer=null,pace=0
   function center(){
+    releaseWheel()
     pointer=null;stick.firstChild.style.transform=''
     g.walk.forward=g.walk.side=g.walk.steer=0
   }
+  const modes=['Wheel','Stick','Arrows']
+  let steering=0
+  try{steering=Math.max(0,modes.indexOf(localStorage.getItem('forge.steering')))}catch{}
+  function setMode(){
+    pad.classList.toggle('steering',steering===1)
+    pad.classList.toggle('wheelMode',steering===0)
+    steer.textContent=modes[steering]
+    steer.setAttribute('aria-label',modes[steering]+' · switch steering')
+  }
+  setMode()
   steer.onpointerdown=e=>{
     e.stopPropagation();center()
-    steer.textContent=pad.classList.toggle('steering')?'Arrows':'Stick'
+    steering=(steering+1)%modes.length
+    setMode()
+    try{localStorage.setItem('forge.steering',modes[steering])}catch{}
+    layout.apply()
   }
   function axis(e){
     if(e.pointerId!==pointer)return
@@ -377,7 +391,7 @@ export function installTouch(api){
   pad.addEventListener('pointermove',e=>{
     if(!holds.has(e.pointerId))return
     const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('#touchPad .tc-turn button, #touchPad .tc-pedals button')
-    if(b)hold(e.pointerId,b)
+    if(b&&!b.dataset.auto)hold(e.pointerId,b)
   })
   pad.addEventListener('click',e=>{
     const b=e.target.closest('button')
@@ -420,11 +434,8 @@ export function installTouch(api){
       reset()
       driving=g.driving
       pad.classList.toggle('driving',driving);requestAnimationFrame(()=>layout.apply())
-      camera.hidden=lights.hidden=drift.hidden=!driving
+      camera.hidden=lights.hidden=!driving
       locate.hidden=driving
-      label(boost,driving?'Nitro':'Run')
-      label(gas,driving?'Gas':'Forward')
-      label(brake,driving?'Brake':'Back')
       label(seat,driving?'Exit':'Get in')
     }
     if(!driving)syncContextControls()
@@ -451,7 +462,7 @@ export function installTouch(api){
         ['Primary Circle','Auto-adapts: Fire, Throw Hammer/Shield, Beam, Slam, or Punch'],
         ['Arc Circles','Auto-adapt: Scope & Quick Shield (Gun), Up/Down/Boost (Fly), Guard & Gun'],
         ['Get in','Walk up to the car and get in'],
-        ['Brake','Reverse after stopping'],['Nitro','Boost speed'],['Handbrake','Start a drift'],
+        ['Wheel','Turn the rim or drag the hub. Tap Wheel to change steering.'],['Forward / Reverse','Hold to accelerate. The opposite pedal brakes before changing direction.'],
         ['View','Switch 1st / 3rd person'],['Pause','Map, weather and settings']
       ]){
         const row=document.createElement('div')

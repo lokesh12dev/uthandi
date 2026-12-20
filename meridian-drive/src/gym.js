@@ -1,18 +1,18 @@
-import {clubRadio} from './radio.js?v=en19'
-import {dressClub} from './club.js?v=en7'
-import {createStreetCrowd} from './crowd.js?v=en19'
+import {clubRadio} from './radio.js?v=en20'
+import {dressClub} from './club.js?v=en20'
+import {createStreetCrowd} from './crowd.js?v=en20'
 import {loadPBRMaterial, placePH, waitAssetsReady} from './assets3d.js'
 import {makeEquipmentBuilders} from './equipment.js'
 import {ATHLETES} from './relay-cast.js'
 import {TOPICS,opening,SPEAKERS,topicLabel} from './dialogue.js?v=en3'
-import {play as sfx,setVolume} from './sfx.js?v=en19'
+import {play as sfx,setVolume} from './sfx.js?v=en20'
 import {loadRecorded} from './voices.js'
-import {chapter} from './chapter.js?v=en19'
-import {createPowers} from './powers.js?v=en19'
+import {chapter} from './chapter.js?v=en20'
+import {createPowers} from './powers.js?v=en20'
 import * as T from 'three'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle} from './atlas.js'
-import {E} from './ground.js?v=en19'
-import {Person,createPeople,CAST,makeDumbbell,makeBarbell} from './people.js?v=en19'
+import {E} from './ground.js?v=en20'
+import {Person,createPeople,CAST,makeDumbbell,makeBarbell} from './people.js?v=en20'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Body Mechanics destination inside the Forge world.
@@ -1399,8 +1399,8 @@ function startExercise(st,person,isPlayer=false,opts={}){
   if(st.props==='dumbbellR'&&st.parts.dR){
     st.parts.dR.visible=true
   }
-  if(!opts.initial){
-    try{ctx.audio.cue(st.type==='treadmill'?'treadmill':'plates')}catch{}
+  // Avoid broadcasting all NPC equipment sounds across the district.
+  if(isPlayer&&!opts.initial){
     sfx(st.type==='treadmill'?'treadmill':st.type==='bike'?'bike':'plates')
   }
   if(isPlayer){
@@ -1480,7 +1480,7 @@ function exerciseTick(dt,t){
     if(st.parts.beltTex)st.parts.beltTex.offset.y=(s.t*3.5)%1
     st.parts.display?.(s.t)
     st.group.userData.lifts?.forEach(l=>l.position.y=.345*s.osc)
-    if((st.type==='benchPress'||st.type==='squat')&&s.cycle>0.92&&t-s.cueAt>1.4){s.cueAt=t;try{ctx.audio.cue('rep')}catch{}}
+    if(isPlayer&&(st.type==='benchPress'||st.type==='squat')&&s.cycle>0.92&&t-s.cueAt>1.4){s.cueAt=t;try{ctx.audio.cue('rep')}catch{}}
     if(isPlayer){
       const cam=ctx.camera
       if(!s.camInit||cam.position.distanceTo(st.camPos)>7){cam.position.copy(st.camPos);s.camInit=true}
@@ -2090,9 +2090,9 @@ window.addEventListener('keydown',e=>{
    // doors swing when someone is near the entrance
    const wk=ctx.game.walk
    let nearDoor=!ctx.game.driving&&(wk.air||0)<3&&Math.hypot(wk.x-25.5,wk.z+280)<4.8
+   if(nearDoor&&!doorWas&&ctx.uiMode()==='play')ctx.audio.cue('reception')
+   doorWas=nearDoor
    if(!nearDoor&&people.loaded)for(const npc of npcs.values()){const pos=npc.person.group.position;if(Math.hypot(pos.x-25.5,pos.z+280)<4.5){nearDoor=true;break}}
-   if(nearDoor&&!doorWas){try{ctx.audio.cue('door')}catch{};sfx('door')}
-   doorWas=!!nearDoor
    doorOpen01+=((nearDoor?1:0)-doorOpen01)*min(1,dt*10)
    for(const d of doorLeaves){
      d.angle=d.dir*1.85*doorOpen01
@@ -2143,7 +2143,7 @@ window.addEventListener('keydown',e=>{
      }
    }else combat.block=false
    setVitals()
-   shopTick(dt,wk);radioTick();story.tick(dt);crowd.tick(worldDt,ctx.game.driving?ctx.game.car:wk,combatTick,ctx.uiMode()==='play'&&!document.hidden);ctx.traffic?.patrol.tick(worldDt,ctx.game,npcs,ctx);contacts();updateBoard(stations);updateBoard.tickMedia?.(playerPos.x,playerPos.z,(wk.air||0)<5.1&&!ctx.game.driving&&ctx.uiMode()==='play'&&!document.hidden)
+   shopTick(dt,wk);radioTick();story.tick(dt);crowd.tick(worldDt,ctx.game.driving?ctx.game.car:wk,combatTick,ctx.uiMode()==='play'&&!document.hidden);ctx.traffic?.patrol.tick(worldDt,ctx.game,npcs,ctx);contacts();updateBoard(stations);updateBoard.tickMedia?.(playerPos.x,playerPos.z,(wk.air||0)<5.1&&!ctx.game.driving&&ctx.uiMode()==='play'&&!document.hidden,ctx.camera)
    // Soft corpse collision: walk around a body on its own floor, no permanent
    // world blocks (which would also block the other floor).
    if(!ctx.game.driving&&!wk.air)for(const n of npcs.values()){

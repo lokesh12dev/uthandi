@@ -1,7 +1,7 @@
 import {mouseLook} from './mouse.js'
-import {skies} from './climate.js?v=en19'
+import {skies} from './climate.js?v=en20'
 import {depots,spot,clamp,PI} from './atlas.js'
-import {createRadar} from './radar.js?v=en19'
+import {createRadar} from './radar.js?v=en20'
 const icons={
  play:'M4 12h15m-6-6 6 6-6 6',
  pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
@@ -150,6 +150,7 @@ export function hud(api){
     Object.assign(g.car,{x:10,z:-286,yaw:0,speed:0})
     g.setWalk(7,-280,-PI/2,id==='mobile'?-.08:.34)
     resume()
+    audio.cue('arrival')
   }
   if(id==='play')resume()
   if(id==='back')open(page==='keys'?'settings':'root')
@@ -211,11 +212,23 @@ export function hud(api){
   set(action,(!drive&&g.distance()<=4.05)?key('F')+' Get in':drive&&Math.abs(g.car.speed)<1.8?key('F')+' Get out of the car':'')
   if(drive){
     const kmh=Math.round(Math.abs(g.car.speed)*3.6)
-    const gear=g.car.speed<-.15?'R':Math.abs(g.car.speed)<.2?'P':'D'+g.car.gear
+    const gear=g.car.speed<-.15?'R':g.car.handbrake&&kmh===0?'P':'D'+Math.max(1,g.car.gear)
     const rpmFrac=clamp(kmh/210,0,1)
     const arcLen=238,dashOff=(arcLen*(1-rpmFrac)).toFixed(1)
     const nit=Math.round(g.car.nitro*100)
-    set(read,'<div class="spd-dial'+(g.car.boosting?' boosting':'')+'"><svg class="spd-svg" viewBox="0 0 112 112"><circle class="spd-track" cx="56" cy="56" r="46"/><circle class="spd-arc" cx="56" cy="56" r="46" stroke-dasharray="238 300" stroke-dashoffset="'+dashOff+'"/><circle class="spd-red" cx="56" cy="56" r="46" stroke-dasharray="36 300" stroke-dashoffset="-202"/></svg><div class="spd-mid"><b>'+kmh+'</b><span>KM/H</span><em class="spd-gear">'+gear+'</em></div><div class="spd-nit"><i style="width:'+nit+'%"></i></div></div>')
+    if(!read.firstChild){
+      set(read,'<div class="spd-dial'+(g.car.boosting?' boosting':'')+'"><svg class="spd-svg" viewBox="0 0 112 112"><circle class="spd-track" cx="56" cy="56" r="46"/><circle class="spd-arc" cx="56" cy="56" r="46" stroke-dasharray="238 300" stroke-dashoffset="'+dashOff+'"/><circle class="spd-red" cx="56" cy="56" r="46" stroke-dasharray="36 300" stroke-dashoffset="-202"/></svg><div class="spd-mid"><b>'+kmh+'</b><span>KM/H</span><em class="spd-gear">'+gear+'</em></div><div class="spd-nit"><i style="width:'+nit+'%"></i></div></div>')
+    }else{
+      const dial=read.firstElementChild
+      dial.classList.toggle('boosting',g.car.boosting)
+      if(dial.dataset.speed!==String(kmh)){
+        dial.dataset.speed=kmh
+        dial.querySelector('b').textContent=kmh
+        dial.querySelector('.spd-arc').setAttribute('stroke-dashoffset',dashOff)
+      }
+      if(dial.dataset.gear!==gear){dial.dataset.gear=gear;dial.querySelector('em').textContent=gear}
+      if(dial.dataset.nit!==String(nit)){dial.dataset.nit=nit;dial.querySelector('i').style.width=nit+'%'}
+    }
   }else set(read,'')
   set(get('hint'),drive?key('Shift')+' Nitro '+key('C')+' Camera '+key('L')+' Lights '+key('M')+' Map '+key('Esc')+' Menu':key('WASD')+' Move '+key('Q')+' Weapons '+key('Z')+' Powers '+key('Y')+' Hammer '+key('O')+' Shield '+key('J/K')+' Attack '+key('Esc')+' Menu')
   get('hint').style.opacity=g.frozen?0:(now<11||drive&&Math.abs(g.car.speed)<4)?1:0

@@ -196,6 +196,11 @@ export function controller({world:W,bmw,traffic,camera,audio,settings,notice}){
   const X=car.x+vx*dt,Z=car.z+vz*dt
   if(free(X,Z,yaw)){
     car.x=X;car.z=Z;car.yaw=yaw
+  }else if((gas||back||u>.2)&&free(X,Z,yaw,true)&&traffic.patrol?.makeRoom?.(X,Z,yaw,u)){
+    if(free(X,Z,yaw)){
+      car.x=X;car.z=Z;car.yaw=yaw
+      if(u>4&&time-lastImpact>.45){car.speed*=.72;susp=.04;audio.cue('bump');lastImpact=time}
+    }else car.speed=0
   }else if(traffic.impact&&u>.7&&free(X,Z,yaw,true)&&hitTraffic(X,Z,yaw,vx,vz,time)){
     if(free(X,Z,yaw)){car.x=X;car.z=Z;car.yaw=yaw}
   }else if(free(X,Z,car.yaw)){
@@ -322,6 +327,8 @@ export function controller({world:W,bmw,traffic,camera,audio,settings,notice}){
    camera.updateMatrixWorld(true)
    const surf=W.land(who.x,who.z)
    Object.assign(audioState,car)
+   audioState.airborne=!driving&&(walk.flying||walk.air>(walk.roof||0)+.1)
+   audioState.sheltered=!driving&&walk.x>26&&walk.x<54&&abs(walk.z+280)<8
    audioState.speed=who.speed;audioState.driving=driving;audioState.inside=inside
    audioState.grass=surf==='grass';audioState.gravel=surf==='gravel'
    audioState.city=city(who.x,who.z);audioState.wind=sky.wind;audioState.rain=sky.rain;audioState.night=sky.night

@@ -334,7 +334,7 @@ function contact(mount){
     b.set([0,0,0,Math.min(251,core*205+soft*51+patch*201)],(y*w+x)*4)
   }
   const map=new T.DataTexture(b,w,h);map.magFilter=T.LinearFilter;map.minFilter=T.LinearFilter;map.needsUpdate=true
-  const shadow=mesh(mount,new T.PlaneGeometry(span,depth),new T.MeshBasicMaterial({map,depthWrite:false,transparent:true,polygonOffset:true,polygonOffsetFactor:-1}),0,.012,0)
+  const shadow=mesh(mount,new T.PlaneGeometry(span,depth),new T.MeshBasicMaterial({map,depthWrite:false,transparent:true,polygonOffset:true,polygonOffsetFactor:-1}),0,.044,0)
   shadow.rotation.x=-Math.PI/2;shadow.renderOrder=-2
 }
 
@@ -488,10 +488,10 @@ function configure(model,probe){
 }
 
 export async function createBMW(scene){
-  const response=await fetch(new URL('../assets/stream/m8.bin',import.meta.url))
+  const response=await fetch(new URL('../assets/stream/m8-v2.bin',import.meta.url))
   if(!response.ok)throw Error('BMW M8 · HTTP '+response.status)
   const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-  if(data.byteLength!==11930568)throw Error('BMW M8 · incomplete download')
+  if(data.byteLength<20||new DataView(data).getUint32(8,true)!==data.byteLength)throw Error('BMW M8 · incomplete download')
   const gltf=await new GLTFLoader().parseAsync(data,'')
   const root=at(scene,new T.Group())
   const mount=at(root,new T.Group(),0,.0373,0)

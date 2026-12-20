@@ -2,6 +2,7 @@ import * as T from 'three'
 import {fieldCover} from './meadow-cover.js?v=en3'
 import {field,roadInfo} from './atlas.js'
 
+const mobile=matchMedia('(pointer:coarse)').matches
 // Heights are metres. Crown radius, clear bole and density vary independently.
 // Each type has a matching pair of orthogonal baked views, taken from the same
 // tree geometry. No camera-facing billboards around the player.
@@ -339,6 +340,7 @@ function animate(material,mode,uniforms,depth=false){
         `:''}
       `:''}
       ${far?`
+        ${mobile?'transformed.y-=1.24*smoothstep(725.,1000.,radius);':''}
         vMapUv+=atlasOffset;
         treeMix=max(treeMix,floraCapture);
         silhouette=vec2(position.x+position.z,position.y);
@@ -550,6 +552,7 @@ function grove(scene,world,maps,models,uniforms){
     const light=Math.min(1.16,Math.max(.14,scene.backgroundIntensity*1.11+.078))
     mats[0].color.setRGB(light,light*.99,.049+.96*light)
   }
+  const skylineCells=[]
   for(const forest of horizon.values()){
     const g=new T.BufferGeometry()
     g.setIndex(sky.index)
@@ -567,8 +570,7 @@ function grove(scene,world,maps,models,uniforms){
     }
     m.visible=true
     m.computeBoundingSphere()
-    // Keep every ridge resident. Frustum culling and atmospheric extinction
-    // handle distant cells, so an entire hill cannot switch on at once.
+    if(mobile)skylineCells.push(m)
     m.boundingSphere.radius+=2
   }
   horizon.clear()
@@ -577,6 +579,11 @@ function grove(scene,world,maps,models,uniforms){
   return (x,z)=>{
     if((prevX-x)**2+(prevZ-z)**2<stepLimit*stepLimit)return
     prevX=x;prevZ=z
+    // Cells beyond the tree fade no longer submit thousands of alpha cards.
+    for(const m of skylineCells){
+      const {center,radius}=m.boundingSphere
+      m.visible=(center.x-x)**2+(center.z-z)**2<(radius+1010)**2
+    }
     updateShade(x,z)
     for(const m of batches)m.count=0
     for(let i=Math.floor((x-range)/28);i<=Math.floor((x+range)/28);i++)
@@ -604,7 +611,7 @@ function grove(scene,world,maps,models,uniforms){
 // Sample the terrain under each crown. Recycle out-of-range footprints
 // instead of attaching a permanent grid to every visited tree on the map.
 function contact(scene,world,cells,uniforms){
-  const n=6,row=n+1,verts=row*row,max=1860,range=135
+  const n=mobile?3:6,row=n+1,verts=row*row,max=1860,range=135
   const slots=new Array(max*2),owners=new Array(slots.length)
   let cursor=0
   const g=new T.BufferGeometry()
@@ -668,7 +675,7 @@ function contact(scene,world,cells,uniforms){
 
 function clump(id){
   const g=buildSet(),rng=random(38412+id)
-  const blades=[5,6,8,10,10][id],rings=[1,1,3,2,2][id]
+  const blades=(mobile?[4,6,8,10,7]:[5,6,8,10,10])[id],rings=[1,1,3,2,2][id]
   for(let j=0;j<blades;j++){
     const angle=j*2.4+rng()*.48,dir=axis(angle),side=axis(angle+Math.PI/2)
     const scale=.63+rng()*.57

@@ -156,7 +156,7 @@ export class Soundscape{
     this.ratio=1;this.shift=0
     this.frame=new Float32Array(12)
     this.frame[0]=750
-    this.birdIn=1.7;this.rainIn=.12;this.cityIn=3.6
+    this.birdIn=1.7;this.rainIn=.12;this.lastDoor=-10
     this.stride=.46;this.foot=-1;this.time=0
     this.bumpAt=-1
   }
@@ -182,10 +182,7 @@ export class Soundscape{
           const data=this.noise.getChannelData(c)
           for(let j=0;j<data.length;j++)data[j]=between(-1,1)
         }
-        this.canopy=this.bed('lowpass',368,.67,.77)
-        this.rustle=this.bed('bandpass',1900,.74,.83)
         this.showers=this.bed('bandpass',3100,.68,1)
-        this.asphalt=this.bed('bandpass',237,.78,.66)
         this.cabin=this.bed('bandpass',481,1.21,.9)
         this.volume(this.master)
       }
@@ -295,7 +292,18 @@ export class Soundscape{
   }
   cue(name){
     if(!this.ctx||this.paused)return
-    if(name==='click'){
+    if(name==='arrival'||name==='reception'){
+      const door=name==='reception'
+      if(door&&this.time-this.lastDoor<5)return
+      if(door)this.lastDoor=this.time
+      // Short, rounded mallet notes with a soft upper partial.
+      const tones=door?[659.26,880]:[392,493.88,587.33]
+      tones.forEach((hz,i)=>{
+        const delay=.025+i*.106
+        this.note(delay,.52,hz,hz,.046,i*.08-.08,.014)
+        this.note(delay,.24,hz*2,hz*2,.007,0,.017)
+      })
+    }else if(name==='click'){
       this.note(0,.047,780,490,.056)
       this.puff(0,.044,2600,.8,.076)
     }else if(name==='enter'||name==='exit'){
@@ -365,7 +373,7 @@ export class Soundscape{
     if(!driving&&!this.motorActive)return
     if(!!driving!==this.motorActive){
       this.motorActive=!!driving
-      ramp(this.motor.gain,driving?.74:0,this.ctx.currentTime,driving?.115:.053)
+      ramp(this.motor.gain,driving?.49:0,this.ctx.currentTime,driving?.115:.053)
       clearTimeout(this.stopTimer)
       if(!driving){
         this.stopTimer=setTimeout(()=>{if(!this.motorActive)this.send(null)},450)
@@ -405,30 +413,29 @@ export class Soundscape{
     if(!this.ctx||this.paused)return
     const {driving,inside,grass,gravel,city,braking}=state
     const gas=unit(+state.gas),night=unit(+state.night),rain=unit(+state.rain)
-    const wind=unit((state.wind??.55)/1.55),speed=Math.abs(state.speed||0)
+    const speed=Math.abs(state.speed||0)
     this.time+=dt
     this.drive(dt,state,speed,gas,rain)
-    if(!driving&&speed>.28){
+    if(!driving&&!state.airborne&&speed>.28){
       this.stride+=dt*speed/(.73+unit(speed/5)*.68)
       if(this.stride>=1){this.stride%=1;this.step(grass,gravel,unit(speed/5))}
     }
     const now=this.ctx.currentTime
     const inCar=driving&&inside
-    const breeze=.87+.11*Math.sin(.72*this.time)+.15*Math.cos(.47*this.time)
-    const traffic=city?1-.48*night:.12
-    ramp(this.field.gain,inCar?.43:1,now,.21)
-    ramp(this.canopy,(.229+.34*wind)*breeze,now,.35)
-    ramp(this.rustle,(.025+.052*wind)*breeze*(city?.5:1),now,.38)
-    ramp(this.showers,rain*.19,now,.27)
-    ramp(this.asphalt,traffic*(.16+.15*rain),now,.54)
-    ramp(this.cabin,inCar?.12*rain:0,now,.17)
+    // A dry, stationary scene needs no looping noise or per-frame automation.
+    if(inCar!==this.cabinMode||this.rain!==rain){
+      this.cabinMode=inCar;this.rain=rain
+      ramp(this.field.gain,inCar?.43:1,now,.21)
+      ramp(this.showers,rain*.105,now,.27)
+      ramp(this.cabin,inCar?.08*rain:0,now,.17)
+    }
     if(braking&&driving&&speed>2&&!this.wasBraking){
       this.puff(0,.36,3560,5,.094)
       this.note(0,.26,between(1140,1650),795,.019)
     }
     this.wasBraking=!!braking
     if((this.birdIn-=dt)<=0){
-      if(rain<.46&&speed<13&&!inCar&&(!city||Math.random()<.25))this.birds(night>.57)
+      if(!state.sheltered&&!state.airborne&&rain<.46&&speed<13&&!inCar&&(!city||Math.random()<.25))this.birds(night>.57)
       this.birdIn=between(2.5,8.3)
     }
     if((this.rainIn-=dt)<=0){
@@ -439,14 +446,5 @@ export class Soundscape{
       }
       this.rainIn=between(.051,.173)/Math.max(.25,rain)
     }
-    if((this.cityIn-=dt)<=0){
-      if(city&&speed<9&&!inCar){
-        const pan=between(-.75,.75)
-        this.puff(0,2.45,443,1.06,.28,pan,.68)
-        this.note(0,2.02,122,87,.039,pan,.74)
-      }
-      this.cityIn=between(6.2,13.8)
-    }
   }
 }
-

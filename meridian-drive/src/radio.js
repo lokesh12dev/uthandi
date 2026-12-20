@@ -18,7 +18,7 @@ export function clubRadio(g,ctx,box,plane,darkMetal){
  <select aria-label="Music queue"></select>
  <input type="range" aria-label="Seek" min="0" max="1000" value="0">
  <div class="transport"><button aria-label="Previous">◀◀</button><button id="listen">Play</button><button aria-label="Next">▶▶</button><button id="stopSong">Stop</button></div>
- <label>Volume <input aria-label="Music volume" type="range" value="56"></label>
+ <label>Volume <input aria-label="Music volume" type="range" value="32"></label>
  <label class="files">+ Save music offline<input type="file" accept="audio/*" multiple></label>
  <button id="resolution"></button><small role="status"></small>`
  document.body.append(phone)
@@ -33,18 +33,6 @@ export function clubRadio(g,ctx,box,plane,darkMetal){
  const remove=document.createElement('button')
  remove.textContent='Remove saved track';remove.hidden=true
  files.closest('label').after(remove)
- // Prime the media element during the first real gesture for mobile autoplay.
- function prime(){
-   if(audio.paused&&wanted&&!inside&&!manual){
-     audio.muted=true
-     audio.play().then(()=>{
-       if(!inside&&!manual){audio.pause();audio.currentTime=0}
-       audio.muted=false
-     }).catch(()=>audio.muted=false)
-   }
-   for(const type of ['keydown','pointerup'])window.removeEventListener(type,prime,true)
- }
- for(const type of ['keydown','pointerup'])window.addEventListener(type,prime,true)
  const queue=[]
  function add(name,url){list.add(new Option(name));queue.push(url)}
  tracks.forEach(([title,album],i)=>{
@@ -54,7 +42,7 @@ export function clubRadio(g,ctx,box,plane,darkMetal){
  add('Salt Air   /   108 BPM',asset('coast.mp3'))
  add('Night Run   /   128 BPM',asset('pulse.mp3'))
  const builtIn=queue.length
- let inside=false,manual=false,wanted=true,high=ctx.settings.quality!==0,shown=false
+ let inside=false,manual=false,wanted=false,high=ctx.settings.quality!==0,shown=false
  function screen(){
    res.textContent='Reception screen  ·  '+(high?'4K':'480p')
    if(!shown)return
@@ -76,7 +64,7 @@ export function clubRadio(g,ctx,box,plane,darkMetal){
    audio.src=queue[list.selectedIndex];seek.value=0;start()
  }
  highlight(0)
- audio.preload='metadata'
+ audio.preload='none'
  audio.src=queue[0]
  audio.onplay=()=>play.textContent='Pause'
  audio.onpause=()=>play.textContent='Play'
@@ -139,7 +127,7 @@ export function clubRadio(g,ctx,box,plane,darkMetal){
      }catch{msg.textContent='Unable to seek. Try again.'}
    }else audio.currentTime=time
  }
- play.onclick=()=>{if(audio.paused)start();else{wanted=false;audio.pause()}}
+ play.onclick=()=>{if(audio.paused){manual=true;start()}else{wanted=false;audio.pause()}}
  stop.onclick=()=>{wanted=false;audio.pause();audio.currentTime=0;seek.value=0}
  phone.addEventListener('click',e=>{if(e.target.closest('.transport'))manual=true})
  list.addEventListener('change',()=>manual=true);files.addEventListener('change',()=>manual=true)

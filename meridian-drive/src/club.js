@@ -82,7 +82,8 @@ export function dressClub(g, { box, plane, cyl, canvasTex, printMaterial, trimYe
     const mat = new T.MeshBasicMaterial({ map: posterTex, toneMapped: false })
     const video = document.createElement('video')
     video.loop = true
-    video.muted = true
+    video.defaultMuted = video.muted = true
+    video.volume = 0
     video.playsInline = true
     video.preload = 'none'
     video.crossOrigin = 'anonymous'
@@ -108,7 +109,7 @@ export function dressClub(g, { box, plane, cyl, canvasTex, printMaterial, trimYe
     screen.name = 'VideoReel / ' + relMp4
     g.add(screen)
     mediaScreens.push({
-      video, src: ASSETS_URL + relMp4, shopZ: centerZ,
+      video, src: ASSETS_URL + relMp4, shopZ: centerZ, x, z, dx, dz,
       loaded: false, playing: false,
     })
   }
@@ -1064,9 +1065,24 @@ export function dressClub(g, { box, plane, cyl, canvasTex, printMaterial, trimYe
   }
 
   // Distance-gated playback controller for all Coastal Café & Fit Mart video reels!
-  updateBoard.tickMedia = (px, pz, active) => {
+  const mobileScreens = matchMedia('(pointer:coarse)').matches
+  updateBoard.tickMedia = (px, pz, active, camera) => {
+    // Keep the poster or the last frame on peripheral screens. On phones
+    // prefer the visible panel facing the camera, with a small switching bias.
+    let focus=null, best=-Infinity
+    if(active&&mobileScreens&&camera){
+      const {x,z}=camera.position,axis=camera.matrixWorld.elements
+      for(const s of mediaScreens){
+        if((px-39)**2+(pz-s.shopZ)**2>=256)continue
+        const dx=x-s.x,dz=z-s.z,d=Math.max(.1,Math.hypot(dx,dz))
+        const view=(dx*axis[8]+dz*axis[10])/d
+        if(dx*s.dx+dz*s.dz<=0||view<.32)continue
+        const score=view-.022*d+(s.playing?.16:0)
+        if(score>best){best=score;focus=s}
+      }
+    }
     for (const s of mediaScreens) {
-      const near = active && Math.hypot(px - 39, pz - s.shopZ) < 16
+      const near = active && (mobileScreens&&camera ? focus===s : Math.hypot(px - 39, pz - s.shopZ) < 16)
       if (near && !s.playing) {
         s.playing = true
         if (!s.loaded) { s.loaded = true; s.video.src = s.src }

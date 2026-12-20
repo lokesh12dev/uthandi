@@ -1,10 +1,10 @@
-import {cruiserDamage} from './cruiser-damage.js?v=en19'
+import {cruiserDamage} from './cruiser-damage.js?v=en20'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {roadInfo} from './atlas.js'
-import {Person} from './people.js?v=en19'
-import {loadCruiser,uniform} from './unit07.js?v=en19'
-import {play as sfx} from './sfx.js?v=en19'
+import {Person} from './people.js?v=en20'
+import {loadCruiser,uniform} from './unit07.js?v=en20'
+import {play as sfx} from './sfx.js?v=en20'
 
 // Rotating roster of distinct uniformed ECR Police officers (Rocketbox faces, zero crowd repeats).
 const SQUAD = [
@@ -31,7 +31,17 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
     }
   })
 
-  const ready = Promise.all(units.map(u => loadCruiser(u.trim,['07','11','15'][u.idx]).then(fn => { u.animate = fn })))
+  // Load on dispatch or explicit preload. Never collide with a pending mesh.
+  let loading, retryAt=0
+  function prepare(){
+    return loading??=Promise.all(units.map(async u=>{
+      if(!u.animate)u.animate=await loadCruiser(u.trim,['07','11','15'][u.idx])
+    })).catch(error=>{
+      loading=null
+      retryAt=performance.now()+4000
+      throw error
+    })
+  }
 
   // --- Police gear & ranged combat FX (all pooled, zero per-shot allocation) ---
   const gearLoader = new GLTFLoader()
@@ -363,15 +373,19 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
     const target = game.driving ? game.car : game.walk
     if(seen&&scan===0){lastKnown.x=target.x;lastKnown.z=target.z}
 
-    // Spawn Unit 07 immediately, and Unit 11 backup cruiser at wanted level 3!
+    if(!units[0].animate){
+      if(!loading&&performance.now()>=retryAt)prepare().catch(e=>console.warn('Cruiser unavailable',e))
+      if((time-=dt)<=0)reset()
+      return
+    }
     if (seen && !units[0].trim.visible && placeUnitOnRoad(units[0], target, 38)) {
       ctx.notice('ECR Police · Unit 07 responding')
     }
-    if (seen && level >= 3 && !units[1].trim.visible && placeUnitOnRoad(units[1], target, 46)) {
+    if (seen && units[1].animate && level >= 3 && !units[1].trim.visible && placeUnitOnRoad(units[1], target, 46)) {
       ctx.notice('ECR Police · Unit 11 backup dispatched')
     }
 
-    if(seen&&level===5&&!units[2].trim.visible)placeUnitOnRoad(units[2],target,58)
+    if(seen&&units[2].animate&&level===5&&!units[2].trim.visible)placeUnitOnRoad(units[2],target,58)
     scan-=dt
     if(scan<=0){
       scan=.18
@@ -617,6 +631,38 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
     if (hit) ctx.hurtPlayer?.(5)
   }
 
+  // A cruiser arriving beside a parked BMW can already overlap its three
+  // collision probes. Separate along the shortest free axis, including on
+  // the first throttle frame when there is no impact speed yet.
+  function makeRoom(x,z,yaw,speed){
+    let moved=false
+    for(const u of units){
+      if(!u.trim.visible)continue
+      const v=u.unit,s=Math.sin(v.yaw),c=Math.cos(v.yaw)
+      const dx=v.x-x,dz=v.z-z
+      if(dx*dx+dz*dz>36)continue
+      const side=dx*c-dz*s,end=dx*s+dz*c
+      const sx=2.08+1.55*Math.abs(Math.sin(yaw-v.yaw))-Math.abs(side)
+      const sz=3.35+1.55*Math.abs(Math.cos(yaw-v.yaw))-Math.abs(end)
+      if(sx<=0||sz<=0)continue
+      const a=Math.sign(side||1),b=Math.sign(end||1)
+      const margin=.12+Math.min(.35,speed*.015)
+      const axes=[[a*c,-a*s,sx],[b*s,b*c,sz]]
+      if(sz<sx)axes.reverse()
+      for(const [nx,nz,amount] of axes){
+        if(amount>Math.min(sx,sz)+.5)break
+        const shift=Math.min(.45,amount+margin)
+        const X=v.x+nx*shift,Z=v.z+nz*shift
+        if([-1.45,0,1.45].some(l=>world.blocked(X+s*l,Z+c*l,1.03)||trafficBlocked(X+s*l,Z+c*l,1)))continue
+        if(units.some(o=>o!==u&&o.trim.visible&&Math.hypot(o.unit.x-X,o.unit.z-Z)<2.2))continue
+        v.x=X;v.z=Z;u.trim.position.x=X;u.trim.position.z=Z
+        u.speed=0;u.reverse=.36;u.stalled=0;moved=true
+        break
+      }
+    }
+    return moved
+  }
+
   function blocked(x, z, r = 0.35) {
     for (const u of units) {
       if (!u.trim.visible) continue
@@ -627,7 +673,7 @@ export function createPatrol(scene, world, trafficBlocked = () => false) {
   }
 
   return {
-    blocked, ready, tick, report, reset, trace:hull.trace, damage:hull.damage,
+    blocked, makeRoom, get ready(){return prepare()}, tick, report, reset, trace:hull.trace, damage:hull.damage,
     get vehicle() { return units.find(u=>u.trim.visible&&u.unit.hp>0)?.unit||null },
     get level() { return level },
     get stars() { return level },

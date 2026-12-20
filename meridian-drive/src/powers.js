@@ -1,8 +1,8 @@
-import {stormKit} from './storm.js?v=en19'
-import {ribbon} from './powers-fx.js?v=en19'
+import {stormKit} from './storm.js?v=en20'
+import {ribbon} from './powers-fx.js?v=en20'
 import * as T from 'three'
 import {clamp,sin,cos,PI,drift} from './atlas.js'
-import {play as sfx,flightSound} from './sfx.js?v=en19'
+import {play as sfx,flightSound} from './sfx.js?v=en20'
 
 const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const lerp=(a,b,f)=>a+(b-a)*f

@@ -60,7 +60,7 @@ function buildPeakedCap(cloth,patent,brass){
 
 let interceptor
 export async function loadCruiser(group,number='07'){
-  interceptor??=fetch(new URL('../assets/stream/traffic/interceptor.bin',import.meta.url),{priority:'low'})
+  interceptor??=fetch(new URL('../assets/stream/traffic/interceptor-v2.bin',import.meta.url),{priority:'low'})
     .then(async response=>{
       if(!response.ok)throw Error('Cruiser download '+response.status)
       const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()

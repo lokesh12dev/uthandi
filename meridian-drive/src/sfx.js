@@ -30,7 +30,7 @@ function ensure(){
   const limiter=ctx.createDynamicsCompressor()
   limiter.threshold.value=-4;limiter.knee.value=3;limiter.ratio.value=16
   limiter.attack.value=.001;limiter.release.value=.09;limiter.connect(master)
-  for(const [name,level] of Object.entries({voice:1,ambience:.28,equipment:.6,footsteps:.45,combat:1,ui:.6})){
+  for(const [name,level] of Object.entries({voice:1,ambience:.28,equipment:.6,footsteps:.45,combat:.72,ui:.48})){
    const gn=ctx.createGain();gn.gain.value=level;gn.connect(name==='combat'?limiter:master);channels[name]=gn
   }
  }
@@ -96,7 +96,7 @@ export function flightSound(speed=null){
    for(let i=0;i<values.length;i++)values[i]=Math.random()*2-1
    const source=c.createBufferSource(),band=c.createBiquadFilter(),level=c.createGain()
    source.buffer=buf;source.loop=true
-   band.type='bandpass';band.Q.value=.72;level.gain.value=0
+   band.type='bandpass';band.Q.value=.48;level.gain.value=0
    source.connect(band);band.connect(level);level.connect(out('ambience'))
    source.start();wind={source,band,level,step:-2}
  }
@@ -104,13 +104,13 @@ export function flightSound(speed=null){
  if(wind.step===step)return
  wind.step=step
  const k=Math.max(step,0)/24,t=c.currentTime
- wind.band.frequency.setTargetAtTime(475+k*1400,t,.11)
- wind.level.gain.setTargetAtTime(step<0?0:.29+.63*k,t,step<0?.035:.09)
+ wind.band.frequency.setTargetAtTime(250+k*470,t,.17)
+ wind.level.gain.setTargetAtTime(step<0?0:.017+.21*k*k,t,step<0?.05:.16)
 }
 window.addEventListener('blur',()=>flightSound(null))
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flightSound(null)})
 const BANK={
- lift:()=>{tone(130,510,.38,{gain:.096});noise(.54,{freq:1620,gain:.22,decay:3})},
+ lift:()=>{tone(130,510,.38,{gain:.053});noise(.54,{freq:960,gain:.09,decay:3})},
  crush:()=>{tone(165,56,.32,{gain:.31});noise(.31,{freq:1550,gain:.43,decay:5});noise(.53,{freq:3900,gain:.12,delay:.075})},
  phase:()=>{tone(830,255,.31,{gain:.09});tone(370,750,.26,{gain:.07,delay:.05})},
  mend:()=>{[392,494,587].forEach((f,i)=>tone(f,f,.32,{gain:.063,delay:i*.08}))},
@@ -148,7 +148,7 @@ const BANK={
  bike:()=>sample('bike',()=>{for(let i=0;i<3;i++)tone(150,120,.08,{type:'triangle',gain:.03,delay:i*.11,channel:'equipment'})}),
  clank:()=>sample('clank',()=>{tone(640,320,.09,{type:'square',gain:.035,channel:'equipment'});noise(.07,{freq:1800,gain:.05,decay:14})}),
  // environment
- siren:()=>{for(let i=0;i<3;i++){tone(640,960,.28,{type:'triangle',gain:.055,delay:i*.56,channel:'ambience'});tone(960,640,.28,{type:'triangle',gain:.055,delay:i*.56+.28,channel:'ambience'})}},
+ siren:()=>{for(let i=0;i<3;i++){tone(640,960,.28,{type:'triangle',gain:.032,delay:i*.56,channel:'ambience'});tone(960,640,.28,{type:'triangle',gain:.032,delay:i*.56+.28,channel:'ambience'})}},
  ding:()=>{tone(880,880,.5,{type:'sine',gain:.09,channel:'ambience'});tone(660,660,.6,{gain:.06,delay:.18,channel:'ambience'})},
  door:()=>{noise(.16,{freq:300,gain:.06,decay:9});tone(120,80,.18,{type:'triangle',gain:.04,channel:'ambience'})},
  step:()=>{noise(.05,{freq:520+Math.random()*260,gain:.035,decay:18})},

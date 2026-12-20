@@ -1,27 +1,27 @@
 import {viewport} from './screen.js'
-import {warmCast} from './people.js?v=en19'
+import {warmCast} from './people.js?v=en20'
 import {ATHLETES} from './relay-cast.js'
 import {direct} from './tour.js'
 import * as T from 'three'
-import {installTouch} from './touch.js?v=en19'
+import {installTouch} from './touch.js?v=en20'
 const mobile=matchMedia('(pointer:coarse), (hover:none) and (any-pointer:coarse)').matches
 import {makeWorld,clamp} from './atlas.js'
-import {createArchitecture} from './architecture.js?v=en19'
-import {createGround} from './ground.js?v=en19'
+import {createArchitecture} from './architecture.js?v=en20'
+import {createGround} from './ground.js?v=en20'
 import {roadsides} from './streets.js?v=en3'
-import {climate,makeProbe,skies} from './climate.js?v=en19'
-import {createBMW} from './bmw.js?v=en19'
-import {createTraffic} from './traffic.js?v=en19'
-import {createFlora} from './flora.js?v=en19'
-import {Soundscape} from './sound.js?v=en19'
-import {controller} from './control.js?v=en19'
+import {climate,makeProbe,skies} from './climate.js?v=en20'
+import {createBMW} from './bmw.js?v=en20'
+import {createTraffic} from './traffic.js?v=en20'
+import {createFlora} from './flora.js?v=en20'
+import {Soundscape} from './sound.js?v=en20'
+import {controller} from './control.js?v=en20'
 import {makeExhaust} from './exhaust.js?v=en3'
 import {makeBrakes} from './brakes.js?v=en3'
 import {makeWake} from './wake.js'
 import {primeMap} from './prime.js'
 import {finish} from './finish.js?v=en7'
-import {hud} from './ui.js?v=en19'
-import {createGym,registerSite} from './gym.js?v=en19'
+import {hud} from './ui.js?v=en20'
+import {createGym,registerSite} from './gym.js?v=en20'
 
 export async function start(qa){
  // Select smaller texture sets before requests start, including imported club surfaces.
@@ -62,8 +62,7 @@ export async function start(qa){
    renderer.shadowMap.enabled=!mobile||settings.quality>0
    const {w,h}=viewport()
    const ratio=Math.min(window.devicePixelRatio,mobile?[1.15,1.32,1.55][settings.quality]:[.88,1,1.38][settings.quality],Math.sqrt((mobile?[.44e6,.78e6,1.55e6]:[1.1e6,2.08e6,3.69e6])[settings.quality]/(innerWidth*innerHeight)))
-   renderer.setPixelRatio(ratio*scale)
-   renderer.setSize(w,h,false)
+   renderer.setDrawingBufferSize(w,h,ratio*scale)
    camera.aspect=w/h;camera.updateProjectionMatrix()
  }
  resize();window.addEventListener('resize',resize)
@@ -110,7 +109,7 @@ export async function start(qa){
    const inside=!game.driving&&pos.y<7&&pos.x>26.2&&pos.x<53.9&&pos.z>-287.9&&pos.z< -272.1
    if(inside!==wasInside){wasInside=inside}
    // Keep traffic simulation continuous. Refresh distant scenery less often inside.
-   if(full||frame%(inside?8:2)===0){
+   if(full||frame%(inside?8:mobile&&!game.driving?3:2)===0){
      arch.update(pos,p.night);street.update(pos,p.night)
      flora.update(dt,t,pos,p.wind,game.driving?car.root.position:null)
    }

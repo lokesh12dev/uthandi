@@ -62,15 +62,16 @@ function valleys(scene,W,grass,rock,forest,windTime){
  for(let z=0;z<nz-1;z+=80)for(let x=0;x<nx-1;x+=80)patch(x,z,min(80,nx-x-1),min(80,nz-z-1))
  const col=new T.Color()
  const p=[],u=[],c=[],idx=[]
- for(let j=0;j<=75;j++)for(let i=0;i<=300;i++){
+ const stride=matchMedia('(pointer:coarse)').matches?3:1,columns=300/stride+1
+ for(let j=0;j<=75;j+=stride)for(let i=0;i<=300;i+=stride){
    let a=i*PI*2/300,r=1500+j*46
    const x=sin(a)*r*1.08,z=cos(a)*r*1.34
    const y=-120+smooth(0,9,j)*(143+noise(x*.0016,z*.0016)*350+noise(x*.009,z*.009)*59+noise(x*.0006,z*.0006)*j*10)
    p.push(x,y,z);u.push(x/80,z/80)
    col.set(0x495446).multiplyScalar(.54+noise(x*.01,z*.01)*.48+smooth(388,709,y)*2.2)
    c.push(col.r,col.g,col.b)
-   let k=i+j*301
-   if(j<75&&i<300)idx.push(k,k+301,k+1,k+1,k+301,k+302)
+   let k=(i+j*columns)/stride
+   if(j<75&&i<300)idx.push(k,k+columns,k+1,k+1,k+columns,k+columns+1)
  }
  slab(scene,p,c,u,idx,new T.MeshStandardMaterial({map:rock,side:T.DoubleSide,roughness:1,vertexColors:true})).name='Ridge'
 }
