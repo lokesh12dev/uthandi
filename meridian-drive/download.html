@@ -83,7 +83,7 @@
     <a class="btn ghost" href="./" id="playNow">Play in browser</a>
    </div>
    <div class="chips" id="chips">
-    <span class="chip" id="chipAndroid"><b>●</b> Android · Chrome</span>
+    <span class="chip" id="chipAndroid"><b>●</b> Android · APK or app</span>
     <span class="chip" id="chipIos"><b>●</b> iPhone · Safari</span>
     <span class="chip"><b>●</b> No store · No account</span>
    </div>
@@ -92,15 +92,16 @@
   <section class="grid" id="get">
    <article class="card">
     <span class="tag mint">Android</span>
-    <h2>Install on Android</h2>
-    <p class="sub">Chrome, Edge, Brave, Samsung Internet.</p>
-    <button class="btn primary" id="getAndroid">Install app</button>
+    <h2>Download on Android</h2>
+    <p class="sub">A real APK file, or install straight from Chrome.</p>
+    <a class="btn primary" id="downloadApk" href="forge.apk" download="Forge-Uthandi.apk">Download APK ▸</a>
+    <button class="btn ghost" id="getAndroid">Install from browser</button>
     <ol>
-     <li>Tap <b>Install app</b>.</li>
-     <li>Confirm <b>Install</b> in the prompt.</li>
-     <li>Forge opens on its own. Keep it on your home screen.</li>
+     <li>Tap <b>Download APK</b>.</li>
+     <li>Open the file and allow installs from this source once.</li>
+     <li>Tap <b>Install</b>. Forge opens full screen.</li>
     </ol>
-    <p class="small">If no prompt appears, open the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>
+    <p class="small">The APK is one small file and loads the same live game. The browser install adds it to your home screen without any file.</p>
    </article>
 
    <article class="card">
@@ -163,7 +164,7 @@
 
 <script>
 ;(function(){
- const getApp=document.getElementById('getApp'),getAndroid=document.getElementById('getAndroid'),getIos=document.getElementById('getIos')
+ const getApp=document.getElementById('getApp'),getAndroid=document.getElementById('getAndroid'),getIos=document.getElementById('getIos'),apk=document.getElementById('downloadApk')
  const sheet=document.getElementById('sheet'),sheetIos=document.getElementById('sheetIos'),sheetText=document.getElementById('sheetText'),sheetTitle=document.getElementById('sheetTitle')
  const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true
  const ua=navigator.userAgent
@@ -180,7 +181,7 @@
   if(iosSafari){openIos();return true}
   openMenu();return true
  }
- getApp.onclick=install
+ getApp.onclick=()=>{if(android)apk.click();else install()}
  getAndroid.onclick=install
  getIos.onclick=openIos
  document.getElementById('sheetClose').onclick=()=>{sheet.hidden=true}
