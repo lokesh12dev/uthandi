@@ -1,7 +1,7 @@
 import {mouseLook} from './mouse.js'
 import {skies} from './climate.js?v=forge5'
 import {depots,spot,clamp,PI} from './atlas.js'
-import {createRadar} from './radar.js?v=forge5'
+import {createRadar} from './radar.js?v=forge223'
 const icons={
  play:'M4 12h15m-6-6 6 6-6 6',
  pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
@@ -45,7 +45,7 @@ export function hud(api){
   blurb()
   if(p==='root'){
    const init=mode==='intro'
-   panel.innerHTML='<div class="eyebrow"><i></i>ECR &nbsp; / &nbsp; CHENNAI</div><h1>THE LAST <em>SET</em></h1><div class="sub">Body Mechanics &nbsp; / &nbsp; Team relay</div>'+
+   panel.innerHTML='<div class="eyebrow"><i></i>ECR &nbsp; / &nbsp; CHENNAI</div><h1>THE LAST <em>SET</em></h1><div class="sub">Body Mechanics &nbsp; / &nbsp; Free roam</div>'+
      (init?row('desktop','Gym · Mac / Desktop','foot',key('Enter'),'primary')+row('mobile','Gym · Mobile','foot')+row('watch','Watch gym loop','play')+row('profile','My player','foot')+row('d1','Free drive','auto'):row('play','Continue','play',key('Enter'),'primary')+(document.documentElement.classList.contains('touch-play')?row('customHud','Edit controls','sliders')+row('profile','My player','foot'):row('layout','Switch to mobile','foot')))+
      row('map','Map','pin',init?'ECR':spot(g.position.x,g.position.z))+
      row('climate','Weather',s.weather,skies[s.weather].name)+
@@ -53,7 +53,7 @@ export function hud(api){
      (isHost?'<button class="quit" data-act="exit">'+icon('power')+'Quit Game</button>':'')
   }else if(p==='profile'){
    panel.innerHTML=heading('THE LAST SET','My player')+
-     '<div class="locker"><label for="playerTag">Relay name</label><input id="playerTag" type="text" maxlength="15" autocomplete="off" placeholder="You"><p>Hoodie colour</p></div>'+
+     '<div class="locker"><label for="playerTag">Player name</label><input id="playerTag" type="text" maxlength="15" autocomplete="off" placeholder="You"><p>Hoodie colour</p></div>'+
      ['Ember','Deep blue','Marigold','Onyx'].map((name,i)=>row('kit'+i,name,'foot',s.jersey===i?icon('check'):'',s.jersey===i?'active':'')).join('')+
      row('back','Done','play','','primary')
    const field=get('playerTag')
@@ -83,14 +83,14 @@ export function hud(api){
    ]
    panel.innerHTML=heading('FORGE','Settings')+'<div class="quality" role="group" aria-label="Graphics quality">'+['Smooth','Balanced','High','Ultra'].map((t,i)=>'<button class="'+(s.quality===i?'active':'')+'" data-act="q'+i+'" aria-pressed="'+(s.quality===i)+'">'+t+(i===3?'<small>MAX</small>':'')+'</button>').join('')+'</div><p class="qualityNote">'+qualityNotes[s.quality]+'</p>'+
     bar('ev','Brightness',60,165)+bar('sensitivity','Mouse sensitivity',15,190)+(phone?'':bar('blur','Blur',0,100))+bar('volume','Volume',0,100)+
-    row('speech','Spoken dialogue','sliders',s.speech?'On':'Off')+row('guidance','Direction arrow','pin',s.guidance?'On':'Off')+row('stats','Show FPS','sliders',s.showFps?'Yes':'No')+row('screen','Fullscreen','play',key('F11'))+row('customHud','Edit touch layout','sliders')+(document.documentElement.classList.contains('touch-play')&&matchMedia('(any-pointer:fine)').matches?row('layout','Switch to desktop','foot'):'')+row('keys','Controls','auto')+row('credits','Credits','pin','M. Lokesh')
+    row('speech','Spoken dialogue','sliders',s.speech?'On':'Off')+row('stats','Show FPS','sliders',s.showFps?'Yes':'No')+row('screen','Fullscreen','play',key('F11'))+row('customHud','Edit touch layout','sliders')+(document.documentElement.classList.contains('touch-play')&&matchMedia('(any-pointer:fine)').matches?row('layout','Switch to desktop','foot'):'')+row('keys','Controls','auto')+row('credits','Credits','pin','M. Lokesh')
    for(const o of panel.querySelectorAll('input'))o.oninput=()=>{
     s[o.dataset.id]=o.value/100;o.previousElementSibling.value=o.value+'%';audio.volume(s.volume);dirty=true;save()
     if(o.dataset.id==='volume')try{window.dispatchEvent(new CustomEvent('volumechange',{detail:s.volume}))}catch{}
    }
   }else if(p==='keys'){
    panel.innerHTML=heading('FORGE','Controls')+[
-    ['W A S D','Move'],['Mouse','Look around'],['Shift','Run or use nitro'],['X','Sprint'],['Q','Weapons & tools · 1–9 or 0'],['Z','Powers wheel · 1–9 or 0'],['Z 0','Invisibility · J toggle'],['Z T','Teleport · J blink'],['Z R','Recovery · J heal'],['Backspace','Restore people'],['Y','Toggle Storm Hammer + Shield combo'],['J / LMB','Fire weapon / throw power'],['K','Kick'],['O','Hold for shield · release to return to gun'],['G / RMB','Hold guard / Aim weapon'],['T','Last Bell sparring'],['N','Forge music'],['B','Toggle voices'],['F','Get in or out of the BMW'],['C','Hold for front view on foot · switch driving camera'],['Wheel','Change camera distance'],['Space','Jump or handbrake'],['L','Lights'],['M','Map and fast travel'],['P','Weather'],['R','Distance to the BMW'],['H','Hide HUD'],['Esc','Pause'],['V','Third-person camera'],['E','Interact and exercise']
+    ['W A S D','Move'],['Mouse','Look around'],['Shift','Run or use nitro'],['X','Sprint'],['Q','Weapons & tools · 1–9 or 0'],['Z','Powers wheel · 1–9 or 0'],['Z 0','Invisibility · J toggle'],['Z T','Teleport · J blink'],['Z R','Recovery · J heal'],['Backspace','Restore people'],['Y','Toggle Storm Hammer'],['J / LMB','Fire weapon / throw power'],['K','Kick'],['O','Hold for shield · release to return to gun'],['G / RMB','Hold guard / Aim weapon'],['T','Last Bell sparring'],['N','Coast Radio · gym auto-play'],['B','Toggle voices'],['F','Get in or out of the BMW'],['C','Hold for front view on foot · switch driving camera'],['Wheel','Change camera distance'],['Space','Jump or handbrake'],['L','Lights'],['M','Map and fast travel'],['P','Weather'],['R','Distance to the BMW'],['H','Hide HUD'],['Esc','Pause'],['V','Third-person camera'],['E','Interact and exercise']
    ].map(([k,t])=>'<div class="keyrow">'+key(k)+t+'</div>').join('')
   }else if(p==='credits'){
    panel.innerHTML=heading('FORGE','Credits')+
@@ -193,7 +193,7 @@ export function hud(api){
     api.enableTouch(!document.documentElement.classList.contains('touch-play'))
     hide=false;document.body.classList.remove('cleanFrame');resume()
   }
-  if(id==='speech'||id==='guidance'){
+  if(id==='speech'){
     s[id]=!s[id];if(!s.speech)api.gym.story.stopSpeech()
     save();open('settings')
   }

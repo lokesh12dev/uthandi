@@ -22,11 +22,11 @@ import {makeBrakes} from './brakes.js?v=en3'
 import {makeWake} from './wake.js'
 import {primeMap} from './prime.js'
 import {finish} from './finish.js?v=en7'
-import {hud} from './ui.js?v=forge5'
-import {createGym,registerSite} from './gym.js?v=forge5'
+import {hud} from './ui.js?v=forge223'
+import {createGym,registerSite} from './gym.js?v=forge223'
 
 export async function start(qa){
- const settings={weather:1,quality:mobile?(offline?1:0):controls==='desktop'?3:1,blur:0,volume:.63,ev:1,sensitivity:1,showFps:false,playerName:'',jersey:0,speech:true,guidance:true}
+ const settings={weather:1,quality:mobile?(offline?1:0):controls==='desktop'?3:1,blur:0,volume:.63,ev:1,sensitivity:1,showFps:false,playerName:'',jersey:0,speech:true}
  if(!qa){try{const v=JSON.parse(localStorage.getItem('lastSet2'));for(let k in settings)if(v&&typeof v[k]===typeof settings[k])settings[k]=v[k]}catch{}}
  for(const [key,lo,hi] of [['blur',0,1],['ev',.6,1.65],['volume',0,1],['sensitivity',.15,1.9],['quality',0,3],['weather',0,skies.length-1]]){
     const n=clamp(settings[key],lo,hi)
@@ -69,7 +69,7 @@ export async function start(qa){
  const launchTips=[
    'COASTAL CAFÉ   /   BODY MECHANICS   /   FIT MART',
    'OPEN POWERS · SLIDE TO SELECT · RELEASE IN THE CENTER TO CANCEL',
-   'VISIT AISHA AT RECEPTION TO START YOUR FIRST RELAY',
+   'PRESS N FOR COAST RADIO  ·  MUSIC STARTS INSIDE THE GYM',
    'WALK THE STRIP · TRAIN AT BODY MECHANICS · TAKE THE WHEEL'
  ]
  const stage=(text,count)=>{
@@ -225,7 +225,7 @@ export async function start(qa){
      if(!renderer.shadowMap.needsUpdate)cullActors()
      renderer.render(scene,camera)
    }else{
-     renderer.shadowMap.needsUpdate=force||full||frame%(inside?32:settings.quality>=3?1:settings.quality===2?2:game.driving?4:game.walk.speed>4?3:6)===0
+     renderer.shadowMap.needsUpdate=force||full||frame%(inside?32:settings.quality>=2?2:game.driving?4:game.walk.speed>4?3:6)===0
      const directRender=!canGrade||settings.quality===0||(settings.quality===1&&!settings.blur)
      compose(scene,camera,game,directRender?0:settings.quality,sky,t,car,settings.blur)
    }
@@ -278,7 +278,25 @@ export async function start(qa){
  const gaps=new Float32Array(180)
  let next=0,mode='',samples=0,previousFrame=0,refreshMs=16.67
  api.p95=0
+ // Keep a single callback queued even if a frame fails. WebKit can
+ // suspend a pending frame while the window is occluded.
+ let pending=0
+ function resumeFrames(){
+   if(document.hidden)return
+   cancelAnimationFrame(pending)
+   next=last=mark=performance.now()
+   ticks=samples=previousFrame=0
+   full=true
+   pending=requestAnimationFrame(render)
+ }
+ document.addEventListener('visibilitychange',resumeFrames)
+ window.addEventListener('pageshow',resumeFrames)
+ window.addEventListener('focus',resumeFrames)
+ window.addEventListener('keydown',()=>{
+   if(performance.now()-previousFrame>500)resumeFrames()
+ })
  function render(now){
+   pending=requestAnimationFrame(render)
    const cadence=now-previousFrame
    previousFrame=now
    if(cadence>0&&cadence<20)refreshMs+=.1*(cadence-refreshMs)
@@ -316,7 +334,6 @@ export async function start(qa){
      ticks++
      draw(mode==='pause'?0:dt)
    }
-   requestAnimationFrame(render)
  }
- requestAnimationFrame(render)
+ resumeFrames()
 }

@@ -1,7 +1,7 @@
 // Each shot is a live view of the same persistent training floor.
 const shots=[
  [[4,2.8,-284],[7,3.7,-279],[26,5,-280],'Uthandi','Aisha','Early shift on East Coast Road. We’re one runner short.'],
- [[29.85,1.73,-277.55],[27.43,1.71,-276.8],[28.5,1.58,-273.6],'Reception','Aisha','You made it! I saved you the last place on the relay.'],
+ [[29.85,1.73,-277.55],[27.43,1.71,-276.8],[28.5,1.58,-273.6],'Reception','Aisha','Welcome to Body Mechanics. The training floor is upstairs.'],
  [[29,1.38,-286.3],[32.4,1.88,-286.4],[40,4.1,-286.5],'The climb','Vikram','The lift’s on the right. Me? I count the stairs as my warm-up.'],
  [[42,5.66,-281.8],[46,5.19,-281.9],[52.5,4.86,-279.5],'Window row','Mira','Ten seconds on the belt. I’ll keep time.'],
  [[51.1,5.1,-285],[51.3,4.99,-282.8],[52.9,4.78,-278],'Cardio','Rohan','If you beat my split, I’m buying breakfast.'],

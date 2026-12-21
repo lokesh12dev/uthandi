@@ -36,7 +36,7 @@ final class GameHost {
         switch state {
         case .ready:
           guard let actual = server?.port?.rawValue else { return }
-          UserDefaults.standard.set(Int(actual), forKey: "gamePort")
+          if !CommandLine.arguments.contains("--verify-game") { UserDefaults.standard.set(Int(actual), forKey: "gamePort") }
           let url = URL(string: "http://127.0.0.1:\(actual)/index.html?controls=desktop")
           DispatchQueue.main.async { completion(url) }
         case .failed:
@@ -190,7 +190,7 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     window.makeKeyAndOrderFront(nil)
     window.makeFirstResponder(view)
     NSApp.activate(ignoringOtherApps: true)
-    host.start(UInt16(clamping: UserDefaults.standard.integer(forKey: "gamePort"))) { url in
+    host.start(test ? 0 : UInt16(clamping: UserDefaults.standard.integer(forKey: "gamePort"))) { url in
       guard let url = url else {
         self.failure("Could not start the offline game service.")
         return

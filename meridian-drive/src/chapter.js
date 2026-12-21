@@ -3,7 +3,6 @@ import {sandals} from './throws.js'
 import {loadout} from './props.js?v=forge5'
 import {voiceFor, recorded, playRecorded, stopRecorded} from './voices.js'
 import {play as sfx} from './sfx.js?v=forge5'
-import {guidance} from './guidance.js'
 import * as T from 'three'
 
 export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
@@ -11,24 +10,14 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
  const make=(tag,id,parent=document.body)=>{
    const el=document.createElement(tag);el.id=id;parent.append(el);return el
  }
- const objective=make('div','mission'),wheel=make('div','kit'),aim=make('div','reticle')
- wheel.hidden=objective.hidden=aim.hidden=true
- const missionHead=make('div','missionHead',objective)
- missionHead.innerHTML='<i class="m-diamond">◆</i><span>Main Mission</span>'
- const goalText=make('div','nextGoal',objective)
- const route=make('div','route',objective),arrow=make('span','bearing',route),label=make('span','destination',route)
- arrow.textContent='➤'
- const guide=guidance(W,w,stations)
+ const wheel=make('div','kit'),aim=make('div','reticle')
+ wheel.hidden=aim.hidden=true
  const kitPreview=make('div','kitPreview',wheel)
  const title=make('strong','kitTitle',wheel)
  const kitSub=make('span','kitSub',wheel)
  const items=['Hands','Pistol','Cricket Bat','Chappal','Torch','Reset Cast','Assault Rifle','SMG','Carbine','Shotgun']
  const itemMeta=['Unarmed','15 / ∞','Melee','∞ Throw','Light','Reset','30 / ∞','32 / ∞','30 / ∞','8 / ∞']
- let tool=0,stage=0,round=1,actionTime=0,flashTime=0
- let elapsed=0,finished=false,best=Infinity,record=false
- try{best=Number(localStorage.getItem('uthandi.best'))||Infinity}catch{}
- const format=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0')
- const goals=['Check in with Aisha · right of entry','Upstairs · 10 seconds on any treadmill','Complete 3 reps on a strength machine','Return to Aisha for the relay result']
+ let tool=0,actionTime=0,flashTime=0
  function language(){
    return 'English'
  }
@@ -59,24 +48,6 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    if(v.voice)u.voice=v.voice
    u.lang=v.voice?.lang||lang;u.rate=v.rate;u.pitch=v.pitch
    u.volume=ctx.settings.volume;synth.speak(u)
- }
- function advance(index,line){
-    stage=index;ctx.notice(line);speak('Aisha',line,'en-IN')
- }
- function finish(st,time){
-   if(stage===1&&st.type==='treadmill'&&time>=10)advance(2,'First split logged. Three clean reps will bring us home.')
-   else if(stage===2&&!['treadmill','bike','elliptical','matCore','matStretch'].includes(st.type)&&st.reps>=3)advance(3,'That is three. Aisha has the result downstairs.')
- }
- function reception(){
-   if(stage!==3)return
-   if(!finished){
-     finished=true;record=elapsed<best
-     if(record){best=elapsed;try{localStorage.setItem('uthandi.best',String(best))}catch{}}
-   }
-   const tier=elapsed<75?'GOLD':elapsed<120?'SILVER':'BRONZE'
-   return {title:'Aisha',eyebrow:'ECR RELAY   /   FINISH   /   '+tier+'   '+format(elapsed),
-    body:(ctx.settings.playerName?ctx.settings.playerName+', ':'')+(record?'Personal best! Lime soda’s on me.':'You made the handoff! Best time so far is '+format(best)+'.')+' Same team tomorrow?',
-    options:[{label:'Run another relay',run:()=>{round++;stage=0;elapsed=0;finished=false;check.done=false}},{label:'Free roam',run:()=>{}}]}
  }
  const kit=loadout(scene),equipment=kit.root
  const lamp=new T.SpotLight(0xffebce,0,12,.32,.52)
@@ -133,7 +104,7 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    projectile.clear();pending=null;w.action=null;flashTime=actionTime=hitTime=0
    for(const m of drops)m.visible=false
    stopRecorded();window.speechSynthesis?.cancel()
-   check.done=false;stage=0;elapsed=0;finished=false
+   check.done=false
  }
  function close(i=tool){
    if(ctx.combat.bout&&!ctx.combat.bout.result&&i!==5)i=0
@@ -538,14 +509,6 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
      m.age+=dt;m.scale.setScalar(1-Math.exp(-2*m.age))
    }
    const active=ctx.uiMode()==='play'&&!game.driving
-   objective.hidden=!active||w.flying||!!w.roof||Math.hypot(w.x-40,w.z+280)>75
-   if(!ctx.combat.bout&&stage>0&&!finished&&!npcs.get('receptionist')?.dead&&ctx.uiMode()==='play')elapsed+=dt
-   const desk=npcs.get('receptionist')
-   const recovery=ctx.fightCue()||(desk?.dead?'Relay paused · Restore People (Backspace)':desk?.panic>0?'Wait for Aisha to return to reception':'')
-   const text=recovery||(ctx.settings.playerName?ctx.settings.playerName+'   /   ':'')+'RELAY  '+String(round).padStart(2,'0')+(stage?'  ·  '+format(elapsed):'')+'   /   '+(finished?'Finished · Talk to Aisha to replay':goals[stage])
-   if(goalText.textContent!==text)goalText.textContent=text
-   route.hidden=!!recovery||game.frozen||objective.hidden||!ctx.settings.guidance
-   if(!route.hidden)guide(stage,dt,arrow,label)
    for(const n of npcs.values())if(!home.has(n))home.set(n,{position:n.person.group.position.clone(),yaw:n.person.yaw})
    loadoutLabel.hidden=!active||!tool||game.frozen
    if(!active||game.frozen)release()
@@ -633,7 +596,6 @@ export function chapter(scene,W,ctx,people,npcs,stop,walkTo,check,stations){
    },
    holster(){const slot=tool;release();equip(0);return slot},
    restore(slot){if(!tool&&!ctx.combat.down&&!game.driving&&!game.frozen)equip(slot)},
-   hit:resolveHit,speak,reception,finish,language,stopSpeech(){stopRecorded();window.speechSynthesis?.cancel()},
-   translate(){return null},checkIn:()=>advance(1,'You are on the relay. Ten seconds by the windows, then three reps.'),
-   getGoal:()=>stage===0?{x:28.5,z:-276.1,label:'Reception'}:stage===1?{x:52.2,z:-280,label:'Cardio'}:stage===2?{x:43.5,z:-278.5,label:'Strength'}:{x:28.5,z:-276.1,label:'Aisha'}}
+   hit:resolveHit,speak,language,stopSpeech(){stopRecorded();window.speechSynthesis?.cancel()},
+   translate(){return null}}
 }

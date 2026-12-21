@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Forge · The Last Set · ECR</title>
-<meta name="description" content="Join the Body Mechanics relay on East Coast Road, train with the crew or take the BMW out for a free drive.">
+<meta name="description" content="Explore Body Mechanics on East Coast Road, train with the crew or take the BMW out for a free drive.">
 <meta name="theme-color" content="#08141d">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -15,14 +15,14 @@
 <link rel="preload" href="./assets/stream/metro/lucaalt.glb.bin" as="fetch" crossorigin>
 <link rel="preload" href="./assets/people/metro/action.json?v=forge5" as="fetch" crossorigin>
 <link rel="preload" as="image" href="./assets/power-art.webp" fetchpriority="low">
-<link rel="stylesheet" href="gym.css?v=forge221">
+<link rel="stylesheet" href="gym.css?v=forge223">
 <script type="importmap">
 {"imports":{"three":"./vendor/package/build/three.module.js","three/addons/":"./vendor/package/examples/jsm/"}}
 </script>
 <link rel="modulepreload" href="./vendor/package/build/three.module.js">
 <link rel="modulepreload" href="./vendor/package/examples/jsm/loaders/GLTFLoader.js">
 <link rel="preload" href="./assets/stream/sky.hdr" as="fetch" crossorigin>
-<link rel="modulepreload" href="./src/game.js?v=forge221">
+<link rel="modulepreload" href="./src/game.js?v=forge223">
 </head>
 <body style="margin:0;background:#111315;color:white">
 <canvas id="world" style="width:100vw;height:100vh;display:block"></canvas>
@@ -108,7 +108,7 @@ if(qa)console.error=(...args)=>fail('ERR '+args.join(' '))
 try{
   if(!window.HTMLScriptElement.supports?.('importmap')||!window.DecompressionStream||!window.WebGL2RenderingContext)
     throw Error('Update Android System WebView or your browser to load this game.')
-  const game=await import('./src/game.js?v=forge221')
+  const game=await import('./src/game.js?v=forge223')
   await game.start(qa)
   if(!qa&&failure.hidden)host?.postMessage('ready')
 }catch(error){fail(error)}

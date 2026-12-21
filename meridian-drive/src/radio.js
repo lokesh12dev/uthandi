@@ -13,21 +13,52 @@ export function clubRadio(g,ctx,box,plane,darkMetal){
  plane(g,5.2,2.925,new T.MeshBasicMaterial({map,toneMapped:false}),28.85,5.18,-272.414,0,Math.PI)
  const phone=document.createElement('dialog')
  phone.id='forge'
- phone.innerHTML=`<header>FORGE  /  ECR <button aria-label="Close" id="endPhone">×</button></header>
- <div class="cover">COAST<br>RADIO</div>
+ phone.innerHTML=`<header>COAST RADIO  ·  ECR <button aria-label="Close" id="endPhone">×</button></header>
+ <div class="album"><div><b></b><span></span></div></div>
+ <div class="times"><span>0:00</span><span>0:00</span></div>
  <select aria-label="Music queue"></select>
  <input type="range" aria-label="Seek" min="0" max="1000" value="0">
- <div class="transport"><button aria-label="Previous">◀◀</button><button id="listen">Play</button><button aria-label="Next">▶▶</button><button id="stopSong">Stop</button></div>
+ <div class="transport"><button aria-label="Previous">❮</button><button id="listen">Play</button><button aria-label="Next">❯</button><button id="stopSong">Stop</button></div>
  <label>Volume <input aria-label="Music volume" type="range" value="32"></label>
+ <label class="auto">Auto-play in gym<input type="checkbox" checked></label>
+ <div class="cover"></div>
  <label class="files">+ Save music offline<input type="file" accept="audio/*" multiple></label>
  <button id="resolution"></button><small role="status"></small>`
  document.body.append(phone)
  const launch=document.createElement('button')
- launch.id='openPhone';launch.textContent='♫  Forge';launch.hidden=true
- document.body.append(launch);launch.title='Music phone (N)'
+ launch.id='openPhone';launch.textContent='♫  Radio';launch.hidden=true
+ document.body.append(launch);launch.title='Coast Radio (N)'
  const [exit,prev,play,next,stop,res]=phone.querySelectorAll('button')
- const [seek,gain,files]=phone.querySelectorAll('input'),list=phone.querySelector('select'),msg=phone.querySelector('small')
+ const [seek,gain,auto,files]=phone.querySelectorAll('input'),list=phone.querySelector('select'),msg=phone.querySelector('small')
  const audio=new Audio()
+ // Prime this same media element during the first user gesture on mobile.
+ function unlock(){
+   if(wanted||!audio.paused)return
+   audio.play().catch(()=>{})
+   audio.pause()
+ }
+ window.addEventListener('pointerdown',unlock,{once:true,capture:true})
+ const [song,album]=phone.querySelectorAll('.album b,.album span')
+ const [current,total]=phone.querySelectorAll('.times span')
+ const stamp=t=>Number.isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00'
+ function describe(i){
+   const [title,subtitle]=tracks[i]||list.options[i].text.split('   /   ')
+   song.textContent=title
+   album.textContent=subtitle||'Local music'
+   current.textContent=total.textContent='0:00'
+ }
+ try{
+   auto.checked=localStorage.getItem('forge.gymMusic')!=='off'
+   gain.value=localStorage.getItem('forge.radioVolume')??32
+ }catch{}
+ gain.onchange=()=>{try{localStorage.setItem('forge.radioVolume',gain.value)}catch{}}
+ auto.onchange=()=>{
+   try{localStorage.setItem('forge.gymMusic',auto.checked?'on':'off')}catch{}
+   if(inside){
+     if(auto.checked)start()
+     else{wanted=false;audio.pause()}
+   }
+ }
  const library=musicLibrary()
  const highlight=tamilChart(phone,i=>{manual=true;choose(i)})
  const remove=document.createElement('button')
@@ -42,7 +73,7 @@ export function clubRadio(g,ctx,box,plane,darkMetal){
  add('Salt Air   /   108 BPM',asset('coast.mp3'))
  add('Night Run   /   128 BPM',asset('pulse.mp3'))
  const builtIn=queue.length
- let inside=false,manual=false,wanted=false,high=ctx.settings.quality!==0,shown=false
+ let inside=false,manual=false,wanted=false,high=ctx.settings.quality===3&&!matchMedia('(pointer:coarse)').matches,shown=false
  function screen(){
    res.textContent='Reception screen  ·  '+(high?'4K':'480p')
    if(!shown)return
@@ -58,12 +89,12 @@ export function clubRadio(g,ctx,box,plane,darkMetal){
    audio.play().catch(e=>{if(e.name!=='AbortError')msg.textContent='Tap Play or choose another track.'})
  }
  function choose(i){
-   highlight(i)
+   highlight(i);describe(i)
    list.selectedIndex=i
    remove.hidden=list.selectedIndex<builtIn
    audio.src=queue[list.selectedIndex];seek.value=0;start()
  }
- highlight(0)
+ highlight(0);describe(0)
  audio.preload='none'
  audio.src=queue[0]
  audio.onplay=()=>play.textContent='Pause'
@@ -103,7 +134,7 @@ export function clubRadio(g,ctx,box,plane,darkMetal){
      URL.revokeObjectURL(queue[index]);queue.splice(index,1);list.remove(index);choose(0)
    }catch{msg.textContent='Could not remove saved file.'}
  }
- audio.ontimeupdate=()=>{if(!scrubbing)seek.value=1000*audio.currentTime/(audio.duration||1)}
+ audio.ontimeupdate=()=>{current.textContent=stamp(audio.currentTime);total.textContent=stamp(audio.duration);if(!scrubbing)seek.value=1000*audio.currentTime/(audio.duration||1)}
  // Simple static servers can ignore byte ranges. Cache only tracks scrubbed
  // on such servers so the browser can seek within the local blob.
  let scrubbing=false
@@ -154,9 +185,13 @@ export function clubRadio(g,ctx,box,plane,darkMetal){
    const here=!ctx.game.driving&&(ctx.game.walk.air||0)<6.8&&x>=26&&x<=54&&z>=-288&&z<=-272
    const show=live&&here&&x<38
    if(show!==shown){shown=show;if(show){if(video.src)video.play().catch(()=>{});else screen()}else video.pause()}
+   if(here!==inside){
+     manual=false
+     wanted=here&&auto.checked
+   }
    if(here!==inside||live!==running){
      inside=here;running=live
-     if(!live||(!inside&&!manual))audio.pause()
+     if(!live||!wanted||(!inside&&!manual))audio.pause()
      else if(wanted&&audio.paused)start()
    }
  }

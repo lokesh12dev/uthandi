@@ -1,5 +1,5 @@
-import {clubRadio} from './radio.js?v=forge5'
-import {dressClub} from './club.js?v=forge5'
+import {clubRadio} from './radio.js?v=forge223'
+import {dressClub} from './club.js?v=forge223'
 import {createStreetCrowd} from './crowd.js?v=forge5'
 import {loadPBRMaterial, placePH, approachRooms, waitAssetsReady} from './assets3d.js?v=forge5'
 import {makeEquipmentBuilders} from './equipment.js?v=forge5'
@@ -7,7 +7,7 @@ import {ATHLETES} from './relay-cast.js'
 import {TOPICS,opening,SPEAKERS,topicLabel} from './dialogue.js?v=en3'
 import {play as sfx,setVolume} from './sfx.js?v=forge5'
 import {loadRecorded} from './voices.js'
-import {chapter} from './chapter.js?v=forge5'
+import {chapter} from './chapter.js?v=forge223'
 import {createPowers} from './powers.js?v=forge5'
 import * as T from 'three'
 import {PI,sin,cos,abs,min,max,clamp,mix,angle} from './atlas.js'
@@ -1428,7 +1428,6 @@ function finishStop(person,st,isPlayer,quiet,sessionT){
       if(st.type==='treadmill')ctx.notice(`Workout done \u00b7 ${Math.floor(sessionT/60)}:${String(Math.floor(sessionT%60)).padStart(2,'0')} on the treadmill`)
       else ctx.notice(`Set complete \u00b7 ${st.reps} reps`)
     }
-    if(!quiet)story.finish(st,sessionT)
     if(!quiet)sfx('uiConfirm')
   }
 }
@@ -1762,12 +1761,11 @@ function personDialogue(id){
   chatCounts[id]=(chatCounts[id]||0)+1
   const n=chatCounts[id]
   if(id==='receptionist'){
-    const result=story.reception();if(result)return result
     return {
       eyebrow:'RECEPTION',title:'Aisha',
-      body:checkedInState.done?"You are checked in. The gym floor is upstairs — stairs at the back, lift on the right. Have a good workout.":"Welcome! Our relay runner is stuck in ECR traffic. Can you take the last leg? Ten seconds on a treadmill, then three reps on a strength machine.",
+      body:checkedInState.done?"You are checked in. The gym floor is upstairs — stairs at the back, lift on the right. Have a good workout.":"Welcome to Body Mechanics. Take the stairs at the back or the lift on the right. You can train at any open station.",
       options:[
-        ...(checkedInState.done?[]:[{label:'Check in · I’m in',primary:true,run:()=>{checkedInState.done=true;story.checkIn();try{ctx.audio.cue('checkin')}catch{}}}]),
+        ...(checkedInState.done?[]:[{label:'Check in',primary:true,run:()=>{checkedInState.done=true;try{ctx.audio.cue('checkin')}catch{}}}]),
         {label:'Membership question',next:()=>({eyebrow:'MEMBERSHIP',title:'Aisha',body:'Day pass, monthly, or annual — all give full gym floor access. Personal training is booked at the desk. Cardio and strength areas are open.',options:[{label:'Ask for a trainer',run:requestTrainerToDesk},{label:'Back',next:()=>personDialogue('receptionist')}]})},
         {label:'Ask for a trainer',run:requestTrainerToDesk},
         {label:'Casual chat',run:()=>ctx.notice(n%2?'Busy morning — the treadmills by the windows are free.':'We just restocked the dumbbell racks.')},
@@ -1784,7 +1782,7 @@ function personDialogue(id){
       'Rest a full minute between hard sets. Growth happens between reps.',
     ]
     return {eyebrow:'PERSONAL TRAINER',title:name,
-      body:n===1?(id==='trainerMira'?'I am Mira. Hear that double click? That is our relay clock. You take the window lane.':'Dev here. Kabir bet me nobody would take the last leg. Make him buy breakfast.'):tips[(n-2)%tips.length],
+      body:n===1?(id==='trainerMira'?'I am Mira. The window lane is open if you want to warm up.':'Dev here. Let me know if you need a spot.'):tips[(n-2)%tips.length],
       options:[
         {label:'Trainer tip',run:()=>ctx.notice(tips[Math.floor(npc.rng()*tips.length)])},
         {label:'Spot me on the bench',run:()=>ctx.notice('Find me when you load the bar — I\'ll be there.')},

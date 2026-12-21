@@ -793,3 +793,33 @@ html.touch-play #fps{top:auto;bottom:var(--tb);left:50%;right:auto;transform:tra
 #reticle.scoped:not(.hit){width:9px;height:9px;border:0;background:#a2ffea;box-shadow:0 0 0 2px #081520,0 0 5px #10d5cb}
 #reticle:not(.scoped):not(.hit)::after{content:"";position:absolute;inset:-11px;background:linear-gradient(white,white) left center/6px 2px,linear-gradient(white,white) right center/6px 2px,linear-gradient(white,white) center top/2px 6px,linear-gradient(white,white) center bottom/2px 6px;background-repeat:no-repeat;filter:drop-shadow(0 1px 2px #081019)}
 .cleanFrame #aimOptic{display:none!important}
+
+/* Coast Radio */
+#forge{width:min(404px,94vw);padding:20px 22px;border:1px solid #ffffff24;border-radius:22px;background:linear-gradient(#203634,#111514 36%);font:500 14px system-ui;color:#fafafa;overflow:auto;overscroll-behavior:contain;color-scheme:dark}
+#forge header{font:bold 11px system-ui;letter-spacing:2px;color:#bde5d2;margin-bottom:12px}
+#forge #endPhone{padding:0;width:32px;height:32px;font-size:22px;border-radius:50%}
+#forge .album{display:flex;align-items:end;min-height:144px;border-radius:12px;padding:16px;background:linear-gradient(transparent 15%,#060a0bf5),url(assets/stream/coast.webp) center 65%/cover;overflow-wrap:anywhere}
+#forge .album b{display:block;font:750 24px/1.2 system-ui;letter-spacing:-.7px}
+#forge .album span{color:#d3dbd8;font-size:13px}
+#forge .times{display:flex;justify-content:space-between;font:12px ui-monospace,monospace;color:#becac4;margin:12px 0 0}
+#forge input{accent-color:#54e49c;cursor:pointer}
+#forge button,#forge .files,#forge select,#forge details{background:#ffffff0d;border-radius:10px}
+#forge select{box-sizing:border-box;font-size:13px;color:#d3ded8}
+#forge .transport button{min-width:44px;height:44px;border-radius:24px;font-weight:650}
+#forge #listen{flex:1;background:#54e49c;color:#071912}
+#forge .auto input{width:22px;height:22px}
+#forge details button[aria-current=true]{color:#61efa6;background:#173227}
+#forge #resolution,#forge .files{font-size:12px;color:#c0ccc7}
+#forge details[open]{max-height:180px}
+#forge :focus-visible{outline:2px solid #54e49c;outline-offset:2px}
+@media(max-height:600px) and (orientation:landscape),(orientation:portrait) and (pointer:coarse){
+ #forge[open]{width:min(690px,94vmax);display:grid;grid-template-columns:1fr 1fr;column-gap:20px;padding:12px 18px;align-content:start}
+ #forge header{grid-column:1/-1;margin-bottom:6px}
+ #forge .album{min-height:68px;padding:8px}
+ #forge .album b{font-size:17px}
+ #forge .times,#forge>input,#forge label,#forge select{margin:4px 0}
+ #forge details{grid-column:2;grid-row:2/6;margin:0;min-width:0}
+ #forge .transport,#forge .album,#forge .times,#forge>input,#forge select{grid-column:1;min-width:0}
+ #forge .auto{grid-column:2;grid-row:6}
+ #forge .transport button{min-width:34px;height:38px;padding:5px}
+}

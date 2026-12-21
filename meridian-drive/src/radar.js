@@ -2,7 +2,7 @@ import { spot, clamp, PI } from './atlas.js'
 
 // GTA-VI-inspired rotating circular radar minimap (top-left HUD)
 // Renders roads, campus landmarks (Gym, Café, Fit Mart), parked BMW, live crowd dots,
-// flashing red hostile blips, pulsing objective marker, curved HP/Stamina arcs, and N compass pip.
+// flashing red hostile blips, curved HP/Stamina arcs, and N compass pip.
 export function createRadar(api) {
   const { game: g, world: W } = api
   const wrap = document.createElement('div')
@@ -196,33 +196,6 @@ export function createRadar(api) {
       ctx.beginPath()
       ctx.arc(X, Z, 4.2, 0, PI * 2)
       ctx.fill()
-    }
-
-    // Active objective target beacon + route vector line (to Gym / Reception / active target)
-    const obj = api.gym?.story?.getGoal?.() || { x: 28.5, z: -276.1, label: 'Gym' }
-    const ox = wx(obj.x), oz = wz(obj.z)
-    const od = Math.hypot(ox, oz)
-    if (od > 6) {
-      const clampD = Math.min(od, R - 20)
-      const ux = ox / od, uz = oz / od
-      // Subtle cyan/gold route guide line
-      ctx.strokeStyle = 'rgba(255,212,68,0.45)'
-      ctx.lineWidth = 2.4
-      ctx.setLineDash([5, 5])
-      ctx.beginPath()
-      ctx.moveTo(0, 0)
-      ctx.lineTo(ux * clampD, uz * clampD)
-      ctx.stroke()
-      ctx.setLineDash([])
-      // Pulsing target ring
-      const pulse = 0.5 + 0.5 * Math.sin(now * 6)
-      ctx.fillStyle = '#ffda44'
-      ctx.strokeStyle = 'rgba(255,218,68,' + (0.35 + pulse * 0.55) + ')'
-      ctx.lineWidth = 3 + pulse * 3
-      ctx.beginPath()
-      ctx.arc(ux * clampD, uz * clampD, 5.2, 0, PI * 2)
-      ctx.fill()
-      ctx.stroke()
     }
 
     // Player directional FOV cone + white chevron at exact center

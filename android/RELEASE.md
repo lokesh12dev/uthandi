@@ -5,14 +5,15 @@
 
 **Mac** · Requires macOS 14 or newer. Unzip the download, move Forge Uthandi to Applications, open it and select Play on Desktop. Includes the game files, characters, vehicles and audio for offline use. The first launch may take time to compile graphics shaders. Use Control–Command–F for full screen.
 
-The Mac app contains Apple silicon and Intel builds. Gameplay was tested on Apple silicon. The app is locally signed and has no Apple notarization. If macOS blocks it, [play in your browser](https://uthandi.vercel.app/play.html?controls=desktop). [Mac build source](https://github.com/lokesh12dev/uthandi/tree/v2.2.1/macos)
+The Mac app contains Apple silicon and Intel builds. Gameplay was tested on Apple silicon. The app is locally signed and has no Apple notarization. If macOS blocks it, [play in your browser](https://uthandi.vercel.app/play.html?controls=desktop). [Mac build source](https://github.com/lokesh12dev/uthandi/tree/v2.2.3/macos)
 
-### Changes in 2.2.1
+### Changes in 2.2.3
 
-- The entrance now reads ECR / Chennai. The new framing keeps the coastal road and car in view.
-- The Mac app consumes repeated movement keys and keeps menu navigation quiet. Shortcuts and text entry stay available.
-- Finishing a workout plays a single confirmation on Android and the web. Silent resets no longer play the confirmation.
-- The download filenames and app identifiers stay the same for compatibility.
+- Explore in free roam. The relay mission, HUD card, map route and timer have been removed.
+- Both plate stands are beside the dumbbells. New framed prints hang at reception and upstairs.
+- Coast Radio plays on gym entry and pauses on exit. Press **N** or tap **Radio** to choose music, adjust volume or turn off automatic playback.
+- The game reschedules rendering when focus returns. Desktop Ultra updates outdoor shadows every other frame.
+- Flash uses lightning only. Held keys, sustained beams and hammer sounds have been tuned.
 
 ### Android compatibility
 

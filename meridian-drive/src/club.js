@@ -221,11 +221,11 @@ export function dressClub(g, { box, plane, cyl, canvasTex, printMaterial, trimYe
     const art = plane(g, w, height, printMaterial(file), x, y, z, 0, yaw)
     art.name = 'Club print / ' + file
   }
-  artLightbox('gym_signs/poster-lift.jpg', 1.54, 2.32, 33.70, 1.94, -276.32, -Math.PI / 2, { frameMat: obsidian, glowMat: neonAmber, emit: 0.68 })
-  artLightbox('gym_signs/poster-conquer.jpg', 1.54, 2.32, 33.70, 1.94, -274.58, -Math.PI / 2, { frameMat: obsidian, glowMat: neonAmber, emit: 0.68 })
+  lightbox('dynamic.jpg', 1, 1.94, 33.66, 1.94, -276.54, -Math.PI / 2)
+  lightbox('lift.jpg', 736 / 1307, 1.94, 33.66, 1.94, -274.74, -Math.PI / 2)
   lightbox('squat.jpg', 600 / 900, 2.28, 28.0, 4.45, -287.71)
-  lightbox('strength.webp', 4096 / 1231, 2.48, 45.42, 5.02, -287.65)
-  lightbox('last-rep.jpg', 736 / 1258, 2.48, 51.82, 5.02, -287.65)
+  lightbox('classic.jpg', 736 / 1307, 2.48, 42.84, 5.02, -287.65)
+  lightbox('last-rep.jpg', 736 / 1258, 2.48, 44.54, 5.02, -287.65)
 
   // Warm-up marks along the edge of the training mat, clear of the racks.
   panel(5.9, .40, 43.2, 3.656, -274.35, 0, (c,w,h)=>{
@@ -293,10 +293,11 @@ export function dressClub(g, { box, plane, cyl, canvasTex, printMaterial, trimYe
   }
 
   // Custom Blender Gym Hero Props (indoor props use batched contact shadows to keep shadow passes fast)
-  placeCustom(g, 'plate_tree', { x: 42.3, y: upY, z: -284.5, ry: 0, castShadow: false })
-  W.block(42.3, -284.5, 0.72, 0.72, 0, 1.5)
-  placeCustom(g, 'plate_tree', { x: 43.8, y: upY, z: -286.5, ry: 0, castShadow: false })
-  W.block(43.8, -286.5, 0.72, 0.72, 0, 1.5)
+  // Flank the dumbbell rack. Keep the landing open up to the crossover.
+  for (const x of [37.75, 50.25]) {
+    placeCustom(g, 'plate_tree', { x, y: upY, z: -273.1, ry: 0, castShadow: false })
+    W.block(x, -273.1, 0.82, 0.8, 0, 1.5)
+  }
   placeCustom(g, 'kettlebell_rack', { x: 34.7, y: upY, z: -273.3, ry: Math.PI / 2, castShadow: false })
   W.block(34.7, -273.3, 0.55, 1.65, 0, 1.0)
   placeCustom(g, 'locker_bank', { x: 28.0, y: 0.02, z: -287.42, ry: 0, castShadow: false })
