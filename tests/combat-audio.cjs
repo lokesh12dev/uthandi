@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
  try{
   const page=await browser.newPage()
   await page.route('**/audio-test',r=>r.fulfill({contentType:'text/html',body:'<button>Start</button>'}))
-  await page.goto('http://127.0.0.1:8765/audio-test')
+  await page.goto(new URL('/audio-test',process.env.GAME_URL||'http://127.0.0.1:8765/').href)
   await page.evaluate(async()=>{
    const connect=AudioNode.prototype.connect
    AudioNode.prototype.connect=function(target,...args){
@@ -32,6 +32,21 @@ const assert=require('node:assert/strict')
   })
   console.log('Hover, boost, stopped',flight)
   assert(flight[0]>.0001&&flight[1]>flight[0]&&flight[1]<1&&flight[2]<.0001)
+  const beam=await page.evaluate(async()=>{
+   const samples=[],data=new Float32Array(meter.fftSize)
+   for(let i=0;i<20;i++){
+    sfx.beamSound(true)
+    await new Promise(r=>setTimeout(r,75))
+    meter.getFloatTimeDomainData(data)
+    samples.push(Math.max(...data.map(Math.abs)))
+   }
+   sfx.beamSound(false)
+   await new Promise(r=>setTimeout(r,350))
+   meter.getFloatTimeDomainData(data)
+   return [Math.min(...samples.slice(2)),Math.max(...samples),Math.max(...data.map(Math.abs))]
+  })
+  console.log('Beam minimum, maximum, stopped',beam)
+  assert(beam[0]>.0001&&beam[1]<beam[0]*1.3&&beam[2]<.0001)
   for(const name of ['lift','crush','phase','mend','swing','punch','kick','bat','hit','fall','smg','carbine','beam','pistol','rifle','shotgun','ricochet','windup','hurl','whirl','thunder','parry','catchHammer']){
    const peak=await page.evaluate(async n=>{
     const data=new Float32Array(meter.fftSize)
