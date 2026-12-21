@@ -327,6 +327,7 @@ export function controller({world:W,bmw,traffic,camera,audio,settings,notice}){
    camera.updateMatrixWorld(true)
    const surf=W.land(who.x,who.z)
    Object.assign(audioState,car)
+   audioState.flash=!driving&&walk.flash
    audioState.airborne=!driving&&(walk.flying||walk.air>(walk.roof||0)+.1)
    audioState.sheltered=!driving&&walk.x>26&&walk.x<54&&abs(walk.z+280)<8
    audioState.speed=who.speed;audioState.driving=driving;audioState.inside=inside

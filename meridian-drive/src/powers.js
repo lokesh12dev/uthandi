@@ -3,7 +3,7 @@ import {stormKit} from './storm.js?v=forge5'
 import {ribbon} from './powers-fx.js?v=forge5'
 import * as T from 'three'
 import {clamp,sin,cos,PI,drift} from './atlas.js'
-import {play as sfx,flightSound} from './sfx.js?v=forge5'
+import {play as sfx,flightSound,beamSound} from './sfx.js?v=forge5'
 
 const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const lerp=(a,b,f)=>a+(b-a)*f
@@ -61,6 +61,11 @@ export function createPowers(scene,W,ctx,people){
  #pwRail button .pw-ri svg{width:100%;height:100%;display:block}
  #pwRail button.on{background:linear-gradient(90deg,var(--pw-bg,rgba(30,136,255,.78)),rgba(12,32,64,.52));border-color:var(--pw-c,#32b4ff);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
  #pwRail button.on .pw-ri{color:#fff}
+ body #pwRail{width:164px;padding:6px;gap:1px;background:linear-gradient(110deg,#08101bee,#0d121fcb);border-radius:8px}
+ #pwRail button kbd{margin-left:auto;font:600 10px system-ui;color:#cbd5e1;min-width:16px;text-align:center;border:1px solid #ffffff30;border-radius:4px;padding:2px}
+ body #pwRail button.on{background:#ffffff14;box-shadow:inset 3px 0 var(--pw-c);border-color:transparent}
+ #pwRail button.on kbd{color:var(--pw-c);border-color:currentColor}
+ body #pwRail button{padding:4px 6px;font-size:13px;letter-spacing:.02em}
  #pwHud{position:fixed;right:18px;bottom:56px;z-index:82;display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:8px;background:rgba(10,14,20,.74);border:1px solid rgba(255,255,255,.15);box-shadow:0 8px 22px rgba(0,0,0,.45);color:#eef4fa;font:700 12px/1.2 Barlow,system-ui;letter-spacing:.05em;pointer-events:auto;cursor:pointer;backdrop-filter:blur(12px);max-width:calc(100vw - 32px);touch-action:manipulation}
  #pwHud[hidden]{display:none!important}
  #pwHud .pw-mode{color:#fff;text-transform:uppercase}
@@ -98,7 +103,9 @@ export function createPowers(scene,W,ctx,people){
   b.type='button';b.dataset.power=p.id
   b.style.setProperty('--pw-c',p.color)
   b.style.setProperty('--pw-bg',p.glow)
-  b.innerHTML='<span class="pw-ri">'+art(p)+'</span><span>'+p.name+'</span>'
+  const shortcut='1234567890TR'[POWER_LIST.indexOf(p)]
+  b.title='Z then '+shortcut+' · '+p.name
+  b.innerHTML='<span class="pw-ri">'+art(p)+'</span><span>'+p.name+'</span><kbd aria-hidden="true">'+shortcut+'</kbd>'
   b.onmousedown=e=>e.stopPropagation()
   b.onclick=e=>{e.stopPropagation();select(state.mode===p.id?'off':p.id)}
   rail.append(b);railBtns.set(p.id,b)
@@ -757,7 +764,7 @@ export function createPowers(scene,W,ctx,people){
   if(on){
    if(state.flying)setFlying(false)
    people.setThirdPerson(true)
-   ring(playerPos(),2.2,0x59caff,.21);sfx('whoosh')
+   flashBolt();sfx('whoosh')
   }
  }
  function startFlashBlink(){
@@ -766,8 +773,7 @@ export function createPowers(scene,W,ctx,people){
   dashHits.clear()
   const fwd=fwdVec(V3())
   state.dashDir=fwd.clone()
-  ring(playerPos(),3.2,0x59caff,.32)
-  burst(playerPos(),14,0x59caff,6.5)
+  flashBolt()
   sfx('whoosh')
  }
  function updateDash(dt){
@@ -788,13 +794,13 @@ export function createPowers(scene,W,ctx,people){
       const q=n.person.group.position
       if(Math.abs(q.y-p.y)>1.6)continue
       if(Math.hypot(q.x-x,q.z-z)<2.2){
-        dashHits.add(n);burst(q,12,0x59caff,6);ring(q,2.2,0x59caff,.3)
+        dashHits.add(n)
         storm.zap(V3(x,p.y+1.1,z),V3(q.x,q.y+1.1,q.z),1.15)
         ctx.hitNpc?.(n,true,false,9,{damage:220,electric:true})
       }
     }
   }
-  if(state.dashT<=0)ring(V3(walk.x,p.y,walk.z),2.8,0x97eaff,.24)
+  if(state.dashT<=0)flashBolt()
  }
  function setTimeSlow(on){
   if(on)cue('timeslow')
@@ -837,8 +843,8 @@ export function createPowers(scene,W,ctx,people){
  let domeHit=0
 
  // ---------------- Selection & keys ----------------
- let now=0,laserHeld=false,laserAudio=0
- function releaseAttack(){laserHeld=false;state.laser=false;walk.beaming=false}
+ let now=0,laserHeld=false
+ function releaseAttack(){beamSound(false);laserHeld=false;state.laser=false;walk.beaming=false}
  const guards=new Set()
  function guardInput(input,on){
    if(on){
@@ -962,7 +968,6 @@ export function createPowers(scene,W,ctx,people){
    groundHit=gestureT=0
    if(!momentary&&id!=='fly'&&id!=='slam'){
      cue(id)
-     if(['laser','shield','mend','portal'].includes(id))sfx('draw')
    }
    if(id==='fly')setFlying(!state.flying)
    if(id==='shield'){people.setThirdPerson(true);placeShield(0)}
@@ -1015,18 +1020,22 @@ export function createPowers(scene,W,ctx,people){
  window.addEventListener('mousedown',e=>{if(e.button===2)guardInput('mouse',true)})
  window.addEventListener('mouseup',e=>{if(e.button===2)guardInput('mouse',false)})
  window.addEventListener('blur',()=>{if(quick)endQuick(quick.id);releaseAll()})
- const flashRibbons=[ribbon(scene,0x59caff,.06,.24),ribbon(scene,0xb194ff,.045,.18),ribbon(scene,0xe4faff,.027,.13)]
+ function flashBolt(){
+   playerPos(_flC);_flC.y+=1.4
+   _flZap.copy(_flC).addScaledVector(rightVec(_pRight),.65)
+   _flZap.y-=1.35
+   storm.zap(_flC,_flZap,.65)
+ }
  const arc=ribbon(scene,0xffcb65,.085,.34)
  let boltWait=0
- const _flL=V3(),_flR=V3(),_flC=V3(),_flZap=V3()
+ const _flR=V3(),_flC=V3(),_flZap=V3()
  function trails(dt){
    const flPower=state.dashT>0?1:state.flash&&walk.speed>4?clamp(walk.speed/28,0,1):0
-   flashRibbons[0](player.boneWorld('Foot.L',_flL),camera,dt,flPower)
-   flashRibbons[1](player.boneWorld('Foot.R',_flR),camera,dt,flPower)
-   flashRibbons[2](player.boneWorld('Chest',_flC),camera,dt,flPower)
    boltWait-=dt
    if(flPower>.35&&boltWait<=0){
-     boltWait=state.dashT>0?.035:.105
+     boltWait=state.dashT>0?.055:.13
+     player.boneWorld('Chest',_flC)
+     player.boneWorld(Math.random()<.5?'Foot.R':'Foot.L',_flR)
      _flZap.copy(_flC).addScaledVector(fwdVec(_pFwd),-1.4).addScaledVector(rightVec(_pRight),(Math.random()-.5)*.9)
      _flZap.y+=(Math.random()-.5)*.7
      storm.zap(_flC,_flZap,.55)
@@ -1041,7 +1050,7 @@ export function createPowers(scene,W,ctx,people){
    if(state.mode==='storm')storm.update(dt,state.shield)
    else storm.tickArcs(dt)
    trails(dt)
-   if(state.laser&&(laserAudio-=dt)<=0){sfx('beam');laserAudio=.15}
+   beamSound(state.laser)
  }
  // ---------------- Update loop ----------------
  function update(dt,t){
@@ -1077,7 +1086,6 @@ export function createPowers(scene,W,ctx,people){
      const q=n.person.group.position
      if(Math.abs(q.y-p.y)>1.6||Math.hypot(q.x-p.x,q.z-p.z)>2.2)continue
      storm.zap(V3(p.x,p.y+1.1,p.z),V3(q.x,q.y+1.1,q.z),1.05)
-     burst(q,10,0x59caff,5.5);ring(q,2.0,0x59caff,.28)
      ctx.hitNpc?.(n,true,false,9,{damage:200,electric:true})
     }
    }
@@ -1159,7 +1167,7 @@ export function createPowers(scene,W,ctx,people){
   if(state.flying)setFlying(false)
   Object.assign(walk,{flightX:0,flightY:0,flightZ:0,takeoff:0,flying:false})
   state.lastLaserHit=null;state.reportAt=-99
-  state.laserTick=state.decalTick=laserAudio=0
+  state.laserTick=state.decalTick=0
   state.mode='off';state.laser=false;state.shield=false;state.shieldOut=false
   state.landing=0;state.energy=100;state.pitch=state.bank=0;state.dashT=0;state.slamActive=false
   throwState.phase='idle'

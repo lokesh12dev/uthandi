@@ -41,7 +41,7 @@ function out(name='ui'){return channels[name]||master}
 function variation(v=1){return 1+(Math.random()-.5)*.16*v}
 // Filtered noise burst.
 const noiseBuffers=new Map()
-function noise(dur,{freq=1200,q=.7,type='lowpass',gain=.12,decay=7,delay=0}={}){
+function noise(dur,{freq=1200,q=.7,type='lowpass',gain=.12,decay=7,delay=0,attack=.003}={}){
  const c=ensure();if(!c)return
  const t0=c.currentTime+delay
  const key=dur+'/'+decay
@@ -54,7 +54,7 @@ function noise(dur,{freq=1200,q=.7,type='lowpass',gain=.12,decay=7,delay=0}={}){
  const src=c.createBufferSource(),f=c.createBiquadFilter(),gn=c.createGain()
  f.type=type;f.frequency.value=freq*variation();f.Q.value=q
  gn.gain.setValueAtTime(0,t0)
- gn.gain.linearRampToValueAtTime(gain*variation(.5),t0+.003)
+ gn.gain.linearRampToValueAtTime(gain*variation(.5),t0+attack)
  gn.gain.setTargetAtTime(0,t0+dur*.84,dur*.035)
  src.buffer=buf;src.connect(f);f.connect(gn);gn.connect(out('combat'))
  src.start(t0)
@@ -85,6 +85,33 @@ function report(){
  tone(196,42,.22,{gain:.6})
 }
 // A single band-limited airflow loop crossfades continuously with speed.
+// One sustained beam. Schedule fades on the audio clock even if a frame stalls.
+let beam=null
+export function beamSound(on){
+ if(Boolean(beam)===on)return
+ if(!on){
+   const {voices,level}=beam,t=ctx.currentTime
+   level.gain.setTargetAtTime(0,t,.025)
+   for(const voice of voices)voice.stop(t+.2)
+   beam=null
+   return
+ }
+ const c=ensure()
+ if(!c)return
+ const level=c.createGain(),t=c.currentTime
+ level.gain.value=0
+ level.gain.setTargetAtTime(.035,t,.035)
+ level.connect(out('combat'))
+ const voices=[196,393,586].map((hz,i)=>{
+   const voice=c.createOscillator(),gain=c.createGain()
+   voice.frequency.value=hz
+   gain.gain.value=[.68,.22,.1][i]
+   voice.connect(gain);gain.connect(level);voice.start()
+   return voice
+ })
+ beam={voices,level}
+}
+window.addEventListener('blur',()=>beamSound(false))
 let wind=null
 export function flightSound(speed=null){
  if(!wind&&speed===null)return
@@ -116,7 +143,7 @@ const BANK={
  mend:()=>{[392,494,587].forEach((f,i)=>tone(f,f,.32,{gain:.063,delay:i*.08}))},
  windup:()=>{tone(92,520,.24,{type:'triangle',gain:.14});noise(.22,{freq:1250,gain:.13,decay:2})},
  hurl:()=>{noise(.36,{freq:1650,gain:.38,decay:4});tone(310,48,.30,{gain:.19})},
- whirl:()=>{noise(.20,{freq:740,gain:.20,decay:4});tone(168,78,.15,{type:'triangle',gain:.08})},
+ whirl:()=>{noise(.46,{freq:560,gain:.074,decay:2,attack:.085})},
  thunder:()=>{noise(.10,{freq:5400,gain:.48,decay:7});noise(.72,{freq:420,gain:.36,decay:3.5,delay:.025});tone(108,28,.62,{gain:.36});tone(240,62,.18,{type:'sawtooth',gain:.09})},
  parry:()=>{noise(.08,{freq:5800,gain:.20});tone(1620,1240,.42,{gain:.14});tone(588,480,.48,{gain:.11})},
  catchHammer:()=>{tone(112,44,.16,{gain:.26});tone(940,860,.25,{gain:.08});noise(.13,{freq:860,gain:.28})},

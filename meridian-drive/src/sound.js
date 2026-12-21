@@ -341,17 +341,17 @@ export class Soundscape{
   }
   step(grass,gravel,pace){
     const p=this.foot*= -1,pan=.22*p
-    const k=between(.83,1.06)*(.73+.28*pace)
-    this.note(0,.16,between(105,138),51,k*(grass?.042:.087),pan)
-    this.puff(.004,.22,between(155,235),.71,.87*k,pan)
+    const k=between(.83,1.06)*(.73+.28*pace)*.38
+    this.note(0,.16,between(105,138),51,k*(grass?.042:.087),pan,.024)
+    this.puff(.004,.22,between(155,235),.71,.51*k,pan,.032)
     this.puff(.067,.22,grass?890:gravel?765:470,.65,k*.33,pan,.021)
     if(gravel||grass){
       this.puff(.036,.25,grass?2600:3150,.95,(grass?.083:.137)*k,pan,.024)
       for(let j=0;j<(grass?3:6);j++){
-        this.puff(.005+j*.022,between(.033,.073),between(1450,4100),2.3,between(.08,.18)*k,pan)
+        this.puff(.005+j*.022,between(.033,.073),between(1450,4100),2.3,between(.025,.05)*k,pan,.014)
       }
     }else{
-      this.puff(0,.082,1750,1.7,.25*k,pan)
+      this.puff(.02,.14,820,.75,.08*k,pan,.035)
       this.note(.052,.115,230,142,.037*k,pan)
     }
   }
@@ -416,8 +416,8 @@ export class Soundscape{
     const speed=Math.abs(state.speed||0)
     this.time+=dt
     this.drive(dt,state,speed,gas,rain)
-    if(!driving&&!state.airborne&&speed>.28){
-      this.stride+=dt*speed/(.73+unit(speed/5)*.68)
+    if(!driving&&!state.airborne&&!state.flash&&speed>.28){
+      this.stride+=dt*Math.min(4,speed/(.73+unit(speed/5)*.68))
       if(this.stride>=1){this.stride%=1;this.step(grass,gravel,unit(speed/5))}
     }
     const now=this.ctx.currentTime
