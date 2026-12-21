@@ -163,6 +163,7 @@ const BANK={
 }
 try{window.addEventListener('volumechange',e=>setVolume(e.detail))}catch{}
 export function play(name,opts={}){
+ if(document.documentElement.dataset.macApp&&['uiOpen','uiClose','uiSelect','uiConfirm'].includes(name))return false
  const fn=BANK[name]
  if(!fn)return false
  const now=performance.now()

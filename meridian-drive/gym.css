@@ -531,7 +531,7 @@ html.touch-play #mission{background:#06111ce6!important}
 .launchMark{display:flex;gap:12px;align-items:center;font:800 12px/1 Barlow,system-ui;letter-spacing:.26em;color:#ceffe9}
 .launchMark i{height:2px;width:24px;background:#8bf1d1}
 @media(pointer:coarse),(hover:none) and (any-pointer:coarse){
- #launch{background:linear-gradient(180deg,#08051240,#0a081760 32%,#050912f2 93%),url('assets/stream/coast.webp') 52% 45%/cover;gap:clamp(12px,3.4vmin,21px)}
+ #launch{background:linear-gradient(180deg,#08051240,#0a081760 32%,#050912f2 93%),url('assets/stream/coast.webp') 50% 45%/max(117vw,178vh) auto no-repeat;gap:clamp(12px,3.4vmin,21px)}
  #launch strong{font-size:min(15vmax,16vmin);text-shadow:0 4px 20px #0009}
  #launch b{width:min(60vmin,265px)}
  #launch #quickPlay:not([hidden]){font:italic 800 21px Barlow,system-ui;min-width:190px;min-height:52px;letter-spacing:.06em;text-transform:uppercase;transform:skew(-6deg);background:#aaf9da;color:#051f23}
@@ -705,7 +705,7 @@ html.touch-play #fps{top:auto;bottom:var(--tb);left:50%;right:auto;transform:tra
    way in. Everything is plain DOM so it costs the phone almost nothing. */
 #launch.load{position:fixed;inset:0;z-index:980;display:flex;flex-direction:column;justify-content:space-between;gap:0;padding:clamp(13px,3.4vmin,32px) clamp(15px,3.8vmin,42px) max(clamp(13px,3.4vmin,32px),env(safe-area-inset-bottom));background:#07050f;overflow:hidden;font-family:system-ui,sans-serif;color:#f6f1eb;touch-action:manipulation;transition:opacity .42s cubic-bezier(.16,1,.3,1),transform .42s cubic-bezier(.16,1,.3,1)}
 #launch.done{opacity:0;transform:scale(1.03);pointer-events:none}
-#launch .launchShade{position:absolute;inset:-3%;background:url('assets/stream/coast.webp') 52% 44%/cover no-repeat;filter:saturate(1.12) contrast(1.06) brightness(.88);animation:launchDrift 24s ease-in-out infinite alternate;will-change:transform}
+#launch .launchShade{position:absolute;inset:-2% -18% -2% 0;background:url('assets/stream/coast.webp') 50% 48%/cover no-repeat;filter:saturate(1.12) contrast(1.06) brightness(.88);animation:launchDrift 24s ease-in-out infinite alternate;will-change:transform}
 #launch::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#02080b59,#02080b1f 34%,#02080b8c 62%,#02080bf5 94%),radial-gradient(120% 90% at 50% 20%,transparent 40%,#02080b66)}
 #launch .launchGrain{position:absolute;inset:0;pointer-events:none;opacity:.14;background:repeating-linear-gradient(0deg,#0006 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
 #launch .launchTop,#launch .launchCenter,#launch .launchFoot{position:relative;z-index:2}

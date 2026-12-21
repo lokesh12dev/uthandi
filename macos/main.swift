@@ -141,7 +141,7 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     menu.addItem(item)
     item.submenu = actions
     actions.addItem(
-      withTitle: "About Forge Uthandi",
+      withTitle: "About Forge ECR",
       action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
     let screen = actions.addItem(
       withTitle: "Toggle Full Screen", action: #selector(NSWindow.toggleFullScreen(_:)),
@@ -152,7 +152,7 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     actions.addItem(
       withTitle: "Minimize", action: #selector(NSWindow.miniaturize(_:)), keyEquivalent: "m")
     actions.addItem(
-      withTitle: "Quit Forge Uthandi", action: #selector(NSApplication.terminate(_:)),
+      withTitle: "Quit Forge ECR", action: #selector(NSApplication.terminate(_:)),
       keyEquivalent: "q")
     NSApp.mainMenu = menu
     let area = NSScreen.main?.visibleFrame.size ?? NSSize(width: 1280, height: 800)
@@ -160,13 +160,28 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     let rect = NSRect(x: 0, y: 0, width: width, height: width * 9 / 16)
     let config = WKWebViewConfiguration()
     config.mediaTypesRequiringUserActionForPlayback = []
+    // Consume gameplay keys before WebKit forwards an unhandled printable
+    // key to the macOS responder chain. Keep normal text input and shortcuts.
+    let controls = WKUserScript(source: """
+      document.documentElement.dataset.macApp='1'
+      window.addEventListener('keydown',e=>{
+        if(e.metaKey||e.altKey||e.isComposing||e.target.isContentEditable||
+           e.target.closest?.('input,textarea,select,[role=textbox]'))return
+        if(/^Key[A-Z]$|^(Digit|Numpad)[0-9]$/.test(e.code)||
+           (e.code==='Space'&&window.meridianApi?.ui.mode==='play')){
+          e.preventDefault()
+          if(e.repeat)e.stopImmediatePropagation()
+        }
+      },true)
+      """, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+    config.userContentController.addUserScript(controls)
     view = WKWebView(frame: rect, configuration: config)
     view.navigationDelegate = self
     window = NSWindow(
       contentRect: rect, styleMask: [.titled, .closable, .resizable, .miniaturizable],
       backing: .buffered, defer: false)
     window.isReleasedWhenClosed = false
-    window.title = "Forge Uthandi — The Last Set"
+    window.title = "Forge ECR — The Last Set"
     window.contentMinSize = NSSize(width: 800, height: 450)
     window.collectionBehavior = [.fullScreenPrimary]
     window.contentView = view
@@ -202,7 +217,7 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate {
       exit(1)
     }
     let alert = NSAlert()
-    alert.messageText = "Forge Uthandi could not load"
+    alert.messageText = "Forge ECR could not load"
     alert.informativeText = message
     alert.runModal()
     NSApp.terminate(nil)
@@ -223,7 +238,17 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate {
           if(f&&!f.hidden)return 'FAIL '+f.innerText.slice(0,500)
           if(!a?.gym?.people?.loaded||!a.gym.people.player.loaded)return document.querySelector('#stage')?.textContent||'Loading'
           if(a.ui.mode!=='play'){document.querySelector('#quickPlay')?.click();return 'Starting'}
+          if(!window.keyProbe){
+            window.keyProbe={downs:0,ups:0}
+            window.addEventListener('keydown',e=>{
+              if(e.code==='KeyW'&&e.isTrusted&&e.defaultPrevented)keyProbe.downs++
+            },true)
+            window.addEventListener('keyup',e=>{if(e.code==='KeyW'&&e.isTrusted)keyProbe.ups++},true)
+            return 'Testing keyboard'
+          }
           if(!window.checkStart){
+            if(keyProbe.downs!==1||keyProbe.ups!==1||a.game.keys.has('KeyW'))return 'FAIL keyboard '+JSON.stringify(keyProbe)
+
             window.checkStart=a.time
             a.powers.select('storm');a.powers.storm.cast()
           }
@@ -240,6 +265,15 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         let result = value as? String ?? String(describing: error)
         print(result)
         fflush(stdout)
+        if result == "Testing keyboard" {
+          for i in 0...7 {
+            let key = NSEvent.keyEvent(with: i == 7 ? .keyUp : .keyDown, location: .zero,
+              modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+              windowNumber: self.window.windowNumber, context: nil, characters: "w",
+              charactersIgnoringModifiers: "w", isARepeat: i > 0 && i < 7, keyCode: 13)!
+            self.window.sendEvent(key)
+          }
+        }
         if result.hasPrefix("FAIL") || tick >= 60 { exit(1) }
         if result.hasPrefix("PASS") {
           self.view.takeSnapshot(with: nil) { image, _ in

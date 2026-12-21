@@ -1429,8 +1429,7 @@ function finishStop(person,st,isPlayer,quiet,sessionT){
       else ctx.notice(`Set complete \u00b7 ${st.reps} reps`)
     }
     if(!quiet)story.finish(st,sessionT)
-    ctx.audio.cue('click')
-    sfx('uiConfirm')
+    if(!quiet)sfx('uiConfirm')
   }
 }
 function stopExercise(person,quiet=false){

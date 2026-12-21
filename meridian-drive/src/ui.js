@@ -32,7 +32,7 @@ export function hud(api){
  const isHost=false
  app.innerHTML='<div id="menu"><div id="brand">'+'<a href="credits.html" data-act="credits">'+svgLogo+' FORGE</a></div><div id="panel"></div><div id="edition">FORGE &nbsp; / &nbsp; EPISODE 01</div><div id="meta"></div></div><div id="hud" hidden><div id="area"></div><div id="readout"></div><div id="action"></div><div id="hint"></div></div><div id="wanted" hidden></div><div id="fps"></div><div id="note"></div>'
  const panel=get('panel'),menu=get('menu'),info=get('hud'),note=get('note'),area=get('area'),action=get('action'),read=get('readout'),wanted=get('wanted')
- const blurb=()=>get('meta').innerHTML='<b>BODY MECHANICS</b><span>UTHANDI &nbsp; / &nbsp; CHENNAI</span>'
+ const blurb=()=>get('meta').innerHTML='<b>BODY MECHANICS</b><span>ECR &nbsp; / &nbsp; CHENNAI</span>'
  const radar=createRadar(api)
  const save=()=>{if(api.qa)return;try{localStorage.setItem('lastSet2',JSON.stringify(s))}catch{}}
  const notice=text=>{note.textContent=text;hold=2.25;note.classList.add('up')}
@@ -45,9 +45,9 @@ export function hud(api){
   blurb()
   if(p==='root'){
    const init=mode==='intro'
-   panel.innerHTML='<div class="eyebrow"><i></i>UTHANDI &nbsp; / &nbsp; ECR</div><h1>THE LAST <em>SET</em></h1><div class="sub">Body Mechanics &nbsp; / &nbsp; Team relay</div>'+
+   panel.innerHTML='<div class="eyebrow"><i></i>ECR &nbsp; / &nbsp; CHENNAI</div><h1>THE LAST <em>SET</em></h1><div class="sub">Body Mechanics &nbsp; / &nbsp; Team relay</div>'+
      (init?row('desktop','Gym · Mac / Desktop','foot',key('Enter'),'primary')+row('mobile','Gym · Mobile','foot')+row('watch','Watch gym loop','play')+row('profile','My player','foot')+row('d1','Free drive','auto'):row('play','Continue','play',key('Enter'),'primary')+(document.documentElement.classList.contains('touch-play')?row('customHud','Edit controls','sliders')+row('profile','My player','foot'):row('layout','Switch to mobile','foot')))+
-     row('map','Map','pin',init?'Uthandi':spot(g.position.x,g.position.z))+
+     row('map','Map','pin',init?'ECR':spot(g.position.x,g.position.z))+
      row('climate','Weather',s.weather,skies[s.weather].name)+
      row('settings','Settings','sliders')+
      (isHost?'<button class="quit" data-act="exit">'+icon('power')+'Quit Game</button>':'')

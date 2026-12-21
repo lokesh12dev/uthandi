@@ -5,15 +5,14 @@
 
 **Mac** · Requires macOS 14 or newer. Unzip the download, move Forge Uthandi to Applications, open it and select Play on Desktop. Includes the game files, characters, vehicles and audio for offline use. The first launch may take time to compile graphics shaders. Use Control–Command–F for full screen.
 
-The Mac app contains Apple silicon and Intel builds. Gameplay was tested on Apple silicon. The app is locally signed and has no Apple notarization. If macOS blocks it, [play in your browser](https://uthandi.vercel.app/play.html?controls=desktop). [Mac build source](https://github.com/lokesh12dev/uthandi/tree/v2.2.0/macos)
+The Mac app contains Apple silicon and Intel builds. Gameplay was tested on Apple silicon. The app is locally signed and has no Apple notarization. If macOS blocks it, [play in your browser](https://uthandi.vercel.app/play.html?controls=desktop). [Mac build source](https://github.com/lokesh12dev/uthandi/tree/v2.2.1/macos)
 
-### Changes in 2.2.0
+### Changes in 2.2.1
 
-- The power wheel previews a power as you touch it. Drag into the center to cancel. Keyboard users can browse with the arrow keys and select with Enter.
-- Gun returns to the last firearm used. Firing keeps the scope active. Selecting fists gives Attack back to melee, and a quick guard returns to the selected power.
-- New shield throw and catch gestures, a dash pose, launch and healing effects, and paired teleport gates. Storm Hammer retains its one-handed spin and return.
-- Offline builds use higher-resolution character and BMW textures with optimized meshes. Mac includes the 4K rim map. The Android version keeps a smaller rim texture to limit memory use.
-- Mobile Ultra renders the world directly, staggers shadows and reflections, and adapts resolution to frame times. The target is 60 FPS. Performance varies by device, scene and temperature.
+- The entrance now reads ECR / Chennai. The new framing keeps the coastal road and car in view.
+- The Mac app consumes repeated movement keys and keeps menu navigation quiet. Shortcuts and text entry stay available.
+- Finishing a workout plays a single confirmation on Android and the web. Silent resets no longer play the confirmation.
+- The download filenames and app identifiers stay the same for compatibility.
 
 ### Android compatibility
 

@@ -110,7 +110,7 @@ export async function start(qa){
  const world=makeWorld();registerSite(world);const street=roadsides(scene,world)
  const [ground,arch,sky,car,flora,traffic]=await Promise.all([createGround(scene,world),createArchitecture(scene,world),climate(scene,renderer,settings.weather),createBMW(scene),createFlora(scene,world),createTraffic(scene,world)].map(async task=>{
    const result=await task
-   stage('Loading Uthandi · '+(++complete)+' / 6',complete)
+   stage('Loading ECR · '+(++complete)+' / 6',complete)
    return result
  }))
  if(normalCast)warmCast(ATHLETES.slice(1))
@@ -263,8 +263,8 @@ export async function start(qa){
    document.getElementById('quickPlay').click()
    import('./frame-test.js').then(m=>m.run(api)).catch(e=>console.error('FrameTest '+e.message))
  }else if(window.quickStart)ui.command(controls==='desktop'?'desktop':'mobile')
- else if(!mobile&&controls!=='desktop'){stage('UTHANDI READY',8);const l=document.getElementById('launch');if(l){l.classList.add('done');setTimeout(()=>l.remove(),420)}}
- else stage(controls==='desktop'?'KEYBOARD + MOUSE  ·  READY':'Uthandi  ·  East Coast Road',8)
+ else if(!mobile&&controls!=='desktop'){stage('ECR READY',8);const l=document.getElementById('launch');if(l){l.classList.add('done');setTimeout(()=>l.remove(),420)}}
+ else stage(controls==='desktop'?'KEYBOARD + MOUSE  ·  READY':'ECR  ·  East Coast Road',8)
  if(qa)probe.sample(true,0,settings.quality)
  draw(.016,true)
  // Compile the lightning, trail and spark programs before the first throw.
