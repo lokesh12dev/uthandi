@@ -5,10 +5,11 @@
 
 **Mac** · Requires macOS 14 or newer. Unzip the download, move Forge Uthandi to Applications, open it and select Play on Desktop. Includes the game files, characters, vehicles and audio for offline use. The first launch may take time to compile graphics shaders. Use Control–Command–F for full screen.
 
-The Mac app contains Apple silicon and Intel builds. Gameplay was tested on Apple silicon. The app is locally signed and has no Apple notarization. If macOS blocks it, [play in your browser](https://uthandi.vercel.app/play.html?controls=desktop). [Mac build source](https://github.com/lokesh12dev/uthandi/tree/v2.2.3/macos)
+The Mac app contains Apple silicon and Intel builds. Gameplay was tested on Apple silicon. The app is locally signed and has no Apple notarization. If macOS blocks it, [play in your browser](https://uthandi.vercel.app/play.html?controls=desktop). [Mac build source](https://github.com/lokesh12dev/uthandi/tree/v2.2.4/macos)
 
-### Changes in 2.2.3
+### Changes in 2.2.4
 
+- A live Chennai clock replaces the glass model that caused a frame hitch at the entrance.
 - Explore in free roam. The relay mission, HUD card, map route and timer have been removed.
 - Both plate stands are beside the dumbbells. New framed prints hang at reception and upstairs.
 - Coast Radio plays on gym entry and pauses on exit. Press **N** or tap **Radio** to choose music, adjust volume or turn off automatic playback.

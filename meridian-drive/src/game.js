@@ -22,8 +22,8 @@ import {makeBrakes} from './brakes.js?v=en3'
 import {makeWake} from './wake.js'
 import {primeMap} from './prime.js'
 import {finish} from './finish.js?v=en7'
-import {hud} from './ui.js?v=forge223'
-import {createGym,registerSite} from './gym.js?v=forge223'
+import {hud} from './ui.js?v=forge224'
+import {createGym,registerSite} from './gym.js?v=forge224'
 
 export async function start(qa){
  const settings={weather:1,quality:mobile?(offline?1:0):controls==='desktop'?3:1,blur:0,volume:.63,ev:1,sensitivity:1,showFps:false,playerName:'',jersey:0,speech:true}

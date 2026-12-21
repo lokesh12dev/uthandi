@@ -261,7 +261,22 @@ export function dressClub(g, { box, plane, cyl, canvasTex, printMaterial, trimYe
   // Luxury brushed-obsidian & champagne-gold live station occupancy display!
   const { map: screen } = panel(2.98, 1.27, 33.69, 2.04, -279.08, -Math.PI / 2, () => {}, 1024, 0.72)
   let previous = ''
+  // A glass clock used to trigger a full transmission pass at the door.
+  // Keep time on a small opaque display and upload just once per minute.
+  const {map:clock}=panel(1.16,.36,43.69,6.75,-287.72,0,()=>{},384,.7)
+  let lastMinute=-1
   function updateBoard(stations) {
+    const minute=Math.floor(Date.now()/60000)
+    if(minute!==lastMinute){
+      lastMinute=minute
+      const ist=new Date((minute+330)*60000).toISOString().slice(11,16)
+      const c=clock.image.getContext('2d')
+      c.fillStyle='#101416';c.fillRect(0,0,384,120)
+      c.textAlign='center';c.textBaseline='middle'
+      c.fillStyle='#ffe6b5';c.font='bold 83px monospace';c.fillText(ist,151,61)
+      c.fillStyle='#efbd67';c.font='bold 28px sans-serif';c.fillText('IST',333,61)
+      clock.needsUpdate=true
+    }
     const count = stations.filter(s => !s.occupiedBy).length
     const lanes = stations.filter(s => s.type === 'treadmill' && !s.occupiedBy).length
     const cardio = ['elliptical','tread0','tread1','tread2','bike'].map(id=>stations.find(s=>s.id===id))
@@ -319,7 +334,6 @@ export function dressClub(g, { box, plane, cyl, canvasTex, printMaterial, trimYe
       box(g, 0.04, 0.24, 0.04, darkMetal, x + 0.31, 6.82, z).castShadow = false
     }
   }
-  placePH(g, 'wall_clock', { x: 43.0, y: upY + 2.85, z: -287.80, ry: 0, fitHeight: 0.46, castShadow: false })
   placePH(g, 'korean_fire_extinguisher_01', { x: 34.6, y: 0.02, z: -272.7, fitHeight: 0.62, castShadow: false })
   placePH(g, 'korean_fire_extinguisher_01', { x: 50.8, y: upY, z: -272.6, fitHeight: 0.62, castShadow: false })
   placePH(g, 'WetFloorSign_01', { x: 27.1, y: 0.02, z: -282.6, ry: 0.55, fitHeight: 0.62, castShadow: false })
